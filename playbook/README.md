@@ -21,3 +21,17 @@ ID and version; objective; applicable standards and source clauses; prerequisite
 
 ## Validation gate
 Walk through a fictional first-time company with a practitioner. Verify official sources, record gaps and test the process before turning it into production rules.
+
+## Detailed stages
+- [01-organisation-assessment](01-organisation-assessment/README.md)
+- [02-framework-selection](02-framework-selection/README.md)
+- [03-materiality-assessment](03-materiality-assessment/README.md)
+- [04-reporting-boundaries](04-reporting-boundaries/README.md)
+- [05-disclosure-requirements](05-disclosure-requirements/README.md)
+- [06-data-collection](06-data-collection/README.md)
+- [07-calculation-processing](07-calculation-processing/README.md)
+- [08-validation-approval](08-validation-approval/README.md)
+- [09-reporting-disclosure](09-reporting-disclosure/README.md)
+- [10-continuous-improvement](10-continuous-improvement/README.md)
+
+[First reporting cycle walkthrough](examples/first-report.md) | [Initial source review](../knowledge/frameworks/initial-findings.md)
