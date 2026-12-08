@@ -1,0 +1,25 @@
+# OpenSusty
+
+OpenSusty is an open-source, guidance-first ESG data management and sustainability disclosure platform for organisations, including those reporting for the first time.
+
+## Purpose
+Guide users from understanding their reporting obligations through collecting evidence, calculating metrics, reviewing results and preparing disclosures.
+
+## Principles
+- Plain-language guidance and progressive onboarding.
+- Collect once, map to multiple frameworks without assuming equivalence.
+- Traceable evidence, approvals, reproducible calculations and versioned methodologies.
+- Jurisdiction-aware requirements; human confirmation of applicability.
+- AI-assisted, not AI-dependent; deterministic calculations and human review.
+
+## Project status
+Product discovery. No application or compliance capability has been implemented.
+
+## Start here
+- [Product vision](docs/product-vision.md)
+- [Disclosure master playbook](playbook/README.md)
+- [Standards research](knowledge/frameworks/README.md)
+- [Proposed MVP](docs/mvp-scope.md)
+- [Conceptual domain model](docs/domain-model.md)
+
+Licensed under [Apache 2.0](LICENSE). Third-party standards and datasets may have separate licensing terms.
