@@ -34,3 +34,7 @@ Missing periods, duplicates and invalid units are flagged; contributor can corre
 
 ## References
 See [framework research register](../../knowledge/frameworks/README.md). Verify applicable versions and clauses before production implementation.
+
+## Detailed requirements
+- [Request workflow](request-workflow.md)
+- [Spreadsheet import and evidence](import-and-evidence.md)
