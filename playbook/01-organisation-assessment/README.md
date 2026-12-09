@@ -33,3 +33,6 @@ A first-time user can explain each question; missing eligibility inputs trigger 
 
 ## References
 See [framework research register](../../knowledge/frameworks/README.md). Verify applicable versions and clauses before production implementation.
+
+## Detailed requirements
+[Guided questionnaire](questionnaire.md) | [User journey](../../docs/onboarding-user-journey.md)
