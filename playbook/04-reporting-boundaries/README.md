@@ -34,3 +34,6 @@ Each source is included, excluded with rationale, or unresolved.
 
 ## References
 See [framework research register](../../knowledge/frameworks/README.md). Verify applicable versions and clauses before production implementation.
+
+## Detailed methodology
+[Inventory boundaries](boundary-methodology.md)
