@@ -33,3 +33,6 @@ Each applicable requirement has an owner and fulfilment plan or explicit gap.
 
 ## References
 See [framework research register](../../knowledge/frameworks/README.md). Verify applicable versions and clauses before production implementation.
+
+## Detailed requirements
+[Data catalogue and disclosure mapping](data-catalogue.md)
