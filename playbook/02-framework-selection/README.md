@@ -33,3 +33,6 @@ Unknown eligibility blocks final confirmation; voluntary reporting remains possi
 
 ## References
 See [framework research register](../../knowledge/frameworks/README.md). Verify applicable versions and clauses before production implementation.
+
+## Detailed requirements
+[Singapore climate decision table](singapore-decision-table.md) | [Acceptance scenarios](../examples/onboarding-acceptance.md)
