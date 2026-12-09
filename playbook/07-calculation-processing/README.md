@@ -34,3 +34,10 @@ A reviewer can recompute results; incompatible factors block calculation; revise
 
 ## References
 See [framework research register](../../knowledge/frameworks/README.md). Verify applicable versions and clauses before production implementation.
+
+## Detailed methodologies
+- [Scope 1](scope-1.md)
+- [Scope 2](scope-2.md)
+- [Scope 3](scope-3.md)
+- [Emission factor management](../../knowledge/methodologies/emission-factor-management.md)
+- [Acceptance scenarios](../examples/ghg-acceptance.md)
