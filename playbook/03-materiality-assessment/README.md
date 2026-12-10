@@ -33,3 +33,6 @@ Each selected topic has rationale and owner; each assessment identifies its fram
 
 ## References
 See [framework research register](../../knowledge/frameworks/README.md). Verify applicable versions and clauses before production implementation.
+
+## MVP detail
+[Materiality screening](materiality-screening.md)
