@@ -35,3 +35,9 @@ Every reported metric links to approved result; every applicable requirement has
 
 ## References
 See [framework research register](../../knowledge/frameworks/README.md). Verify applicable versions and clauses before production implementation.
+
+## Detailed requirements
+- [Disclosure catalogue](disclosure-catalogue.md)
+- [Report assembly](report-assembly.md)
+- [Publication and restatement](publication-restatement.md)
+- [Acceptance scenarios](../examples/reporting-acceptance.md)
