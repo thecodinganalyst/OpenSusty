@@ -1,0 +1,15 @@
+# Software development playbook
+Draft v0.1 — 2026-12-10. Applies to humans and coding agents. Separate from ESG business procedures. Technology-independent until architecture decisions are accepted.
+| Guide | Purpose |
+|---|---|
+| [Principles](principles.md) | Engineering values and invariants |
+| [Requirements](requirements.md) | Ready-to-implement workflow |
+| [Domain design](domain-design.md) | Domain modelling procedure |
+| [Architecture](architecture.md) | ADRs and design review |
+| [Security](security.md) | Security by design |
+| [Testing](testing.md) | Verification strategy |
+| [AI development](ai-development.md) | Agent workflow and feedback |
+| [Definition of done](definition-of-done.md) | Completion gates |
+| [Engineering standards roadmap](standards-roadmap.md) | Backend, frontend, database, DevOps and observability |
+Supporting registers: [skills](../skills/README.md), [toolbox](../toolbox/README.md), [checks](../checks/README.md).
+Workflow: understand -> design -> test -> implement -> verify -> review -> learn. Business playbook governs domain semantics; engineering playbook governs implementation; accepted ADRs govern technical choices. Conflicts require documented human resolution. Changes to playbook require review, rationale and impact on checks. Draft guidance is not proof of enforcement.

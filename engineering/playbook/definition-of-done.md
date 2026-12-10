@@ -1,0 +1,4 @@
+# Definition of done
+Before PR: feature and scenario IDs linked; scope and assumptions explicit; acceptance behavior implemented; tests added and run; security and tenant boundaries checked; migrations and compatibility reviewed; documentation and traceability updated; no secrets or unrelated changes; known limitations reported.
+PR evidence: summary, business outcome, changed files, test commands/results, skipped checks and reasons, screenshots for UI where useful, migration/rollback implications, security impact and open risks. Human review and required CI checks before merge. A documentation PR instead verifies links, consistency, source provenance and unresolved decisions; do not claim runtime tests for docs.
+Release: applicable P0/P1 accepted or formally re-scoped, practitioner and regulatory gates satisfied, security and usability review, restore/rollback readiness. A merged PR is not proof of production readiness.

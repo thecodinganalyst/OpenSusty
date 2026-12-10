@@ -1,0 +1,3 @@
+# Architecture management
+Evaluate alternatives against functional fit, security, maintainability, cost, portability, developer effort and operational complexity. Prefer simplest viable deployment; bounded contexts do not imply microservices. Record significant choices using [ADR template](../../docs/adr/0000-template.md). Accepted ADRs are superseded, not silently rewritten.
+Design review covers context dependencies, API contracts, transaction boundaries, identity, tenant enforcement, data residency, evidence storage, failure recovery, observability, accessibility and deployment. Document tradeoffs and rejected alternatives. Verify current technology documentation before selecting versions. No stack is selected by this playbook.

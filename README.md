@@ -23,3 +23,6 @@ Product discovery. No application or compliance capability has been implemented.
 - [Conceptual domain model](docs/domain-model.md)
 
 Licensed under [Apache 2.0](LICENSE). Third-party standards and datasets may have separate licensing terms.
+
+## Engineering
+See the [software development playbook](engineering/playbook/README.md) and [agent instructions](AGENTS.md). Engineering skills, toolbox and quality checks are maintained separately from the ESG business playbook.
