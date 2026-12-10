@@ -33,3 +33,8 @@ Unresolved blocking issues prevent release; changes reopen affected approvals.
 
 ## References
 See [framework research register](../../knowledge/frameworks/README.md). Verify applicable versions and clauses before production implementation.
+
+## Detailed requirements
+- [Data quality rules](data-quality-rules.md)
+- [Approval and audit](approval-and-audit.md)
+- [Acceptance scenarios](../examples/data-collection-acceptance.md)
