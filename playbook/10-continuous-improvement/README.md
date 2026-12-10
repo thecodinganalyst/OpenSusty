@@ -33,3 +33,7 @@ Actions have owners and due dates; prior-year figures remain reproducible.
 
 ## References
 See [framework research register](../../knowledge/frameworks/README.md). Verify applicable versions and clauses before production implementation.
+
+## Detailed requirements
+- [Improvement cycle](improvement-cycle.md)
+- [Reporting MVP journey](../../docs/reporting-mvp-journey.md)
