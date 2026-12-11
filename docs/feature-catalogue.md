@@ -28,3 +28,5 @@ Draft baseline; feature IDs stable. P0 release gate; P1 planned MVP after core s
 Process emissions and non-electric purchased energy are conditional method coverage under F11/F12; unsupported sources block complete inventory claims. Reminders under F07 are P1; manual assignment and overdue indicators P0. Cross-cutting tenant authorization, provenance, revision integrity and accessibility apply throughout.
 
 F01 extension (proposed ADR-0016): P0 core IAM and scoped authorization; P1 enterprise OIDC federation, SCIM Users/Groups, group mappings and provisioning audit; P2 access certification. See [IAM design](iam/README.md).
+
+F01 multi-provider refinement: P0 schema supports multiple independent authentication/provisioning connections; P1 multi-provider configuration and source-specific reconciliation. Entity/facility-scoped authorization applies to all relevant features.
