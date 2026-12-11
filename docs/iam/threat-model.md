@@ -15,3 +15,5 @@ Assets: credentials, identity links, membership, role mappings, evidence and his
 | Audit/PII leakage | minimal sanitized logs, retention and scoped access |
 | Resource exhaustion | bounded pagination/filter/payload/rate, FinOps limits |
 Residual risks: upstream provisioning delay, already delivered data and short-lived signed URL window, provider outages, recovery credential misuse. Review before release; no claim of completed security assessment.
+
+Additional threats: cross-connection access within same tenant (credential and reference isolation); privilege union across linked identities (login-bound active grants); deprovisioning bypass via manual or second source (explicit independently approved binding, tenant suspension override); entity scope leakage (negative tests for sibling entities, facilities and consolidated reports).
