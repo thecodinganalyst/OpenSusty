@@ -26,3 +26,6 @@ Licensed under [Apache 2.0](LICENSE). Third-party standards and datasets may hav
 
 ## Engineering
 See the [software development playbook](engineering/playbook/README.md) and [agent instructions](AGENTS.md). Engineering skills, toolbox and quality checks are maintained separately from the ESG business playbook.
+
+## Application foundation
+See [local development](docs/local-development.md) and [validation checklist](docs/scaffold-validation.md). Source scaffold only; build and runtime verification pending. No cloud resources or production data.
