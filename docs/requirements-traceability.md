@@ -26,3 +26,6 @@ Draft baseline. Existing scenario IDs are preserved; range rows cover every ID i
 Sources: [GHG](../playbook/examples/ghg-acceptance.md), [data collection](../playbook/examples/data-collection-acceptance.md), [reporting](../playbook/examples/reporting-acceptance.md), [materiality](../playbook/03-materiality-assessment/materiality-screening.md).
 
 Totals: 80 existing + 6 new = 86 specifications. 2 existing scenarios explicitly deferred; RP-08 AI-specific path deferred but invariant retained. All others planned MVP or cross-cutting; no execution claim. Before coding, expand onboarding row into exact IDs and link each implementation issue and automated test path; verify coverage in CI. A test may cover multiple requirements; never mark a requirement implemented solely because a document exists.
+
+## IAM extension (proposed)
+F01: [IAM-01–26](iam/acceptance.md), CHK-13; core IAM P0, enterprise SCIM/federation P1. Adds 26 draft scenarios to existing 86 (112 total); executable mapping pending.
