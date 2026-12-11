@@ -15,3 +15,5 @@ All planned; no executable jobs yet. Owners are roles, not assigned individuals.
 | CHK-11 | local Markdown links and skill frontmatter validation | docs PR / developer |
 | CHK-12 | Terraform policy, budget simulation, cleanup and freeze verification | infra PR/release / operator |
 Evidence: command, exit code, test report, commit SHA, skipped scope and reason; redact secrets. Required checks become branch protection only after workflows exist and run successfully. Exceptions follow existing register; tenant isolation and other non-waivable invariants cannot be bypassed. PR18 implements applicable local foundation checks; PR19 implements CI and infrastructure checks before provisioning; business-specific gates grow with features.
+
+CHK-13: Spring Security integration tests, SCIM contract tests, PostgreSQL concurrency/two-tenant tests and Entra sandbox evidence; IAM PR/release, security reviewer. Provider interoperability required before claiming support; no silent skips.
