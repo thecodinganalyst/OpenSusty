@@ -1,18 +1,14 @@
-# Conceptual domain model
-Status: Draft; not a database schema.
+# OpenSusty conceptual domain model
+Draft v0.2 | 2026-12-11. Refines initial conceptual model using engineering domain-design playbook. Not a physical schema or deployment architecture.
 
-- Organisation contains reporting entities and facilities.
-- Reporting cycle references a period, boundary version and framework applicability decisions.
-- Framework version contains disclosure requirements; requirements map many-to-many to metric definitions and narrative requirements.
-- Data request assigns a requirement or metric to a contributor for a cycle and entity.
-- Activity record captures quantity, unit, period, source, quality status and evidence.
-- Emission factor version captures source, geography, units, effective period, methodology and license.
-- Calculation run references immutable input revisions, factor versions and method version; produces metric results.
-- Review decision references a specific record or result revision.
-- Disclosure draft maps approved results and narratives to requirements; report snapshot freezes the published version.
+| Document | Purpose |
+|---|---|
+| [Glossary](domain/glossary.md) | Ubiquitous language |
+| [Context map](domain/context-map.md) | Nine logical bounded contexts and ownership |
+| [Aggregates](domain/aggregates.md) | Aggregate roots, commands, value objects |
+| [Relationships](domain/relationships.md) | Conceptual ER diagram |
+| [Lifecycles](domain/lifecycles.md) | State transitions and guards |
+| [Invariants and events](domain/invariants-events.md) | Business invariants, transactions, conceptual events |
+| [Traceability](domain/traceability.md) | Feature mapping and desk walkthrough |
 
-## Invariants
-Tenant isolation; explicit units and periods; no silent zero for missing values; versioned source references; audit trail; approval invalidation on changes; distinguish actual, estimated and unavailable data.
-
-## Open questions
-Consolidation rules, facility hierarchy, evidence retention, factor selection precedence, restatement policy, roles and access boundaries. Validate through the playbook before choosing a persistence design.
+Core rules: tenant isolation; explicit units and periods; no silent zero; versioned provenance; immutable submitted and published revisions; dependent approval invalidation; separate actual/estimated/missing basis. The [business playbook](../playbook/README.md) governs semantics; [engineering playbook](../engineering/playbook/domain-design.md) governs design procedure. Open questions and practitioner review remain pending. No stack, physical schema or messaging technology selected.
