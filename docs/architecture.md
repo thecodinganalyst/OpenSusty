@@ -37,3 +37,6 @@ Deployment: separate dev/test/prod configuration, local PostgreSQL and synthetic
 Owner has reviewed architectural directions; verify stable versions and compatibility, provider pricing/regions/terms, identity provider and database selection, threat model and tenant isolation, event recovery and report renderer spikes. Record accepted ADRs explicitly before implementing affected decisions. No production release until discovery gaps and security gates satisfied.
 
 [FinOps ADR](adr/0015-finops.md) | [Hosting cost model](hosting-cost.md)
+
+## Enterprise IAM extension
+See [ADR-0016](adr/0016-enterprise-iam.md) and [IAM design](iam/README.md). OIDC authentication and inbound SCIM 2.0 provisioning remain within the IAM module; P0 core IAM, P1 enterprise provisioning/federation.

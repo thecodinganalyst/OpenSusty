@@ -20,3 +20,10 @@ Authoring template: YAML frontmatter name and description (when to use); prerequ
 - [diagnose-pipeline-failure](../../.github/skills/diagnose-pipeline-failure/SKILL.md)
 - [manage-cloud-infrastructure](../../.github/skills/manage-cloud-infrastructure/SKILL.md)
 Canonical task instructions live under .github/skills; agent discovery compatibility remains to be verified. Read manually if necessary.
+
+## IAM skills
+- [implement-oidc-integration](../../.github/skills/implement-oidc-integration/SKILL.md)
+- [implement-scim-endpoint](../../.github/skills/implement-scim-endpoint/SKILL.md)
+- [implement-access-control](../../.github/skills/implement-access-control/SKILL.md)
+- [implement-identity-lifecycle](../../.github/skills/implement-identity-lifecycle/SKILL.md)
+- [implement-iam-test](../../.github/skills/implement-iam-test/SKILL.md)

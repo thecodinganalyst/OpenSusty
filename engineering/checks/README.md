@@ -18,3 +18,5 @@ Failure blocks applicable gate; no silent skip. Record approved temporary except
 CHK-12 (planned): Terraform cost/resource policy, budget notification simulation, registry retention verification and deployment freeze checks; gate infrastructure PR/release. See [FinOps](../playbook/finops.md).
 
 [Technology gate contracts](technology-gates.md) define proposed tools, triggers and evidence for all 12 checks.
+
+CHK-13 (planned): IAM federation, SCIM protocol and interoperability, lifecycle, credential rotation, role mapping, revocation and segregation verification. See docs/iam/acceptance.md.
