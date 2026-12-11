@@ -15,3 +15,5 @@ Supporting registers: [skills](../skills/README.md), [toolbox](../toolbox/README
 Workflow: understand -> design -> test -> implement -> verify -> review -> learn. Business playbook governs domain semantics; engineering playbook governs implementation; accepted ADRs govern technical choices. Conflicts require documented human resolution. Changes to playbook require review, rationale and impact on checks. Draft guidance is not proof of enforcement.
 
 [FinOps guardrails](finops.md) — budget and cost controls before provisioning.
+
+[Technology standards](technology-standards.md) | [Engineering feedback loop](feedback-loop.md)
