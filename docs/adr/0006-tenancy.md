@@ -1,5 +1,5 @@
 # ADR-0006: Multi-tenancy
-Status: Proposed
+Status: Accepted (direction; validation gates remain)
 Date: 2026-12-11
 Decision owner: project owner
 ## Context
@@ -13,4 +13,4 @@ Lower cost, higher isolation discipline; platform reference data separate from t
 ## Verification and rollout
 Negative tests for every access path, jobs and exports; if RLS adopted use non-owner runtime role, transaction-local context and pooled connection tests. No production until isolation design reviewed.
 ## Open questions
-Human review required. Current versions, provider terms and pricing not verified; no implementation or provisioning authorized by this ADR alone.
+Owner accepted architectural direction 2026-12-11. Candidate components and validation gates remain open; no cloud provisioning authorized.
