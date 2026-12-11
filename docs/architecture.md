@@ -1,5 +1,5 @@
 # Proposed application architecture
-Draft 2026-12-11. ADR-0001–0014 are proposed, not accepted.
+Draft 2026-12-11. ADR-0001–0014 directions accepted by owner 2026-12-11; candidate selections and validation gates remain. ADR-0015 cost thresholds proposed.
 ```mermaid
 flowchart TD
  U[Browser] --> FE[React SPA / Firebase Hosting]
@@ -34,4 +34,6 @@ Deployment: separate dev/test/prod configuration, local PostgreSQL and synthetic
 | 0013 | [observability](adr/0013-observability.md) |
 | 0014 | [reports](adr/0014-reports.md) |
 ## Acceptance gates
-Owner reviews proposals; verify stable versions and compatibility, provider pricing/regions/terms, identity provider and database selection, threat model and tenant isolation, event recovery and report renderer spikes. Record accepted ADRs explicitly before implementing affected decisions. No production release until discovery gaps and security gates satisfied.
+Owner has reviewed architectural directions; verify stable versions and compatibility, provider pricing/regions/terms, identity provider and database selection, threat model and tenant isolation, event recovery and report renderer spikes. Record accepted ADRs explicitly before implementing affected decisions. No production release until discovery gaps and security gates satisfied.
+
+[FinOps ADR](adr/0015-finops.md) | [Hosting cost model](hosting-cost.md)

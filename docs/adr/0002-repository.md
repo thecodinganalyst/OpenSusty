@@ -1,5 +1,5 @@
 # ADR-0002: Repository structure
-Status: Proposed
+Status: Accepted (direction; validation gates remain)
 Date: 2026-12-11
 Decision owner: project owner
 ## Context
@@ -13,4 +13,4 @@ Atomic cross-stack changes; CI path filters must not skip shared contracts.
 ## Verification and rollout
 Preserve existing docs; establish reproducible local setup and lockfiles.
 ## Open questions
-Human review required. Current versions, provider terms and pricing not verified; no implementation or provisioning authorized by this ADR alone.
+Owner accepted architectural direction 2026-12-11. Candidate components and validation gates remain open; no cloud provisioning authorized.

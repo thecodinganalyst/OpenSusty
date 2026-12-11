@@ -1,5 +1,5 @@
 # ADR-0009: Domain events and consistency
-Status: Proposed
+Status: Accepted (direction; validation gates remain)
 Date: 2026-12-11
 Decision owner: project owner
 ## Context
@@ -13,4 +13,4 @@ Eventual projections allowed, but approval/publication must synchronously rechec
 ## Verification and rollout
 Define deterministic lock order or serializable retry for concurrent revision/release; test race, crash and replay. Cloud Run scale-to-zero requires explicit recovery trigger; no reliance on always-running polling.
 ## Open questions
-Human review required. Current versions, provider terms and pricing not verified; no implementation or provisioning authorized by this ADR alone.
+Owner accepted architectural direction 2026-12-11. Candidate components and validation gates remain open; no cloud provisioning authorized.

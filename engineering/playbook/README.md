@@ -13,3 +13,5 @@ Draft v0.1 — 2026-12-10. Applies to humans and coding agents. Separate from ES
 | [Engineering standards roadmap](standards-roadmap.md) | Backend, frontend, database, DevOps and observability |
 Supporting registers: [skills](../skills/README.md), [toolbox](../toolbox/README.md), [checks](../checks/README.md).
 Workflow: understand -> design -> test -> implement -> verify -> review -> learn. Business playbook governs domain semantics; engineering playbook governs implementation; accepted ADRs govern technical choices. Conflicts require documented human resolution. Changes to playbook require review, rationale and impact on checks. Draft guidance is not proof of enforcement.
+
+[FinOps guardrails](finops.md) — budget and cost controls before provisioning.

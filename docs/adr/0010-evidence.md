@@ -1,5 +1,5 @@
 # ADR-0010: Evidence storage
-Status: Proposed
+Status: Accepted (direction; validation gates remain)
 Date: 2026-12-11
 Decision owner: project owner
 ## Context
@@ -13,4 +13,4 @@ Separate storage lifecycle and database transactions; scanner cost and retention
 ## Verification and rollout
 Test unauthorized access, expired links, scan failure, deletion/hold and orphan recovery. No public bucket; avoid logging signed URLs.
 ## Open questions
-Human review required. Current versions, provider terms and pricing not verified; no implementation or provisioning authorized by this ADR alone.
+Owner accepted architectural direction 2026-12-11. Candidate components and validation gates remain open; no cloud provisioning authorized.

@@ -1,5 +1,5 @@
 # ADR-0004: Frontend stack
-Status: Proposed
+Status: Accepted (direction; validation gates remain)
 Date: 2026-12-11
 Decision owner: project owner
 ## Context
@@ -13,4 +13,4 @@ Static hosting; reusable CRUD; avoid unnecessary SSR. Accessibility requires tes
 ## Verification and rollout
 Prototype onboarding and mobile data request; pin stable versions; evaluate bundle size and keyboard navigation.
 ## Open questions
-Human review required. Current versions, provider terms and pricing not verified; no implementation or provisioning authorized by this ADR alone.
+Owner accepted architectural direction 2026-12-11. Candidate components and validation gates remain open; no cloud provisioning authorized.

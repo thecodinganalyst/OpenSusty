@@ -1,0 +1,4 @@
+# ADR-0015: Cloud cost controls
+Status: Proposed (USD 20 hosted pilot ceiling agreed; intervention details require owner approval)
+Date: 2026-12-11
+Use a dedicated GCP project and project-scoped billing alerts; separate Supabase Free organisation if eligible. Evaluation target USD 0–5/month, proposed GCP budget USD 10/month; hosted pilot USD 20 combined monthly ceiling, retaining Supabase Free; paid database upgrade requires separate revised budget approval. Not guaranteed caps. No paid upgrades or provisioning without explicit approval. See [cost model](../hosting-cost.md) and [FinOps playbook](../../engineering/playbook/finops.md). Google billing data delayed; do not automatically unlink billing or delete evidence. Prefer reversible workload restrictions. Test controls before deployment.

@@ -1,5 +1,5 @@
 # ADR-0005: Database and persistence
-Status: Proposed
+Status: Accepted (direction; validation gates remain)
 Date: 2026-12-11
 Decision owner: project owner
 ## Context
@@ -13,4 +13,4 @@ Managed PostgreSQL preferred; schema constraints and indexes required; no automa
 ## Verification and rollout
 Test with real PostgreSQL via Testcontainers; migration and backup restore tests; provider/version selected before deployment.
 ## Open questions
-Human review required. Current versions, provider terms and pricing not verified; no implementation or provisioning authorized by this ADR alone.
+Owner accepted architectural direction 2026-12-11. Candidate components and validation gates remain open; no cloud provisioning authorized.

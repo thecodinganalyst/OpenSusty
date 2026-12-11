@@ -1,5 +1,5 @@
 # ADR-0011: Hosting and deployment
-Status: Proposed
+Status: Accepted (direction; validation gates remain)
 Date: 2026-12-11
 Decision owner: project owner
 ## Context
@@ -13,4 +13,7 @@ Scale-to-zero backend, cold starts and database connection limits; free tiers no
 ## Verification and rollout
 Budget alerts, max instances, pool limits, artifact retention, separate environments, health/readiness, rollback, scheduled job trigger and backup restore. Verify current pricing and service regions before acceptance.
 ## Open questions
-Human review required. Current versions, provider terms and pricing not verified; no implementation or provisioning authorized by this ADR alone.
+Owner accepted architectural direction 2026-12-11. Candidate components and validation gates remain open; no cloud provisioning authorized.
+
+## Owner direction
+Supabase preferred PostgreSQL provider; Free evaluation subject to available project slot, Singapore region and connection validation. Paid upgrade requires approval. See ADR-0015 and hosting cost model.
