@@ -1,5 +1,5 @@
 # ADR-0014: Report generation
-Status: Proposed
+Status: Accepted (direction; validation gates remain)
 Date: 2026-12-11
 Decision owner: project owner
 ## Context
@@ -13,4 +13,4 @@ CSS/font support and accessibility limitations need prototype; no AI-generated a
 ## Verification and rollout
 Test semantic reproducibility, pagination, confidentiality, accessibility and large reports; no external URL fetch in renderer; evaluate alternative if PDF accessibility insufficient.
 ## Open questions
-Human review required. Current versions, provider terms and pricing not verified; no implementation or provisioning authorized by this ADR alone.
+Owner accepted architectural direction 2026-12-11. Candidate components and validation gates remain open; no cloud provisioning authorized.
