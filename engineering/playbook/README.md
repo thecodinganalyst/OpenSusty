@@ -17,3 +17,5 @@ Workflow: understand -> design -> test -> implement -> verify -> review -> learn
 [FinOps guardrails](finops.md) — budget and cost controls before provisioning.
 
 [Technology standards](technology-standards.md) | [Engineering feedback loop](feedback-loop.md)
+
+[Autonomous development operating model](autonomous-development.md) — proposed controller lifecycle, authority and staged rollout.
