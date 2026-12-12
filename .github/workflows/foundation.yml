@@ -1,8 +1,6 @@
 name: Foundation verification
 on:
   pull_request:
-  push:
-    branches: [feat/application-scaffold]
 permissions:
   contents: read
 concurrency:
@@ -10,7 +8,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   backend:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     services:
       postgres:
@@ -64,7 +62,7 @@ jobs:
           include-hidden-files: true
           retention-days: 3
   frontend:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     defaults:
       run:
