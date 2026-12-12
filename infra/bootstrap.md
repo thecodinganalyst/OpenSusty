@@ -25,3 +25,6 @@ In https://supabase.com/dashboard select the intended organisation, confirm Free
 
 ## 5. Handoff
 Record non-secret project ID, region, Supabase project reference, billing currency and approval status in environment configuration. Keep passwords/tokens in password manager or Secret Manager. Stop on permissions, free-tier capacity, region, budget or provider incompatibility. Never automatically delete projects or unlink billing.
+
+## Executable project bootstrap
+Run `python infra/bootstrap.py --project opensusty-eval --billing-account YOUR_BILLING_ACCOUNT` for read-only preflight. After confirming USD billing, free Supabase capacity and project ownership, append `--execute` and type the exact project ID at the prompt. This creates or reuses the named evaluation project, links the selected billing account and enables APIs only. Partial failures stop without automatic rollback; inspect and rerun after correction. No workloads, state bucket, budget or Supabase project are created by this script. Windows requires a working gcloud CLI on PATH; live cross-platform execution remains unverified.
