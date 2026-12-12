@@ -10,6 +10,7 @@ jobs:
   backend:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    container: maven:3.9.11-eclipse-temurin-21
     services:
       postgres:
         image: postgres:17
@@ -21,31 +22,22 @@ jobs:
           - 5432:5432
         options: --health-cmd "pg_isready -U opensusty -d opensusty" --health-interval 5s --health-timeout 3s --health-retries 12
     env:
-      DATABASE_URL: jdbc:postgresql://localhost:5432/opensusty
+      DATABASE_URL: jdbc:postgresql://postgres:5432/opensusty
       DATABASE_USER: opensusty
       DATABASE_PASSWORD: synthetic-ci-only
     defaults:
       run:
+        shell: bash
         working-directory: backend
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/cache@v4
         with:
-          distribution: temurin
-          java-version: '21'
-      - name: Bootstrap pinned Maven with bounded retries
-        env:
-          MVNW_VERBOSE: 'true'
-        run: |
-          set -eu
-          for delay in 0 10 30; do
-            sleep "$delay"
-            if ./mvnw -B -ntp --version; then exit 0; fi
-          done
-          echo 'Maven Central connectivity diagnostic (HEAD only)'
-          curl --head --location --connect-timeout 10 --max-time 20 --silent --show-error --write-out '\nHTTP %{http_code}\\n' https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.11/apache-maven-3.9.11-bin.zip || true
-          exit 1
-      - run: ./mvnw -B -ntp clean verify
+          path: /root/.m2/repository
+          key: maven-3.9.11-java21-${{ runner.os }}-${{ hashFiles('backend/pom.xml') }}
+      - name: Verify pinned Maven
+        run: mvn --version | grep 'Apache Maven 3.9.11'
+      - run: mvn -B -ntp clean verify
       - name: Verify database and HTTP security
         run: |
           set -euo pipefail
