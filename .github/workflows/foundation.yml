@@ -107,4 +107,23 @@ jobs:
           name: verified-backend-jar
           path: runtime-context
       - run: docker build -f backend/Dockerfile.runtime -t opensusty:verification runtime-context
-      - run: docker run --rm --entrypoint java opensusty:verification -version
+      - name: Smoke test runtime container
+        run: |
+          set -euo pipefail
+          trap 'docker logs opensusty-api || true; docker rm -f opensusty-api opensusty-db || true; docker network rm opensusty-smoke || true' EXIT
+          docker network create opensusty-smoke
+          docker run -d --name opensusty-db --network opensusty-smoke -e POSTGRES_DB=opensusty -e POSTGRES_USER=opensusty -e POSTGRES_PASSWORD=synthetic-ci-only postgres:17
+          for i in $(seq 1 60); do
+            if docker exec opensusty-db pg_isready -U opensusty -d opensusty; then break; fi
+            sleep 2
+          done
+          docker exec opensusty-db pg_isready -U opensusty -d opensusty
+          docker run -d --name opensusty-api --network opensusty-smoke -p 127.0.0.1:8080:8080 -e DATABASE_URL=jdbc:postgresql://opensusty-db:5432/opensusty -e DATABASE_USER=opensusty -e DATABASE_PASSWORD=synthetic-ci-only opensusty:verification
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:8080/actuator/health/readiness; then break; fi
+            sleep 2
+          done
+          curl -fsS http://localhost:8080/actuator/health/readiness
+          curl -fsS http://localhost:8080/actuator/health/liveness
+          code=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/api/v1/private)
+          test "$code" = 401 || test "$code" = 403
