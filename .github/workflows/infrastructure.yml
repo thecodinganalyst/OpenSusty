@@ -17,28 +17,13 @@ jobs:
       - uses: hashicorp/setup-terraform@v3
         with:
           terraform_version: 1.14.4
-      - run: terraform -chdir=infra init -backend=false
+      - run: terraform -chdir=infra init -backend=false -lockfile=readonly
       - run: terraform -chdir=infra validate
-      - run: terraform -chdir=infra/state-bootstrap init -backend=false
+      - run: terraform -chdir=infra/state-bootstrap init -backend=false -lockfile=readonly
       - run: terraform -chdir=infra/state-bootstrap validate
-      - run: terraform -chdir=infra/identity-bootstrap init -backend=false
+      - run: terraform -chdir=infra/identity-bootstrap init -backend=false -lockfile=readonly
       - run: terraform -chdir=infra/identity-bootstrap validate
-      - run: terraform -chdir=infra/workload init -backend=false
+      - run: terraform -chdir=infra/workload init -backend=false -lockfile=readonly
       - run: terraform -chdir=infra/workload validate
       - run: terraform -chdir=infra fmt -check -recursive
-      - name: Collect provider lockfiles
-        run: |
-          for root in infra infra/state-bootstrap infra/identity-bootstrap infra/workload; do
-            terraform -chdir="$root" providers lock -platform=linux_amd64 -platform=darwin_arm64 -platform=windows_amd64
-          done
-      - uses: actions/upload-artifact@v4
-        with:
-          name: terraform-provider-lockfiles
-          path: |
-            infra/.terraform.lock.hcl
-            infra/state-bootstrap/.terraform.lock.hcl
-            infra/identity-bootstrap/.terraform.lock.hcl
-            infra/workload/.terraform.lock.hcl
-          include-hidden-files: true
-          if-no-files-found: error
-          retention-days: 3
+      - run: git diff --exit-code -- 'infra/**/.terraform.lock.hcl' infra/.terraform.lock.hcl
