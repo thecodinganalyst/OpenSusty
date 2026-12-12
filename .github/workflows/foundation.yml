@@ -33,7 +33,6 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - run: mvn -B -ntp wrapper:wrapper -Dmaven=3.9.11
       - run: ./mvnw -B -ntp clean verify
       - name: Verify database and HTTP security
         run: |
@@ -72,7 +71,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install --no-audit --no-fund
+      - run: npm ci --no-audit --no-fund
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run test
