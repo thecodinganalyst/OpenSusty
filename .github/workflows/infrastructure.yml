@@ -21,6 +21,8 @@ jobs:
       - run: terraform -chdir=infra validate
       - run: terraform -chdir=infra/state-bootstrap init -backend=false
       - run: terraform -chdir=infra/state-bootstrap validate
+      - run: terraform -chdir=infra/identity-bootstrap init -backend=false
+      - run: terraform -chdir=infra/identity-bootstrap validate
       - run: terraform -chdir=infra fmt -check -recursive
   container:
     runs-on: ubuntu-24.04
