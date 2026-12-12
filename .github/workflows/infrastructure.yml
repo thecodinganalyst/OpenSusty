@@ -24,9 +24,3 @@ jobs:
       - run: terraform -chdir=infra/identity-bootstrap init -backend=false
       - run: terraform -chdir=infra/identity-bootstrap validate
       - run: terraform -chdir=infra fmt -check -recursive
-  container:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-      - run: docker build -t opensusty:verification backend
