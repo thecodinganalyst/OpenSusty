@@ -6,7 +6,7 @@ description: Implement Refine resources. Use for OpenSusty implementation tasks 
 ## Prerequisites and inputs
 Read root AGENTS.md, engineering playbook, applicable accepted ADRs and business feature/scenario IDs. Inspect current implementation and available tools. Resolve conflicting or missing requirements with owner.
 ## Procedure
-1. Inspect API contract
+1. Inspect API contract and published peer dependency requirements before adding packages; verify normal npm resolution and commit generated lockfile. Use npm ci in CI; never bypass peer conflicts.
 2. Use typed data provider and reusable Ant Design components
 3. Implement loading, empty, error and permission states
 4. Use server authorization

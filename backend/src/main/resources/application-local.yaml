@@ -1,0 +1,4 @@
+spring:
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/opensusty}
+    username: ${DATABASE_USER:opensusty}
