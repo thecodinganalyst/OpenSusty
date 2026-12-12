@@ -15,3 +15,7 @@ Structured logs with correlation IDs, no evidence contents or tokens; audit sepa
 
 ## Dependency management
 Before adding or upgrading dependencies inspect published peer requirements, runtime compatibility and maintenance/security status. Verify the entire dependency graph with normal resolver; never bypass peer checks with --force or --legacy-peer-deps. Commit generated lockfiles and Maven wrapper (including executable mode), use npm ci and committed wrapper in CI. Remove unused adapters until a compatible version is needed. Record dependency changes and verification evidence. Lesson: PR 19, Refine Core 5 and adapter 6 conflict.
+
+CI and container builds prefer official version-pinned toolchain images; Maven 3.9.11 with Temurin 21 is shared by CI and Docker build stages. Local development retains Maven Wrapper. Cache dependencies, not credentials; verify image digest before release. Runtime image excludes build tools.
+
+CI packages the verified backend JAR once and passes it through a same-run artifact to the runtime-only Dockerfile. No Maven dependency resolution in the CI container packaging job. Standalone Dockerfile remains available for local builds. Never publish PR artifacts as production releases.
