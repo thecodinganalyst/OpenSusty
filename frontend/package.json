@@ -13,7 +13,6 @@
   },
   "dependencies": {
     "@refinedev/core": "5.0.0",
-    "@refinedev/antd": "6.0.0",
     "antd": "5.27.6",
     "react": "19.1.1",
     "react-dom": "19.1.1"
