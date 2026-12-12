@@ -15,10 +15,3 @@ resource "google_service_account_iam_member" "deployment_runtime" {
   role               = "roles/iam.serviceAccountUser"
   member             = "serviceAccount:${data.google_service_account.deployment.email}"
 }
-
-resource "google_cloud_run_v2_service_iam_member" "deployment" {
-  location = google_cloud_run_v2_service.api.location
-  name     = google_cloud_run_v2_service.api.name
-  role     = "roles/run.developer"
-  member   = "serviceAccount:${data.google_service_account.deployment.email}"
-}

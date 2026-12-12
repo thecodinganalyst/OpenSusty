@@ -9,3 +9,6 @@
 7. Verify smoke tests, denied access, rollback and billing notifications. Do not enable public traffic before application IAM and security readiness.
 
 No stage has been executed. The initial deployment IAM bindings are in deployment-access.tf; they require the bootstrap identity to exist. Operator retains responsibility for initial provisioning. No project-wide Editor/Owner grant to CI.
+
+## Root split implemented
+Main infra root owns registry, runtime identity, evidence, budget and secret metadata. `infra/workload` owns Cloud Run and service-scoped deployment IAM. Initialize workload with a distinct GCS prefix `evaluation/workload`. Foundation must be applied first by approved operator, then secret versions and immutable image verified. Budget-first delivery remains pending; no apply authorized.

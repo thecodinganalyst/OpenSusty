@@ -56,41 +56,6 @@ resource "google_secret_manager_secret_iam_member" "runtime" {
   role      = "roles/secretmanager.secretAccessor"
   member    = "serviceAccount:${google_service_account.runtime.email}"
 }
-resource "google_cloud_run_v2_service" "api" {
-  name                = "opensusty-api"
-  location            = var.region
-  ingress             = "INGRESS_TRAFFIC_INTERNAL_ONLY"
-  deletion_protection = true
-  template {
-    service_account                  = google_service_account.runtime.email
-    timeout                          = "60s"
-    max_instance_request_concurrency = 20
-    scaling {
-      min_instance_count = 0
-      max_instance_count = 2
-    }
-    containers {
-      image = var.image
-      resources {
-        limits   = { cpu = "1", memory = "1Gi" }
-        cpu_idle = true
-      }
-      dynamic "env" {
-        for_each = google_secret_manager_secret.database
-        content {
-          name = env.key
-          value_source {
-            secret_key_ref {
-              secret  = env.value.secret_id
-              version = "latest"
-            }
-          }
-        }
-      }
-    }
-  }
-  depends_on = [google_secret_manager_secret_iam_member.runtime]
-}
 resource "google_billing_budget" "evaluation" {
   billing_account = var.billing_account
   display_name    = "OpenSusty hosting"
