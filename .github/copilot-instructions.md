@@ -1,2 +1,0 @@
-# OpenSusty
-Read root AGENTS.md and engineering/playbook/README.md. Follow accepted ADRs, technology standards, business playbook and scenario traceability. Discover task skills under .github/skills/; explicitly read relevant SKILL.md when automatic discovery is unavailable. Do not invent ESG rules or factors. Preserve tenant isolation, decimal calculations, immutable revisions and audit lineage. Use registered toolbox and checks; report actual execution and blockers. Never merge, deploy, provision paid resources or change production data without explicit approval.
