@@ -33,6 +33,14 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - name: Bootstrap pinned Maven with bounded retries
+        run: |
+          set -eu
+          for delay in 0 10 30; do
+            sleep "$delay"
+            if ./mvnw -B -ntp --version; then exit 0; fi
+          done
+          exit 1
       - run: ./mvnw -B -ntp clean verify
       - name: Verify database and HTTP security
         run: |
