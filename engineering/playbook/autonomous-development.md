@@ -1,4 +1,8 @@
 # Autonomous development operating model
+
+## AI development ownership
+ChatGPT is the sole authorized AI development agent across application, website, infrastructure and documentation tracks. Do not assign or dispatch work to GitHub Copilot, request Copilot reviews, or use Copilot for implementation or remediation. ChatGPT directly plans, implements, tests, reviews and corrects changes using approved tools. If direct execution is unavailable, record the blocker and stop rather than delegate to another AI agent. Existing human authority, CI gates, concurrency controls and budgets remain unchanged. Existing Copilot-authored work may be reconciled by ChatGPT after confirming ownership and validating the diff; do not initiate further Copilot work.
+
 Status: proposed; inactive until reviewed. Existing AGENTS.md, business requirements, accepted ADRs and human merge approval remain authoritative.
 
 ## Objective
@@ -22,9 +26,9 @@ Proposed issue labels: autonomy:ready, autonomy:active, autonomy:review, autonom
 ## Rollout and acceptance
 A. Review this policy and reconcile existing backlog, active PRs and actual CI gates.
 B. Implement read-only controller dry run: deterministic selection, dependency/ownership checks, no eligible work and hold handling. Test fixtures for each.
-C. Verify supported agent dispatch interface, credentials, cost and limits; use least privilege and explicit budget. Implement dispatch with idempotency and bounded retries. Test duplicate events, failed dispatch and restart recovery.
+C. Verify ChatGPT direct execution tools, credentials, cost and limits; use least privilege and explicit budget. Preserve idempotency and bounded retries. Test duplicate events, failed execution and restart recovery. External agent dispatch is prohibited.
 D. Pilot one low-risk approved issue with human merge; verify exact-head CI, independent review and digest. Keep PR #20 isolated until merged or explicitly handed off.
 E. Enable scheduled/event-driven progression only after pilot evidence and approval. Autonomous merge requires separate reviewed policy and enforced branch protections.
 F. Improve skills/checks based on failures using existing feedback-loop guidance.
 
-No runtime controller, agent dispatch, labels, schedule or permission changes are enabled by this document.
+This document does not itself change runtime controller settings, labels, schedules or permissions.
