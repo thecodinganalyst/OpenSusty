@@ -1,0 +1,29 @@
+name: Orchestrator identity probe
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  pull-requests: read
+jobs:
+  probe:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Inspect runtime access without mutation
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$REPO" --jq '{full_name,private}'
+          gh api "repos/$REPO/branches/main" --jq '{name,protected}'
+          gh api "repos/$REPO/pulls?state=open&per_page=1" --jq 'length'
+          for branch in main orchestrator-state orchestrator-review-reservations/probe; do
+            encoded=$(python3 -c 'import sys,urllib.parse; print(urllib.parse.quote(sys.argv[1],safe=""))' "$branch")
+            if ! gh api "repos/$REPO/rules/branches/$encoded" --jq '[.[] | {type,ruleset_id}]'; then
+              echo "Rules evidence unavailable for $branch; activation blocked"
+              exit 1
+            fi
+          done
+          echo "Read-only evidence collected; writer isolation and enforcement not established."
