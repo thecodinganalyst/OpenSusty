@@ -23,7 +23,9 @@ def main():
     else:
         raise RuntimeError("Operational lease already exists; never reset")
     tree = api("POST", "trees", {"tree":[{"path":"lease.json","mode":"100644","type":"blob","content":json.dumps(asdict(Lease()))}]})
-    commit = api("POST", "commits", {"message":"Isolated lease probe","tree":tree["sha"],"parents":[os.environ["BASE"]]})
+    # Independent state history must not inherit merge commits from main.
+    commit = api("POST", "commits", {"message":"Operational lease genesis; source "+os.environ["BASE"],"tree":tree["sha"],"parents":[]})
+    require(api("GET","commits/"+commit["sha"])["parents"] == [], "genesis must have no parents")
     def denied(method, path, body):
         try:
             normal(method, path, body)
@@ -33,7 +35,14 @@ def main():
         else:
             raise RuntimeError("Unexpected normal writer success; stop")
     denied("POST","refs",{"ref":"refs/"+store.REF,"sha":commit["sha"]})
-    api("POST","refs",{"ref":"refs/"+store.REF,"sha":commit["sha"]})
+    try:
+        api("POST","refs",{"ref":"refs/"+store.REF,"sha":commit["sha"]})
+    except HTTPError as exc:
+        print("Authorized creation failed:", exc.code, "request ID", exc.headers.get("X-GitHub-Request-Id","unavailable"))
+        # Classify known rule terms without exposing arbitrary response content.
+        body = exc.read().decode("utf-8", errors="replace").lower()
+        print("Rule indicators:", [term for term in ("linear history","merge commit","rule violation","repository rule","restricted","reference update failed") if term in body])
+        raise
     require(store.read() == (commit["sha"], Lease()), "initial readback mismatch")
     successor_commit = api("POST","commits",{"message":"Denied update probe","tree":tree["sha"],"parents":[commit["sha"]]})
     denied("PATCH","refs/"+store.REF,{"sha":successor_commit["sha"],"force":False})
