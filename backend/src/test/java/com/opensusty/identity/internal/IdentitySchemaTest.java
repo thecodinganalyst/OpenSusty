@@ -1,23 +1,20 @@
 package com.opensusty.identity.internal;
 
-import org.flywaydb.core.Flyway;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.beans.factory.annotation.Autowired;
+import javax.sql.DataSource;
 import org.junit.jupiter.api.Test;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 
+@SpringBootTest
 class IdentitySchemaTest {
+    @Autowired DataSource dataSource;
     @Test
     void stableIdentityAndTenantMembershipConstraints() throws SQLException {
-        String url = System.getenv("DATABASE_URL");
-        String user = System.getenv("DATABASE_USER");
-        String password = System.getenv("DATABASE_PASSWORD");
-        assertNotNull(url, "PostgreSQL test database required");
-        // Isolated schema/database objects are not created outside the configured test DB.
-        Flyway.configure().dataSource(url, user, password).load().migrate();
-        try (Connection c = DriverManager.getConnection(url, user, password)) {
+        try (Connection c = dataSource.getConnection()) {
             c.setAutoCommit(false);
             try {
                 String a = UUID.randomUUID().toString(), b = UUID.randomUUID().toString();
