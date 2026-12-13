@@ -42,14 +42,19 @@ jobs:
                   headers={"Authorization":"Bearer "+token,"Accept":"application/vnd.github+json","Content-Type":"application/json"})
               with urlopen(req, timeout=20) as response:
                   return json.load(response)
+          ambiguous = []
           def denied(token, method, path, body):
               try:
                   api(token, method, path, body)
               except HTTPError as exc:
                   message = exc.read().decode()
-                  if exc.code not in (403,422) or not any(s in message.lower() for s in ("rule violation","repository rule","restricted","protected branch")):
-                      raise RuntimeError("Rejection not conclusively attributable to protection") from exc
-                  print("Ruleset rejection verified:",method,path)
+                  if exc.code not in (403,422):
+                      raise
+                  # Do not log raw response bodies or credentials.
+                  explicit = any(s in message.lower() for s in ("rule violation","repository rule","restricted","protected branch"))
+                  print("Write rejected:",method,path,"HTTP",exc.code,"request ID",exc.headers.get("X-GitHub-Request-Id","unavailable"))
+                  if not explicit:
+                      ambiguous.append((method,path))
                   return
               raise RuntimeError("Unexpected write success; activation blocked")
           def commit(parent, value):
@@ -68,5 +73,8 @@ jobs:
           denied(app,"PATCH","refs/"+target,{"sha":second,"force":False})
           if api(app,"GET","ref/"+target)["object"]["sha"] != first:
               raise RuntimeError("Unexpected reservation mutation")
+          print("Reservation unchanged; paired positive and negative operations completed")
+          if ambiguous:
+              raise RuntimeError("Rule attribution requires administrator rules insights for: "+str(ambiguous))
           print("Reservation writer isolation and immutability verified; evidence retained")
           PY
