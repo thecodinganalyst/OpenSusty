@@ -1,0 +1,31 @@
+name: Orchestrator lease lifecycle probe
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: orchestrator-lease-probe
+  cancel-in-progress: false
+jobs:
+  probe:
+    if: github.ref == 'refs/heads/main'
+    environment: orchestrator
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc
+        id: app
+        with:
+          client-id: ${{ vars.ORCHESTRATOR_APP_CLIENT_ID }}
+          private-key: ${{ secrets.ORCHESTRATOR_APP_PRIVATE_KEY }}
+          permission-contents: write
+      - run: python3 engineering/orchestrator/runtime_lease_probe.py
+        env:
+          APP_TOKEN: ${{ steps.app.outputs.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          ATTEMPT: ${{ github.run_attempt }}
+          BASE: ${{ github.sha }}
