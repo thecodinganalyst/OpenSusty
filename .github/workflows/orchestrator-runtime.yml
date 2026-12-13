@@ -1,6 +1,14 @@
 name: Orchestrator guarded runtime
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '23 */6 * * *'
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'engineering/orchestrator/*.md'
+  issues:
+    types: [opened, closed, reopened, labeled, unlabeled, assigned, unassigned]
 permissions:
   contents: read
   issues: read
@@ -17,6 +25,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: refs/heads/main
           persist-credentials: false
       - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc
         id: app
