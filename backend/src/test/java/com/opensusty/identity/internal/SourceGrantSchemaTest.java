@@ -7,7 +7,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.transaction.support.TransactionTemplate;
-import org.springframework.jdbc.datasource.JdbcTransactionManager;
+import org.springframework.jdbc.support.JdbcTransactionManager;
 import javax.sql.DataSource;
 import static org.junit.jupiter.api.Assertions.*;
 
