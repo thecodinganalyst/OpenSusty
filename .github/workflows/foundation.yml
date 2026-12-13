@@ -1,6 +1,8 @@
 name: Foundation verification
 on:
   pull_request:
+  push:
+    branches: [main]
 permissions:
   contents: read
 concurrency:
@@ -34,10 +36,15 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: /root/.m2/repository
-          key: maven-3.9.11-java21-${{ runner.os }}-${{ hashFiles('backend/pom.xml') }}
+          key: maven-repo-v2-3.9.11-java21-${{ runner.os }}-${{ hashFiles('backend/pom.xml') }}
+          restore-keys: |
+            maven-repo-v2-3.9.11-java21-${{ runner.os }}-
       - name: Verify pinned Maven
         run: mvn --version | grep 'Apache Maven 3.9.11'
-      - run: mvn -B -ntp clean verify
+      - name: Verify retry classifier
+        run: bash ../.github/scripts/test-maven-verify.sh
+      - name: Verify backend with bounded dependency retries
+        run: bash ../.github/scripts/maven-verify.sh
       - name: Verify database and HTTP security
         run: |
           set -euo pipefail
