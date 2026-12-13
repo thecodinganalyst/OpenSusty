@@ -1,6 +1,6 @@
 # Bootstrap operator applies these bindings after the deployment identity exists.
 data "google_service_account" "deployment" {
-  account_id = "github-deployment"
+  account_id = "${var.name_prefix}-deployment"
 }
 
 resource "google_artifact_registry_repository_iam_member" "deployment_writer" {

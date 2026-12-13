@@ -1,13 +1,13 @@
 data "google_service_account" "runtime" {
-  account_id = "opensusty-runtime"
+  account_id = "${var.name_prefix}-runtime"
 }
 
 data "google_service_account" "deployment" {
-  account_id = "github-deployment"
+  account_id = "${var.name_prefix}-deployment"
 }
 
 resource "google_cloud_run_v2_service" "api" {
-  name                = "opensusty-api"
+  name                = "${var.name_prefix}-api"
   location            = var.region
   ingress             = "INGRESS_TRAFFIC_INTERNAL_ONLY"
   deletion_protection = true

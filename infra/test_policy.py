@@ -12,9 +12,32 @@ class InfrastructurePolicy(unittest.TestCase):
             self.assertRegex(text, pattern)
 
     def test_budget_validation(self):
-        text = (ROOT / "variables.tf").read_text()
+        text = (ROOT / "budget-bootstrap/variables.tf").read_text()
         self.assertIn("var.budget_usd <= 20", text)
         self.assertRegex(text, r'default\s*=\s*10\b')
+        self.assertNotIn("google_billing_budget", (ROOT / "main.tf").read_text())
+
+    def test_resource_names_use_configured_prefix(self):
+        for path in [
+            "main.tf",
+            "deployment-access.tf",
+            "budget-bootstrap/main.tf",
+            "identity-bootstrap/main.tf",
+            "workload/main.tf",
+        ]:
+            text = (ROOT / path).read_text()
+            self.assertIn("var.name_prefix", text, path)
+
+    def test_evaluation_identity_trust_is_unchanged(self):
+        text = (ROOT / "identity-bootstrap/main.tf").read_text()
+        self.assertIn(
+            "assertion.repository_id == '1488013888' && "
+            "assertion.repository_owner_id == '60729103' && "
+            "assertion.ref == 'refs/heads/main' && "
+            "assertion.sub == 'repo:thecodinganalyst/OpenSusty:environment:evaluation' && "
+            "assertion.event_name == 'workflow_dispatch'",
+            text,
+        )
 
     def test_private_storage(self):
         for path in ["main.tf", "state-bootstrap/main.tf"]:
