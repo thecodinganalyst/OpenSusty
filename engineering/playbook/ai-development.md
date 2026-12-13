@@ -1,4 +1,8 @@
 # AI-assisted development
+
+## AI development ownership
+ChatGPT is the sole authorized AI development agent across application, website, infrastructure and documentation tracks. Do not assign or dispatch work to GitHub Copilot, request Copilot reviews, or use Copilot for implementation or remediation. ChatGPT directly plans, implements, tests, reviews and corrects changes using approved tools. If direct execution is unavailable, record the blocker and stop rather than delegate to another AI agent. Existing human authority, CI gates, concurrency controls and budgets remain unchanged. Existing Copilot-authored work may be reconciled by ChatGPT after confirming ownership and validating the diff; do not initiate further Copilot work.
+
 Agent reads AGENTS.md, feature, playbook, acceptance scenarios, ADRs and relevant skills. Inspect existing code before proposing changes. Plan small scope; ask about material ambiguity; do not invent factors, legal rules, APIs or test results. Use approved toolbox, least privilege and synthetic data. Never send secrets or sensitive evidence to external models.
 Implement tests and changes, inspect diff, execute checks, report evidence and limitations. Do not bypass authorization, weaken assertions, suppress failures or modify unrelated code. Human owns business decisions, architecture approval, merge and production release.
 Feedback loop: failure -> reproduce -> classify root cause (requirement/design/code/test/tool/instruction) -> fix -> regression check -> update relevant playbook/skill/toolbox/check if reusable -> review effectiveness. Avoid adding broad rules for isolated mistakes. Record lesson and linked issue; prefer executable prevention.
