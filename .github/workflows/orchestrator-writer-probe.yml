@@ -1,0 +1,72 @@
+name: Orchestrator writer enforcement probe
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: orchestrator-writer-probe
+  cancel-in-progress: false
+jobs:
+  probe:
+    if: github.ref == 'refs/heads/main'
+    environment: orchestrator
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc
+        id: app
+        with:
+          client-id: ${{ vars.ORCHESTRATOR_APP_CLIENT_ID }}
+          private-key: ${{ secrets.ORCHESTRATOR_APP_PRIVATE_KEY }}
+          permission-contents: write
+      - name: Test distinct writer and immutable reservation
+        env:
+          APP_TOKEN: ${{ steps.app.outputs.token }}
+          NORMAL_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BASE: ${{ github.sha }}
+          RUN_ID: ${{ github.run_id }}
+          ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          python3 - <<'PY'
+          import os, json
+          from urllib.request import Request, urlopen
+          from urllib.error import HTTPError
+          root = "https://api.github.com/repos/" + os.environ["REPO"] + "/git/"
+          app, normal = os.environ["APP_TOKEN"], os.environ["NORMAL_TOKEN"]
+          suffix = os.environ["RUN_ID"] + "-" + os.environ["ATTEMPT"]
+          base = os.environ["BASE"]
+          def api(token, method, path, body=None):
+              req = Request(root + path, method=method,
+                  data=None if body is None else json.dumps(body).encode(),
+                  headers={"Authorization":"Bearer "+token,"Accept":"application/vnd.github+json","Content-Type":"application/json"})
+              with urlopen(req, timeout=20) as response:
+                  return json.load(response)
+          def denied(token, method, path, body):
+              try:
+                  api(token, method, path, body)
+              except HTTPError as exc:
+                  message = exc.read().decode()
+                  if exc.code not in (403,422) or not any(s in message.lower() for s in ("rule violation","repository rule","restricted","protected branch")):
+                      raise RuntimeError("Rejection not conclusively attributable to protection") from exc
+                  print("Ruleset rejection verified:",method,path)
+                  return
+              raise RuntimeError("Unexpected write success; activation blocked")
+          def commit(parent, value):
+              tree = api(app,"POST","trees",{"tree":[{"path":"probe.json","mode":"100644","type":"blob","content":json.dumps({"probe":suffix,"value":value})}]})
+              return api(app,"POST","commits",{"message":"Isolated writer probe","tree":tree["sha"],"parents":[parent]})["sha"]
+          first = commit(base,1)
+          second = commit(first,2)
+          control = "heads/engineering/writer-control-"+suffix
+          api(normal,"POST","refs",{"ref":"refs/"+control,"sha":first})
+          api(normal,"PATCH","refs/"+control,{"sha":second,"force":False})
+          print("Normal identity write capability confirmed")
+          target = "heads/orchestrator-review-reservations/writer-probe-"+suffix
+          denied(normal,"POST","refs",{"ref":"refs/"+target,"sha":first})
+          api(app,"POST","refs",{"ref":"refs/"+target,"sha":first})
+          denied(normal,"PATCH","refs/"+target,{"sha":second,"force":False})
+          denied(app,"PATCH","refs/"+target,{"sha":second,"force":False})
+          if api(app,"GET","ref/"+target)["object"]["sha"] != first:
+              raise RuntimeError("Unexpected reservation mutation")
+          print("Reservation writer isolation and immutability verified; evidence retained")
+          PY
