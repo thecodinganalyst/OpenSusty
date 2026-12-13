@@ -14,14 +14,48 @@ APIS = ["serviceusage.googleapis.com", "cloudresourcemanager.googleapis.com",
         "secretmanager.googleapis.com", "storage.googleapis.com",
         "firebase.googleapis.com", "firebasehosting.googleapis.com"]
 
+
 def run(*args):
     executable = shutil.which("gcloud")
     if not executable:
         raise RuntimeError("Install Google Cloud CLI first")
     return subprocess.check_output([executable, *args, "--quiet"], text=True)
 
+
 def read(*args):
     return json.loads(run(*args, "--format=json"))
+
+
+def verify_existing_project(project_id, billing_account):
+    project = read("projects", "describe", project_id)
+    if project.get("projectId") != project_id:
+        raise RuntimeError("Google Cloud returned a different project ID")
+    if project.get("lifecycleState") != "ACTIVE":
+        raise RuntimeError("Existing project is not ACTIVE")
+
+    active_accounts = [
+        account.get("account")
+        for account in read("auth", "list")
+        if account.get("status") == "ACTIVE" and account.get("account")
+    ]
+    if len(active_accounts) != 1:
+        raise RuntimeError("Exactly one active gcloud account is required")
+    principal = active_accounts[0]
+    owner_members = [
+        member
+        for binding in read("projects", "get-iam-policy", project_id).get("bindings", [])
+        if binding.get("role") == "roles/owner"
+        for member in binding.get("members", [])
+    ]
+    if not {f"user:{principal}", f"serviceAccount:{principal}"}.intersection(owner_members):
+        raise RuntimeError("Active gcloud account is not a direct owner of the project")
+
+    billing = read("billing", "projects", "describe", project_id)
+    expected_billing = "billingAccounts/" + billing_account
+    if billing.get("billingAccountName") != expected_billing or not billing.get("billingEnabled"):
+        raise RuntimeError("Project is not enabled for the selected billing account")
+    return project
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -37,29 +71,20 @@ def main():
     account = next((a for a in accounts if a.get("name") == "billingAccounts/" + args.billing_account), None)
     if not account or not account.get("open"):
         raise RuntimeError("Selected billing account is not visible and open")
-    projects = read("projects", "list")
-    existing = next((p for p in projects if p.get("projectId") == args.project), None)
-    if existing and (existing.get("name") != "OpenSusty Evaluation" or existing.get("lifecycleState") != "ACTIVE"):
-        raise RuntimeError("Existing project does not match the expected evaluation project")
-    print("Project:", args.project, "(existing)" if existing else "(creation required)")
+    verify_existing_project(args.project, args.billing_account)
+    print("Project:", args.project, "(existing)")
     print("Region:", REGION, "| evaluation budget USD 10; combined ceiling USD 20")
-    print("Confirm USD billing currency, free Supabase slot and project ownership manually.")
+    print("Verify USD billing currency in the Cloud Billing console and confirm free Supabase capacity.")
+    print("The project preflight does not verify billing currency.")
     if not args.execute:
         print("Preflight only: no changes made.")
         return
-    if input("Type the exact project ID to approve project creation, billing and API activation: ") != args.project:
+    if input("Type the exact project ID to approve API activation only: ") != args.project:
         raise RuntimeError("Approval not supplied")
-    if not existing:
-        run("projects", "create", args.project, "--name=OpenSusty Evaluation")
-    billing = read("billing", "projects", "describe", args.project)
-    linked = billing.get("billingAccountName")
-    if linked and linked != "billingAccounts/" + args.billing_account:
-        raise RuntimeError("Project already linked to a different billing account")
-    if not billing.get("billingEnabled"):
-        run("billing", "projects", "link", args.project, "--billing-account=" + args.billing_account)
     run("services", "enable", *APIS, "--project=" + args.project)
-    print("Project bootstrap complete. Configure budget and state before any workload.")
+    print("API activation complete. Configure the budget and remote state before any workload.")
     print("Supabase creation, state bucket, WIF and Terraform apply are separate stages.")
+
 
 if __name__ == "__main__":
     try:
