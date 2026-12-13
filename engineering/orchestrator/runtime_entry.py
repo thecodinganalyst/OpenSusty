@@ -1,4 +1,4 @@
-"""Manual guarded read-only selection; no dispatch or merge."""
+"""Hybrid guarded read-only selection; no dispatch or merge."""
 import json
 import os
 from guarded_entry import run_guarded
@@ -6,11 +6,15 @@ from github_state import run
 from lease_store import GitHubAPI, GitHubLeaseStore
 
 def execute(store, repo, token, policy, selector=run):
+    def work(lifecycle):
+        if not isinstance(policy, dict) or policy.get("hold") is not False:
+            return {"status": "blocked", "reason": "policy hold or invalid policy"}
+        return selector(policy, repo, token)
     # Reserved synthetic task ID for synchronous selection only.
     return run_guarded(store, 2147483647, 600,
-        lambda lifecycle: selector(policy, repo, token),
+        work,
         lambda result: isinstance(result, dict) and result.get("status") in
-        ("blocked", "idle", "selected", "ready", "candidate"))
+        ("blocked", "idle", "selected"))
 
 def main():
     with open("engineering/orchestrator/runtime-policy.json") as stream:
