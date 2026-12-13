@@ -7,22 +7,24 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.jdbc.datasource.JdbcTransactionManager;
+import javax.sql.DataSource;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
 class SourceGrantSchemaTest {
     @Autowired JdbcTemplate jdbc;
-    @Autowired TransactionTemplate tx;
-    @Autowired TenantProvisioningService provisioning;
+    @Autowired DataSource dataSource;
 
     @Test
     void sourceAndLoginBindingsAreTenantScopedAndInactiveByDefault() {
-        tx.executeWithoutResult(status -> {
+        new TransactionTemplate(new JdbcTransactionManager(dataSource)).executeWithoutResult(status -> {
             try {
                 UUID a=UUID.randomUUID(), b=UUID.randomUUID(), p=UUID.randomUUID(), q=UUID.randomUUID();
                 UUID c=UUID.randomUUID(), d=UUID.randomUUID(), i=UUID.randomUUID(), j=UUID.randomUUID(), s=UUID.randomUUID();
-                provisioning.provision(a,"A",p);
-                provisioning.provision(b,"B",q);
+                jdbc.update("INSERT INTO opensusty.tenant(id,name) VALUES (?,?),(?,?)",a,"A",b,"B");
+                jdbc.update("INSERT INTO opensusty.principal(id) VALUES (?),(?)",p,q);
+                jdbc.update("INSERT INTO opensusty.membership(tenant_id,principal_id) VALUES (?,?),(?,?)",a,p,b,q);
                 jdbc.update("INSERT INTO opensusty.authentication_connection(tenant_id,id,issuer,client_id) VALUES (?,?,?,?)",a,c,"issuer-a","client");
                 jdbc.update("INSERT INTO opensusty.directory_connection(tenant_id,id) VALUES (?,?)",b,d);
                 jdbc.update("INSERT INTO opensusty.external_identity VALUES (?,?,?,?)",i,p,"issuer-a","subject");
