@@ -18,4 +18,4 @@ Workflow: understand -> design -> test -> implement -> verify -> review -> learn
 
 [Technology standards](technology-standards.md) | [Engineering feedback loop](feedback-loop.md)
 
-[Autonomous development operating model](autonomous-development.md) — proposed controller lifecycle, authority and staged rollout.
+[Autonomous development operating model](autonomous-development.md) — direct GitHub implementation, ownership and authority.
