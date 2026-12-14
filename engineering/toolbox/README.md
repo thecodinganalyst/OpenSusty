@@ -26,3 +26,6 @@ For each adopted tool record version, purpose, install/run commands, inputs/outp
 | infra/terraform | `terraform validate` | configuration |
 | infra/terraform | `terraform plan` | authorized read-only plan |
 Verify exact versions and scripts during scaffolding; Maven Windows wrapper equivalent supported. Docker/Testcontainers required for DB integration. Terraform initialization and cloud credentials require authorized environment; never apply implicitly.
+
+## Direct GitHub implementation
+Approved direct implementation tools may read files and refs, create focused branches, commit scoped changes, open or update PRs and inspect exact-head CI. Verify effective permissions and branch and PR ownership before use; stop on denied operations. Do not claim unexecuted checks or bypass merge protections.
