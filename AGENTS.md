@@ -10,3 +10,6 @@ Use [skills](engineering/skills/README.md), [toolbox](engineering/toolbox/README
 Read [technology standards](engineering/playbook/technology-standards.md) and applicable [.github skills](.github/skills/) explicitly if agent discovery is unavailable. Use [technology gates](engineering/checks/technology-gates.md). Cloud budget USD 20/month combined, evaluation GCP threshold USD 10; no paid upgrades or provisioning without approval.
 
 For identity and access changes read [IAM design](docs/iam/README.md), ADR-0016 and applicable IAM skills; preserve stable identity links, tenant isolation and historical audit. CHK-13 applies.
+
+## Direct implementation
+Once the revised autonomous development policy is merged, approved direct ChatGPT feature-branch writes do not depend on legacy runtime activation or external provider dispatch. Follow its ownership, concurrency, hold, CI and human merge gates.
