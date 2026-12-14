@@ -27,6 +27,7 @@ class InvitationServiceTest {
         when(repository.accept(tenant, invitation, principal, connection, identity, tenant, connection))
             .thenReturn(1, 0);
         when(repository.activate(tenant, principal)).thenReturn(1);
+        when(repository.audit(any(), any(), any(), any(), any())).thenReturn(1);
         assertTrue(service.accept(tenant, connection, "token", invitation));
         assertFalse(service.accept(tenant, connection, "token", invitation));
         verify(repository, times(1)).activate(tenant, principal);
