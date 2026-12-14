@@ -62,6 +62,35 @@ class InvitationService {
         return true;
     }
 
+    @Transactional
+    public boolean accept(UUID tenant, UUID connection, String token, UUID invitation) {
+        if (tenant == null || connection == null || invitation == null) return false;
+        var verified = logins.verifyInvitation(tenant, connection, token);
+        if (verified.isEmpty()) return false;
+        var login = verified.get();
+        var states = jdbc.queryForList("""
+            SELECT state FROM opensusty.membership
+            WHERE tenant_id=? AND principal_id=? FOR UPDATE
+            """, String.class, tenant, login.principal());
+        if (!states.equals(java.util.List.of("INVITED"))) return false;
+        int changed = jdbc.update("""
+            UPDATE opensusty.membership_invitation
+            SET state='ACCEPTED',resolved_at=statement_timestamp()
+            WHERE tenant_id=? AND id=? AND principal_id=? AND connection_id=? AND identity_id=?
+              AND state='PENDING' AND expires_at>statement_timestamp()
+              AND EXISTS (SELECT 1 FROM opensusty.authentication_connection c
+                          WHERE c.tenant_id=? AND c.id=? AND c.enabled)
+            """, tenant, invitation, login.principal(), connection, login.identity(), tenant, connection);
+        if (changed != 1) return false;
+        int activated = jdbc.update("""
+            UPDATE opensusty.membership SET state='ACTIVE'
+            WHERE tenant_id=? AND principal_id=? AND state='INVITED'
+            """, tenant, login.principal());
+        if (activated != 1) throw new IllegalStateException("Invitation membership activation failed");
+        audit(tenant, invitation, login.principal(), "ACCEPTED");
+        return true;
+    }
+
     private Optional<AuthorizationEvaluator.Login> administrator(UUID tenant, UUID connection, String token) {
         return logins.verify(tenant,connection,token).filter(login ->
             authorization.allows(login,new AuthorizationEvaluator.Target(tenant,"TENANT",tenant),
