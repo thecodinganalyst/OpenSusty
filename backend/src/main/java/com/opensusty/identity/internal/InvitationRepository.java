@@ -13,6 +13,13 @@ interface InvitationRepository extends JpaRepository<InvitationEntity, Invitatio
         """, nativeQuery = true)
     List<String> lockMembership(UUID tenant, UUID principal);
 
+    @Query(value = """
+        SELECT id FROM opensusty.membership_invitation
+        WHERE tenant_id=?1 AND principal_id=?2 AND state='PENDING'
+          AND expires_at<=statement_timestamp() FOR UPDATE
+        """, nativeQuery = true)
+    List<UUID> lockExpired(UUID tenant, UUID principal);
+
     @Modifying
     @Query(value = """
             INSERT INTO opensusty.membership_invitation
