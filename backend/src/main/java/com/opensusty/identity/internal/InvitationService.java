@@ -27,6 +27,11 @@ class InvitationService {
         if (actor.isEmpty()) return Optional.empty();
         var states = repository.lockMembership(tenant, principal);
         if (!states.equals(java.util.List.of("INVITED"))) return Optional.empty();
+        for (UUID expired : repository.lockExpired(tenant, principal)) {
+            if (repository.revoke(tenant, expired) != 1)
+                throw new IllegalStateException("Expired invitation retirement failed");
+            audit(tenant, expired, actor.get().principal(), "REVOKED");
+        }
         UUID id = UUID.randomUUID();
         int inserted = repository.issue(id, actor.get().principal(), lifetimeHours, tenant, connection, identity, principal);
         if (inserted != 1) return Optional.empty();
@@ -68,6 +73,7 @@ class InvitationService {
     }
 
     private void audit(UUID tenant, UUID invitation, UUID actor, String action) {
-        repository.audit(UUID.randomUUID(),tenant,invitation,actor,action);
+        if (repository.audit(UUID.randomUUID(),tenant,invitation,actor,action) != 1)
+            throw new IllegalStateException("Invitation audit failed");
     }
 }
