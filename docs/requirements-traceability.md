@@ -29,3 +29,12 @@ Totals: 80 existing + 6 new = 86 specifications. 2 existing scenarios explicitly
 
 ## IAM extension (proposed)
 F01: [IAM-01–38](iam/acceptance.md), CHK-13; core IAM P0, enterprise SCIM/federation P1. Adds 38 draft scenarios to existing 86 (124 total); executable mapping pending.
+
+### F01 manual invitation foundation (#53 / PR #85)
+| Scenario | Executable coverage (partial) |
+|---|---|
+| IAM-03, IAM-04, IAM-17, IAM-34 | InvitationServiceTest, InvitationRepositoryTest, VerifiedLoginServiceTest: explicit identity and tenant binding; no email matching. SCIM coexistence remains future work. |
+| IAM-25 | InvitationServiceTest, InvitationRepositoryTest: acceptance audit and actor binding; full provisioning audit remains future work. |
+| IAM-32, IAM-35 | InvitationServiceTest, VerifiedLoginServiceTest: inactive membership and connection checks; full multi-source lifecycle remains future work. |
+
+Issue #53 additionally covers expiry, revocation, replay and replacement. Repository tests use PostgreSQL; concurrent acceptance and actual transaction rollback coverage remain outstanding. CI results must be verified against the PR head before merge.
