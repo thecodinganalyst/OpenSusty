@@ -10,3 +10,8 @@ Status: Research backlog; links are starting points, not verified applicability 
 | [SGX RegCo](https://www.sgx.com/regulation) | Listed issuer sustainability reporting requirements |
 
 For each source capture publisher, document title, version, effective date, jurisdiction, applicability, clause reference, URL, retrieval date, licensing restrictions and reviewer. Distinguish mandatory requirements, voluntary guidance and internal recommendations. Do not redistribute copyrighted standards or factor datasets without permission. Verify current requirements before implementation.
+
+## Research workspace
+See the [knowledge base](../README.md) and [record template](../templates/research-record.md). The [initial findings](initial-findings.md) remain a preliminary historical review. Add source-specific folders (`acra/`, `sgx/`, `ghg-protocol/`, `ifrs-s1/`, `ifrs-s2/`, `gri/`) as deliverables are produced. Record exact editions and clauses, document authority and rights, and link candidate rules and validation evidence; no production rule derives from this index.
+
+- [Singapore ACRA/SGX preliminary primary-source review](singapore-initial-review.md) — RES-02 (#94); draft, not a verified applicability rule set.

@@ -1,6 +1,6 @@
 # Singapore applicability — preliminary primary-source review
 
-RES-02 (#94), F03 (#57), PB-02, GAP-01. Retrieved 2026-12-17 (SGT). Draft source inventory and desk cross-check, not legal conclusions or production rules. Depends on #93 for final research conventions; reviewer and approval pending.
+RES-02 (#94), F03 (#57), PB-02, GAP-01. Retrieved 2026-12-17 (SGT). Draft source inventory and desk cross-check, not legal conclusions or production rules. Uses the #93 research conventions; reviewer and approval pending.
 
 ## Source register
 
