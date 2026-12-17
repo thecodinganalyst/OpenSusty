@@ -1,8 +1,9 @@
 # Prioritised implementation backlog
-Proposed epics, not yet GitHub implementation issues. Sequence by dependencies and demonstrable outcomes; P0 core release gate, P1 planned MVP completion, P2 later.
+Implementation roadmap; GitHub issues now track the planned features. Sequence by dependencies and demonstrable outcomes; P0 core release gate, P1 planned MVP completion, P2 later.
 
 | Milestone | Features | Depends on | Demonstrable exit |
 |---|---|---|---|
+| UX Design-first checkpoint | UX-01–13; F01–F19 design coverage | existing discovery baseline | accepted journeys, wireframes, interactive prototype and usability findings |
 | M0 Design and guardrails | architecture, domain, security, test conventions | consolidated baseline | ADRs and reviewed design |
 | M1 Foundation | F01, F15 audit foundation | M0 | tenant isolation, roles, migrations, CI |
 | M2 Guided setup | F02–F04 | M1 | profile, cycle, applicability and screening gaps |
@@ -17,3 +18,9 @@ Proposed epics, not yet GitHub implementation issues. Sequence by dependencies a
 | M11 Expansion | F20/F21 | MVP | separate discovery and prioritisation |
 
 Build minimal vertical slices early: manual electricity submission -> calculation -> review -> preview, then broaden coverage. Security, audit and tests accompany every slice, not postponed to M8/M10. Release gate: P0 and planned P1 accepted or explicitly re-scoped; verified factors/rules, practitioner review, security and usability checks. No dates estimated until architecture and capacity decisions.
+
+## Active delivery priority (2026-12-17)
+
+UX/UI design is the next milestone; see [UX workstream](ux/README.md). Temporarily deprioritise starting new production feature implementation (including remaining F01 work #54/#55 and F02 onward). Retain merged foundations, CI, security controls and essential maintenance. Resume production features after UX-13 product-owner acceptance of the navigable MVP baseline and explicit resumption decision; sequence the existing M1–M10 dependencies and map each slice to accepted UX screens and scenarios. Do not recast existing implementation issues as completed or change feature priorities.
+
+ESG research (#3, #93–102) proceeds in parallel. Research validation, licensing, practitioner review #91 and existing release gates remain mandatory; mock data does not approve a rule. Website #79–84 stays independent; no deployment or scheduling change implied. No new cloud resources; USD20/month combined cloud budget and USD10 GCP evaluation threshold remain.

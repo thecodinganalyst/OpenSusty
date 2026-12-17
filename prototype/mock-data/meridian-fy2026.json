@@ -1,0 +1,261 @@
+{
+  "fictional": true,
+  "notice": "Synthetic design fixture only; not approved factors, rules, inventory or compliance guidance.",
+  "tenant": {
+    "id": "demo-meridian",
+    "name": "Meridian Example Pte Ltd"
+  },
+  "cycle": {
+    "id": "fy2026",
+    "start": "2026-01-01",
+    "end": "2026-12-31",
+    "reportingObjective": "Voluntary climate appendix",
+    "applicability": {
+      "status": "UNRESOLVED",
+      "revenueSgd": null,
+      "assetsSgd": null,
+      "reason": "Evidence missing; no exemption inferred"
+    }
+  },
+  "boundary": {
+    "id": "boundary-demo-v1",
+    "entity": "Meridian Example Pte Ltd",
+    "facility": "Singapore office",
+    "approach": "Operational control (illustrative)",
+    "status": "DRAFT"
+  },
+  "requests": {
+    "diesel": {
+      "id": "fuel-demo",
+      "period": "FY2026",
+      "quantity": 1000,
+      "unit": "L",
+      "basis": "ACTUAL",
+      "status": "APPROVED",
+      "revision": 1,
+      "evidence": {
+        "id": "ev-fuel-demo",
+        "label": "Synthetic diesel record"
+      }
+    },
+    "electricity": [
+      {
+        "id": "elec-1",
+        "month": "2026-01",
+        "quantity": 900,
+        "unit": "kWh",
+        "basis": "ACTUAL",
+        "status": "APPROVED",
+        "revision": 1,
+        "evidence": {
+          "id": "ev-elec-1",
+          "label": "Synthetic bill metadata"
+        }
+      },
+      {
+        "id": "elec-2",
+        "month": "2026-02",
+        "quantity": 900,
+        "unit": "kWh",
+        "basis": "ACTUAL",
+        "status": "APPROVED",
+        "revision": 1,
+        "evidence": {
+          "id": "ev-elec-2",
+          "label": "Synthetic bill metadata"
+        }
+      },
+      {
+        "id": "elec-3",
+        "month": "2026-03",
+        "quantity": 900,
+        "unit": "kWh",
+        "basis": "ACTUAL",
+        "status": "APPROVED",
+        "revision": 1,
+        "evidence": {
+          "id": "ev-elec-3",
+          "label": "Synthetic bill metadata"
+        }
+      },
+      {
+        "id": "elec-4",
+        "month": "2026-04",
+        "quantity": 900,
+        "unit": "kWh",
+        "basis": "ACTUAL",
+        "status": "APPROVED",
+        "revision": 1,
+        "evidence": {
+          "id": "ev-elec-4",
+          "label": "Synthetic bill metadata"
+        }
+      },
+      {
+        "id": "elec-5",
+        "month": "2026-05",
+        "quantity": 900,
+        "unit": "kWh",
+        "basis": "ACTUAL",
+        "status": "APPROVED",
+        "revision": 1,
+        "evidence": {
+          "id": "ev-elec-5",
+          "label": "Synthetic bill metadata"
+        }
+      },
+      {
+        "id": "elec-6",
+        "month": "2026-06",
+        "quantity": 900,
+        "unit": "kWh",
+        "basis": "ACTUAL",
+        "status": "APPROVED",
+        "revision": 1,
+        "evidence": {
+          "id": "ev-elec-6",
+          "label": "Synthetic bill metadata"
+        }
+      },
+      {
+        "id": "elec-7",
+        "month": "2026-07",
+        "quantity": 900,
+        "unit": "kWh",
+        "basis": "ACTUAL",
+        "status": "APPROVED",
+        "revision": 1,
+        "evidence": {
+          "id": "ev-elec-7",
+          "label": "Synthetic bill metadata"
+        }
+      },
+      {
+        "id": "elec-8",
+        "month": "2026-08",
+        "quantity": 900,
+        "unit": "kWh",
+        "basis": "ACTUAL",
+        "status": "APPROVED",
+        "revision": 1,
+        "evidence": {
+          "id": "ev-elec-8",
+          "label": "Synthetic bill metadata"
+        }
+      },
+      {
+        "id": "elec-9",
+        "month": "2026-09",
+        "quantity": 900,
+        "unit": "kWh",
+        "basis": "ACTUAL",
+        "status": "APPROVED",
+        "revision": 1,
+        "evidence": {
+          "id": "ev-elec-9",
+          "label": "Synthetic bill metadata"
+        }
+      },
+      {
+        "id": "elec-10",
+        "month": "2026-10",
+        "quantity": 900,
+        "unit": "kWh",
+        "basis": "ACTUAL",
+        "status": "APPROVED",
+        "revision": 1,
+        "evidence": {
+          "id": "ev-elec-10",
+          "label": "Synthetic bill metadata"
+        }
+      },
+      {
+        "id": "elec-11",
+        "month": "2026-11",
+        "quantity": 1000,
+        "unit": "kWh",
+        "basis": "ACTUAL",
+        "status": "APPROVED",
+        "revision": 1,
+        "evidence": {
+          "id": "ev-elec-11",
+          "label": "Synthetic bill metadata"
+        }
+      },
+      {
+        "id": "elec-12",
+        "month": "2026-12",
+        "quantity": null,
+        "unit": "kWh",
+        "basis": "MISSING",
+        "status": "ASSIGNED",
+        "revision": 1,
+        "evidence": null
+      }
+    ]
+  },
+  "factors": [
+    {
+      "id": "mock-fuel-v1",
+      "version": 1,
+      "value": 2.7,
+      "unit": "kg CO2e/L",
+      "source": "Synthetic walkthrough example, not for production",
+      "productionApproved": false
+    },
+    {
+      "id": "mock-electricity-v1",
+      "version": 1,
+      "value": 0.4,
+      "unit": "kg CO2e/kWh",
+      "source": "Synthetic walkthrough example, not for production",
+      "productionApproved": false
+    }
+  ],
+  "illustrativeResults": {
+    "scope1": {
+      "recordedTco2e": 2.7,
+      "annualInventoryComplete": false
+    },
+    "scope2": {
+      "method": "location-based illustrative",
+      "recordedTco2e": 4,
+      "annualTco2e": null,
+      "monthsApproved": 11,
+      "monthsRequired": 12
+    },
+    "scope3": {
+      "status": "SCREENING_PENDING",
+      "computedTco2e": null
+    },
+    "afterDecember": {
+      "quantityKwh": 1000,
+      "scope2Tco2e": 4.4,
+      "combinedLocationBasedTco2e": 7.1
+    },
+    "afterCorrection": {
+      "quantityKwh": 1100,
+      "scope2Tco2e": 4.44,
+      "combinedLocationBasedTco2e": 7.14
+    }
+  },
+  "roleScenarios": [
+    "coordinator",
+    "contributor",
+    "reviewer",
+    "management-approver",
+    "publisher",
+    "assurance",
+    "viewer",
+    "tenant-admin",
+    "platform-admin"
+  ],
+  "release": {
+    "status": "DRAFT",
+    "limitations": [
+      "No complete framework disclosure claim",
+      "Market method applicability unresolved",
+      "Synthetic factors only"
+    ]
+  }
+}
