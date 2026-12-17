@@ -1,4 +1,4 @@
-# Singapore applicability — primary-source research record v0.2
+# Singapore applicability — primary-source research record v0.3
 
 RES-02 (#94), F03 (#57), PB-02, GAP-01. Retrieved 2026-12-17 (SGT). Source-checked inventory and desk cross-check, not legal conclusions or production rules. Uses the #93 research conventions; reviewer and approval pending.
 
@@ -34,7 +34,7 @@ All SGX entries refer to Singapore equity issuer rules on the specified board, n
 ## Findings and interpretation boundary
 | Finding | Source and locator | Original research finding | Limits |
 |---|---|---|---|
-| SG-F01 | Both 2026 PN 4.12(a)–(c); both Aug 2025 archived PN 4.12 | Listed climate phase-in depends on FY start and historic STI/capitalisation (see candidate decision table for project interpretation). 2025 early revisions differ | Archive selection depends on assessment/revision context; not today's company profile |
+| SG-F01 | Both 2026 PN 4.12(a)–(c); both Aug 2025 archived PN 4.12 | Listed climate phase-in depends on FY start and STI membership / closing capitalisation on 30 June 2025 (or qualifying subsequent listing-date cap) (see candidate decision table for project interpretation). 2025 early revisions differ | Archive selection depends on assessment/revision context; not today's company profile |
 | SG-F02 | Both 2026 PN 6.4 | Newly listed issuers without a prior local reporting obligation have a first-full-year reporting option | Prior obligation or eligibility unknown: manual review |
 | SG-F03 | Both 2026 711A; PN 6.1–6.3; both historical 711A | Current filing follows annual-report timing, with a five-month externally-assured route; old ordinary rule was four months | Verify applicability at transition; evidence of completed external assurance, not a plan |
 | SG-F04 | Both 2026 711B(1),(3),(4); historical 711B(2) | Non-climate components and internal review remain part of issuer reporting; 2026 omits earlier exclusion clause | MVP partial climate appendix cannot satisfy full report |
@@ -43,6 +43,11 @@ All SGX entries refer to Singapore equity issuer rules on the specified board, n
 | SG-F07 | ACRA 2024 response C2–C4 and current timeline exemption section | Earlier policy includes group/entity and multi-year size tests; current guidance retains parent-report coverage and equivalence conditions | Do not transpose historical transition or accounting tests automatically |
 | SG-F08 | ACRA timeline assurance and release paras 5,8; current 711B(3), PN 5.6–5.7 | Future limited-assurance roadmap distinct from mandatory internal review today | Future instruments and eligible providers unresolved |
 | SG-F09 | ACRA consultation paras 4–6 and note 2 | Draft SFRS S2 with local adjustments, broader SFRS S1 voluntary proposal; requirements separately established | No issued/effective local standard established by consultation |
+
+## Supplemental primary-source check (2026-12-17)
+
+- SGX [Mainboard PN 7.6](https://rulebook.sgx.com/rulebook/practice-note-76-sustainability-reporting-guide) and [Catalist PN 7F](https://rulebook.sgx.com/rulebook/practice-note-7f-sustainability-reporting-guide), 4.12(b)(i)–(ii), independently confirm 30 June 2025. Corrects the mistaken March date in v0.2; BR-SG-001/v2 and cases SG-D17–19 supersede it. Do not reuse determinations based on v1.
+- [Act 24 of 2025](https://sso.agc.gov.sg/Acts-Supp/24-2025), published December 2025, and [commencement notification S199/2026](https://sso.agc.gov.sg/SL/S199-2026) establish phased commencement evidence, but full statutory sections were not retrievable. ACRA's [May](https://www.acra.gov.sg/news-events/news-announcements/commencement-of-key-changes-under-the-corporate-and-accounting-laws-amendment-act-2025/) and [October](https://www.acra.gov.sg/news-events/news-announcements/commencement-of-key-changes-under-the-corporate-and-accounting-laws--amendment--act-2025-on-20-october-2026/) announcements describe distinct corporate-law changes, not operative climate eligibility and assurance provisions. Neither establishes those provisions or their absence. ACRA's July consultation is closed, not an issued local standard. Legal/rights review still required.
 
 ## Regulatory uncertainty and reviewer decision record
 - Search performed on SSO, ACRA legislation index, amendment summary, consultation and relevant rulebooks. No verified operative provision for large non-listed climate reporting or future mandatory assurance was retrieved in this review. This is a retrieval limitation, not a legal finding that no such instrument exists. Seek exact enactment, commencement, regulations and guidance from a legal reviewer before F03 production decisions.
