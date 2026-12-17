@@ -4,6 +4,7 @@ Draft v0.1 — 2026-12-10. Applies to humans and coding agents. Separate from ES
 |---|---|
 | [Principles](principles.md) | Engineering values and invariants |
 | [Requirements](requirements.md) | Ready-to-implement workflow |
+| [UX/UI design-first development](ux-design.md) | Role journeys, mockups, prototype, usability and implementation readiness |
 | [Domain design](domain-design.md) | Domain modelling procedure |
 | [Architecture](architecture.md) | ADRs and design review |
 | [Security](security.md) | Security by design |
@@ -19,3 +20,5 @@ Workflow: understand -> design -> test -> implement -> verify -> review -> learn
 [Technology standards](technology-standards.md) | [Engineering feedback loop](feedback-loop.md)
 
 [Autonomous development operating model](autonomous-development.md) — direct GitHub implementation, ownership and authority.
+
+Current product priority: [design-first checkpoint](../../docs/product-backlog.md). Continue independent ESG research and maintain existing foundations; defer new production features until the UX gate is accepted.
