@@ -1,10 +1,10 @@
 # OpenSusty independent React prototype — architecture
 
-Design proposal and mock fixture only; not yet a runnable app. UX-12 implements the runtime after screen designs; UX-01 seeds the fixture so design work uses one consistent case.
+Incremental preview v0.1: runnable React prototype with UX-02/03 role journeys, navigation and mock electricity handoff. UX-04 refines visual design; UX-05–11 implement remaining screen specs; UX-12 integrates. These are synthetic UX simulations, not production features.
 
 ## Boundary
 
-Independent static React + TypeScript + Vite package in prototype/ (not frontend/ nor website/); existing React 19/TypeScript/Vite compatibility is the initial candidate, pin tested versions and commit npm lockfile at scaffolding. Consider existing Ant Design tokens/components after UX-04; do not add Refine/API plumbing unless needed for realistic navigation. No backend, real authentication, upload, persistence of real information, remote resources, cloud provisioning or production environment settings. Simulated role selection is a demo mechanism, not security. No connection to production frontend or data. Default local-only dev; any hosted demo requires separate authorization and no paid upgrades.
+Independent static React + TypeScript + Vite package in prototype/ (not frontend/ nor website/); existing React 19/TypeScript/Vite compatibility is the initial candidate, pin tested versions and commit npm lockfile at scaffolding. Consider existing Ant Design tokens/components after UX-04; do not add Refine/API plumbing unless needed for realistic navigation. No backend, real authentication, upload, persistence of real information, remote resources, cloud provisioning or production environment settings. Simulated role selection is a demo mechanism, not security. No connection to production frontend or data. Local dev binds to localhost; owner authorized public static GitHub Pages hosting only, with no paid upgrades or real data. No production backend requests.
 
 ## Planned layout
 
@@ -12,7 +12,7 @@ Independent static React + TypeScript + Vite package in prototype/ (not frontend
 prototype/
   README.md
   mock-data/meridian-fy2026.json     # actual initial seed
-  package.json / package-lock.json # generated later
+  package.json / package-lock.json # committed
   src/
     app/             # shell, role/cycle context, route registry, reset
     components/      # accessible form, task, status, navigation, table
@@ -29,9 +29,13 @@ Use typed in-memory state and local fixture adapter; interactions simulate lifec
 
 [Meridian FY2026](mock-data/meridian-fy2026.json) mirrors the [canonical walkthrough](../docs/business-walkthrough.md): one office; unknown eligibility; 11 of 12 electricity months approved; synthetic diesel and electricity factors. Sample partial/complete/corrected results are illustrative and never regulatory or licensed datasets. Include evidence metadata only (not real files). Monthly request records provide the initial seed; UX-07 expands workflow and evidence states. Explicit null for missing December quantity; no auto-zero.
 
-## Implementation checks (future UX-12)
+## Implementation checks (incremental; UX-12 integrates)
 
 - Build and typecheck with npm ci from committed lockfile; no forced dependency resolution.
 - Smoke walk through coordinator -> contributor -> reviewer -> approver/publisher -> assurance and admin tasks; verify alternate denial, missing, stale, failed and correction states, reset, no API access.
 - Keyboard/focus and narrow/desktop layouts, labels and contrast; verify fixture and expected sample arithmetic.
-- Record exact commands/results in PR. Existing CI and release gates unchanged; prototype build/test must be independently reproducible. No runtime tests claimed today.
+- Record exact commands/results in PR. Existing CI and release gates unchanged; prototype build/test must be independently reproducible. Run npm ci --no-audit --no-fund, npm test and npm run build within prototype/. Unit tests cover route guards, missing/zero data, revision workflow and reset; browser UX tests remain required.
+
+## Publishing
+
+GitHub Pages is separate from opensusty.org and production frontend. Browser inspection 2026-12-17: https://thecodinganalyst.github.io/OpenSusty/ redirects to https://www.thecodinganalyst.com/OpenSusty/ (404 at inspection). The owner's existing personal custom domain must not be modified. Confirm the project Pages source in repository Settings > Pages; use GitHub Actions only if no existing project deployment will be overwritten. The connector cannot inspect or change repository Pages settings; browser settings require signed-in owner access. Confirm final URL from deployment output; don't assume either address is live. The workflow verifies on PR and is authorized to deploy only published synthetic build output on main via workflow_dispatch (incremental publication after explicit review); no secrets, no DNS or custom-domain changes. Until Pages source is enabled and deployment is verified, preview is local only.
