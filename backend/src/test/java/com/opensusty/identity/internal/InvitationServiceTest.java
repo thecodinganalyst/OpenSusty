@@ -17,6 +17,11 @@ class InvitationServiceTest {
         connection = UUID.randomUUID(), identity = UUID.randomUUID(), invitation = UUID.randomUUID();
 
     private void verified() {
+        when(repository.lockConnection(tenant, connection)).thenReturn(List.of(connection));
+        when(repository.lockIdentity(tenant, connection, identity, principal)).thenReturn(List.of(identity));
+        when(repository.lockInvitation(tenant, invitation)).thenReturn(List.of(invitation));
+        when(repository.createAssignment(tenant, invitation)).thenReturn(1);
+        when(repository.bindAssignment(tenant, invitation)).thenReturn(1);
         when(logins.verifyInvitation(tenant, connection, "token")).thenReturn(Optional.of(
             new AuthorizationEvaluator.Login(tenant, principal, connection, identity)));
         when(repository.lockMembership(tenant, principal)).thenReturn(List.of("INVITED"));
@@ -24,20 +29,24 @@ class InvitationServiceTest {
 
     @Test void acceptsAndAuditsExactlyOnce() {
         verified();
-        when(repository.accept(tenant, invitation, principal, connection, identity, tenant, connection))
+        when(repository.accept(tenant, invitation, principal, connection, identity))
             .thenReturn(1, 0);
         when(repository.activate(tenant, principal)).thenReturn(1);
         when(repository.audit(any(), any(), any(), any(), any())).thenReturn(1);
         assertTrue(service.accept(tenant, connection, "token", invitation));
         assertFalse(service.accept(tenant, connection, "token", invitation));
+        verify(repository, times(1)).createAssignment(tenant, invitation);
+        verify(repository, times(1)).bindAssignment(tenant, invitation);
         verify(repository, times(1)).activate(tenant, principal);
         verify(repository, times(1)).audit(any(UUID.class), eq(tenant), eq(invitation), eq(principal), eq("ACCEPTED"));
     }
 
     @Test void rejectsUnverifiedIdentity() {
+        when(repository.lockConnection(tenant, connection)).thenReturn(List.of(connection));
         when(logins.verifyInvitation(tenant, connection, "token")).thenReturn(Optional.empty());
         assertFalse(service.accept(tenant, connection, "token", invitation));
-        verifyNoInteractions(repository);
+        verify(repository, never()).lockMembership(any(), any());
+        verify(repository, never()).createAssignment(any(), any());
     }
 
     @Test void rejectsInactiveMembership() {
@@ -55,15 +64,17 @@ class InvitationServiceTest {
     }
 
     @Test void rejectsUnauthorizedIssueAndRevoke() {
+        when(repository.lockConnection(tenant, connection)).thenReturn(List.of(connection));
         when(logins.verify(tenant, connection, "token")).thenReturn(Optional.empty());
         assertTrue(service.issue(tenant, connection, "token", principal, connection, identity, 24).isEmpty());
         assertFalse(service.revoke(tenant, connection, "token", invitation));
-        verifyNoInteractions(repository);
+        verify(repository, never()).issue(any(), any(), anyInt(), any(), any(), any(), any());
+        verify(repository, never()).revoke(any(), any());
     }
 
     @Test void failsTransactionWhenActivationFails() {
         verified();
-        when(repository.accept(tenant, invitation, principal, connection, identity, tenant, connection)).thenReturn(1);
+        when(repository.accept(tenant, invitation, principal, connection, identity)).thenReturn(1);
         assertThrows(IllegalStateException.class, () -> service.accept(tenant, connection, "token", invitation));
         verify(repository, never()).audit(any(), any(), any(), any(), any());
     }
