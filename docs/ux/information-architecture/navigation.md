@@ -1,0 +1,25 @@
+# UX-03 — Information architecture and screen registry
+
+Design baseline for incremental prototype. See [role journeys](../journeys/role-journeys.md), [discovery](../discovery-baseline.md) and [prototype architecture](../../../prototype/README.md). Route IDs are stable mock catalogue IDs, not production API paths. Users select tenant and reporting cycle before scoped work; platform admins have platform context only. Returning users land on their task or review queue.
+
+| Screen ID / route | Purpose | Roles (illustrative; scope still required) | Key states / features |
+|---|---|---|---|
+| S01 / overview | Current cycle, next action, partial coverage | Coordinator | Empty / partial / completed; F02/07/11/12 |
+| S02 / onboarding | Profile/cycle, voluntary goal, applicability | Coordinator | Unresolved / draft / confirmed / revision changes; F02/03 |
+| S03 / plan | Framework gaps, boundaries, materiality and sources | Coordinator | Unsupported / missing evidence / screening; F04–06/13 |
+| S04 / tasks | Assigned requests and due periods | Contributor, coordinator | Empty / assigned / overdue / returned; F07 |
+| S05 / submit | Electricity record, unit, evidence and revision | Contributor | Draft / missing / zero / invalid / submitted; F07/08/09 |
+| S06 / review | Review exact submitted revision | Reviewer | Queue empty / changes requested / stale / denied; F14/15 |
+| S07 / emissions | Partial recorded totals and method lineage | Coordinator, reviewer, management approver, assurance | Failed / partial / approved / stale; F10–13 |
+| S08 / disclosures | Coverage gaps and appendix release | Coordinator, management approver, publisher | Draft / approved / published / correction; F16–18 |
+| S09 / audit | Evidence index and immutable report lineage | Assurance practitioner | Read only / expired / denied; F15/17 |
+| S10 / report | Scoped release summary | Viewer | Unpublished / published / corrected; F16–18 |
+| S11 / administration | User, membership and invitation management | Tenant admin | Pending / expired / revoked / last admin; F01 |
+| S12 / platform | Tenant provisioning and initial invite | Platform admin | Empty / pending / duplicate / denied; F01 |
+| S13 / catalogue | Demo-only screen index with access status | All personas | Available or unavailable by persona; not production navigation |
+
+The initial preview implements overview, tasks, submit, review, emissions and catalogue with synthetic state; remaining route entries are clearly labelled design previews, not production features. UX-05–11 elaborate screens, route guards, exact actions and validation, with UX-12 integrating. Deep links to unavailable screens display a neutral denied page without leaking records; demo reset restores initial fixture. Use semantic navigation, focusable links/buttons, text statuses, labelled form fields, visible scope and accessible layout that stacks on narrow viewports. No credentials, real uploads, local storage, network API or authentication. Screen catalogue is a development review convenience, not a bypass.
+
+## Validation
+
+Task probes: coordinator identifies missing December and unresolved applicability; contributor submits an explicit quantity or zero with synthetic evidence; reviewer approves only submitted revision; coordinator sees changed coverage; role change denies unauthorized deep link; platform admin cannot see tenant details; reset restores fixture. Validate mobile and desktop, keyboard/focus and reload/reset behavior. Future screens retain full alternate states as specified in UX-02; no production acceptance claimed.
