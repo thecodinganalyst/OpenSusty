@@ -1,8 +1,10 @@
 # PB-07-S1 — Direct GHG emissions
-Draft v0.1. Reference: [Corporate Standard](https://ghgprotocol.org/corporate-standard), [calculation tools](https://ghgprotocol.org/calculation-tools-and-guidance).
+Draft v0.2 (research candidate, not approved for production). Reference: [Corporate Standard](https://ghgprotocol.org/corporate-standard), [calculation tools](https://ghgprotocol.org/calculation-tools-and-guidance).
 
 ## Sources and inputs
 Stationary combustion (boilers, generators), mobile combustion (controlled vehicles), process emissions, fugitive releases (refrigerants). Capture source ID, activity period, quantity, unit, fuel/gas type, evidence, method and boundary allocation.
+
+See [RES-05 source/rule evaluation and 12 synthetic cases](../../knowledge/methodologies/scope-1-research.md). The research identifies required source, factor and GWP compatibility, fuel reconciliation, separate gas coverage, mobile-source limitations, refrigerant balance conditions and unresolved process recipes. #97 / #91 / GAP-03/08 gate production use.
 
 ## Methods
 - Fuel-based: activity × compatible emission factor. For gas-specific factors, convert each gas mass to CO2e using approved GWP set and sum; never multiply an already CO2e factor by GWP.
