@@ -1,5 +1,5 @@
 # Onboarding acceptance scenarios
-Synthetic test cases for future implementation. Expected results are draft planning outcomes, not final legal determinations. Source-checked v0.2 does not approve production use; final status remains UNRESOLVED until applicable review/approval. Planning and final outputs must be separate.
+Synthetic test cases for future implementation. Expected results are draft planning outcomes, not final legal determinations. Source-checked v0.3 does not approve production use; final status remains UNRESOLVED until applicable review/approval. Planning and final outputs must be separate.
 
 | ID | Given | Expected |
 |---|---|---|
@@ -8,7 +8,7 @@ Synthetic test cases for future implementation. Expected results are draft plann
 | ON-03 | Same but assets 499m | Outside candidate large-company cohort using assumed basis; actual accounting basis and law unresolved; no global no-obligation claim |
 | ON-04 | Revenue 1bn, assets unknown | Unresolved; request evidence |
 | ON-05 | Both thresholds met; parent report public but coverage unknown | Exemption unresolved; no automatic exemption |
-| ON-06 | STI at 31 Mar 2025, later removed, FY2026 | S1/2, S3 and other CRD baseline dates reached; verify relief before final conclusion |
+| ON-06 | STI at 30 Jun 2025, later removed, FY2026 | S1/2, S3 and other CRD baseline dates reached; verify relief before final conclusion |
 | ON-07 | Non-STI cap 1bn at reference date, later falls, FY2028 | Other CRD baseline reached; historic cap evidence retained |
 | ON-08 | Non-STI cap below threshold, FY2029 | S1/2 baseline reached; 2029 limited-assurance roadmap reached but operative provisions unresolved; other CRD future |
 | ON-09 | Listed after reference date, qualifying cap, first full FY2030 | Other climate disclosures start FY2030; other timing reviewed separately |
