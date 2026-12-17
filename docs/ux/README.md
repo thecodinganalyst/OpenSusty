@@ -1,6 +1,6 @@
 # OpenSusty UX/UI workstream
 
-Status: design baseline under review, 2026-12-17. Goal: an independently navigable, mock-data MVP prototype that a first-time sustainability reporter and the other authorised roles can use to walk through a reporting cycle. No production deployment or real data required.
+Status: initial discovery accepted by owner; design hypotheses remain subject to usability validation, 2026-12-17. Goal: an independently navigable, mock-data MVP prototype that a first-time sustainability reporter and the other authorised roles can use to walk through a reporting cycle. No production deployment or real data required. Public static prototype hosting only is explicitly approved; use GitHub Pages without modifying the personal site or production website.
 
 ## Source of truth
 
@@ -27,7 +27,7 @@ Status: design baseline under review, 2026-12-17. Goal: an independently navigab
 | UX-12 | [#120](https://github.com/thecodinganalyst/OpenSusty/issues/120) | Build independent interactive React MVP prototype | UX-05, UX-06, UX-07, UX-08, UX-09, UX-10, UX-11 |
 | UX-13 | [#121](https://github.com/thecodinganalyst/OpenSusty/issues/121) | Validate usability and reconcile requirements | UX-12 |
 
-All issues remain open initially. Preliminary work may be reviewed without implying dependencies or external validation are complete. Use focused design PRs and update this index as deliverables appear. UX-12 integrates accepted screens; UX-13 records usability and owner decision before resuming new feature work. Research #3/#93–102 continues independently, #90/#91 remain external validation. Website #79–84 is separate.
+All issues remain open initially. Preliminary work may be reviewed without implying dependencies or external validation are complete. Use focused design PRs and update this index as deliverables appear. UX-02/03 artefacts: [role journeys](journeys/role-journeys.md) and [screen catalogue](information-architecture/navigation.md). Deliver an independently hosted preview incrementally: initial shell and role switching alongside UX-03/04, screen iterations UX-05–11, then UX-12 integrates accepted screens; UX-13 records usability and owner decision before resuming new feature work. Research #3/#93–102 continues independently, #90/#91 remain external validation. Website #79–84 is separate.
 
 ## Deliverable convention
 
