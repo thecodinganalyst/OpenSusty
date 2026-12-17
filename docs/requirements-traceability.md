@@ -29,3 +29,12 @@ Totals: 80 existing + 6 new = 86 specifications. 2 existing scenarios explicitly
 
 ## IAM extension (proposed)
 F01: [IAM-01–38](iam/acceptance.md), CHK-13; core IAM P0, enterprise SCIM/federation P1. Adds 38 draft scenarios to existing 86 (124 total); executable mapping pending.
+
+### F01 manual invitation lifecycle (#53 / PR #85)
+| Scenario | Executable coverage (bounded invitation slice) |
+|---|---|
+| IAM-01, IAM-02, IAM-03, IAM-04, IAM-17, IAM-33, IAM-34 | InvitationLifecycleIntegrationTest, InvitationRepositoryTest, VerifiedLoginServiceTest: verified signature, issuer/subject and tenant/connection binding; wrong identity, audience or key, expired token, cross-tenant rejection, no email matching, no implicit grants. SCIM coexistence remains future work. |
+| IAM-25 | InvitationLifecycleIntegrationTest: exact-once issuance, acceptance, revocation and expiry replacement audit; actor binding; full provisioning audit remains future work. |
+| IAM-32, IAM-35 | InvitationLifecycleIntegrationTest, VerifiedLoginServiceTest: suspended membership, disabled connection and revoked grant checks; full multi-source lifecycle remains future work. |
+
+Issue #53-specific criteria: bounded lifetime (1–168 hours), single use, duplicate prevention, expired replacement with retained audit, independently authorized revocation, atomic acceptance with manual assignment/login binding and no role grants. PostgreSQL integration tests exercise concurrent issuance, acceptance and revoke/accept, actual rollback on a late database constraint failure and after all acceptance writes, two-tenant identity isolation, and concurrent grant/directory revocation blocked until commit. Authorization-path locks and a fresh permission evaluation protect invitation writes from concurrent changes to the actor's membership, connection, identity, source or role. Existing active sources on an INVITED membership are rejected rather than implicitly enabled; SCIM/manual reconciliation is not delivered here. Existing inactive assignments/grants are not reactivated. No HTTP endpoints, production provider interoperability, initial tenant-admin bootstrap or full IAM scenario completion claimed. CHK-03/05/06/13 evidence requires exact-head CI.
