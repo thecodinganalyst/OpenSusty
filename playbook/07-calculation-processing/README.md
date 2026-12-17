@@ -1,7 +1,7 @@
 # PB-07 Calculation and processing
 
 Status: Draft operational guidance; practitioner and clause-level review pending.
-Version: 0.1
+Version: 0.2
 
 ## Objective
 Complete this stage with documented decisions and evidence before dependent work is finalized.
@@ -15,7 +15,7 @@ GHG analyst and reviewer.
 ## Procedure
 1. Classify sources by scope
 2. normalize units
-3. select applicable factors by geography, activity and period
+3. select applicable approved factors by geography, activity, period, method, unit, GWP/gas and lifecycle compatibility; apply a versioned reviewed selection policy or report unresolved
 4. calculate
 5. aggregate without double counting
 6. document assumptions and uncertainty.
@@ -30,7 +30,7 @@ Provide plain-language prompts, structured records, evidence links, validation f
 Reproducible calculation runs and metric results.
 
 ## Acceptance criteria
-A reviewer can recompute results; incompatible factors block calculation; revised inputs invalidate affected approvals.
+A reviewer can recompute results; incompatible factors, unapproved rights or ambiguous selection block calculation; revised inputs invalidate affected approvals; retain exact pinned factor revisions and historical results.
 
 ## References
 See [framework research register](../../knowledge/frameworks/README.md). Verify applicable versions and clauses before production implementation.
@@ -40,4 +40,5 @@ See [framework research register](../../knowledge/frameworks/README.md). Verify 
 - [Scope 2](scope-2.md)
 - [Scope 3](scope-3.md)
 - [Emission factor management](../../knowledge/methodologies/emission-factor-management.md)
+- [Factor source evaluation](../../knowledge/emission-factors/source-evaluation.md) and [desk cases](../../knowledge/emission-factors/selection-cases.md) — candidate controls only, GAP-04 remains open
 - [Acceptance scenarios](../examples/ghg-acceptance.md)
