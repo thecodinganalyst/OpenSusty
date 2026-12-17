@@ -1,17 +1,36 @@
 # Emission factor catalogue and versioning
-Draft v0.1.
 
-## Source register
-Candidate sources: [Singapore EMA statistics](https://www.ema.gov.sg/resources/singapore-energy-statistics), [UK government conversion factors](https://www.gov.uk/government/collections/government-conversion-factors-for-company-reporting), [US EPA emission factors hub](https://www.epa.gov/climateleadership/ghg-emission-factors-hub), [IPCC emission factor database](https://www.ipcc-nggip.iges.or.jp/EFDB/main.php). Availability, licensing, coverage and suitability must be verified per release; free access does not imply redistribution rights.
+Draft v0.2, 2026-12-17 (RES-04 #96 / F10 #62 / PB-07 / GAP-04). Candidate control contract, not approved factor policy. See [source evaluation](../emission-factors/source-evaluation.md) and [synthetic selection cases](../emission-factors/selection-cases.md).
 
-## Data contract
-Dataset ID, publisher, release/version, source URL, retrieval date, checksum, license and redistribution restrictions; factor ID, activity/fuel, geography, valid period, publication date, numerator/denominator units, value, gas or CO2e basis, GWP basis, lifecycle boundary, method, uncertainty/quality metadata, original row reference, review status.
+## Data contract and offline snapshots
 
-## Lifecycle
-Download permitted source -> archive immutable original with checksum -> parse into staging -> validate schema, units, duplicates and sample values -> review -> publish immutable release -> select for calculation -> supersede without deleting history. Store original files privately when redistribution prohibited; otherwise store permitted normalized data. Never publish restricted source files in public repo.
+| Record | Required attributes |
+|---|---|
+| Dataset identity | Stable publisher/dataset key, authoritative URL, geography, license classification |
+| Source release | Immutable release ID, publisher edition, release and correction dates, observed data period, retrieval instant, exact artifact URL and SHA-256, media format, source notices, applicable terms version/evidence |
+| Rights decision | Source/row scope, internal download/storage, import, commercial calculation, end-user display/export, redistribution separately allowed/denied/unknown; limitations, attribution text/link, decision maker/date and review-on-change |
+| Factor revision | Immutable ID, original sheet/row/column or source record key, exact original value/null/unit, normalized decimal value/unit and transformation version, activity/technology, region/granularity, period, estimation vintage, lifecycle boundary, gas (per-gas/CO2-only/composite CO2e), GWP assessment/time horizon or not applicable, heat basis (net/gross) where relevant, source quality/uncertainty, reviewer, status |
+| Method/selection policy | Immutable rule revision, permitted sources by use/scope/method/region/period, precedence, exact-match dimensions, approved fallback and time/GWP compatibilities, reviewer and applicability |
+| Calculation run reference | Tenant, activity revision and period, inventory boundary revision, normalized activity and conversion versions, precise factor revision(s), policy/method/GWP versions, override evidence, computed decimal result, review and attribution |
 
-## Selection
-Filter by scope/method, activity, geography, period, unit compatibility, lifecycle boundary and GWP basis. Rank according to approved methodology-specific policy; no universal newest-factor rule. If no match or ambiguous match, route to reviewer. Overrides need reason and evidence. Pin factor revision to calculation. Recalculation with a new release creates new run, not mutation of historical results.
+Prefer authorized offline immutable releases so normal calculations do not depend on external availability. No permission to download/retain/normalize means no copy, public or private. Store authorized source bytes in controlled access storage (if allowed); database stores normalized revisions and links to permitted originals. No third-party source material in open-source code; distribution only with scope-approved data licensing and notices. Tenant-private factors remain private; no shared search or export of another tenant's data. No infrastructure provisioned.
 
-## Checks
-Reject invalid dimensions, nonfinite values, missing provenance and unapproved factors. Zero can be valid with evidence. Preserve source precision; use decimal arithmetic and round only at reporting boundary under documented policy. Distinguish publication date from applicability period.
+## Lifecycle (candidate BR-EF-001–005 v1)
+- BR-EF-001 (EF-F07): Source and intended-use rights gate prior to retrieval, ingestion or release. Unclear or denied permission is a hold; separate internal use, public display/export and redistribution. Record attribution before publication; revocation/change routes to steward and affected-result review, preserving authorized history according to rights/retention decisions.
+- BR-EF-002 (EF-F01/03/04): Import exact authorized artifact into staging, record byte checksum and parser version. Idempotent import key combines dataset, edition, artifact digest; same digest repeated is no-op; changed bytes under same publisher edition create separate quarantined revision. Distinguish release, observed activity year, valid-from/to and retrieved/approved dates. Null/blank remains missing, never silently zero; validate original row keys, duplicates, decimal precision, normalized units, official corrections, referential consistency and witness samples. Source data errors block promotion. No automatic update or schedule.
+- BR-EF-003 (EF-F01–06): Selection filters below, then explicit policy ranking; no universal source hierarchy or nearest-year fallback. Unknown/missing basis, evidence, approvals or ambiguity means unresolved. Factor-specific overrides need approved evidence, and cannot bypass rights, unit, gas or method compatibility.
+- BR-EF-004 (EF-F03): Publish only reviewed immutable release and factor revisions. Corrections/supersession make older factors unavailable to new calculations as specified by reviewed effective dates; historical runs pin exact prior factors, units, inputs and policy. Reopen affected approvals and issue new run for corrected report. Never mutate approved run or treat correction as current-year-only automatically.
+- BR-EF-005 (EF-F04/05/07): Store separate per-gas, CO2-only and composite CO2e semantics. Apply GWP only where required, with stated version/time horizon, never to already-converted CO2e. Retain upstream/direct and location/market boundaries; distinguish net/gross heat basis, mass/volume/energy and local units. Convert using validated versioned transformations with physical conversion parameter evidence. Reject arbitrary dimension conversion.
+
+## Selection decision contract
+
+For an activity snapshot, derive the requested use and inventory scope/method, activity taxonomy, technology, period, geography, quantity/unit, gas/GWP basis, lifecycle boundary and required source quality. Then:
+
+1. Only consider approved factor revisions and releases whose rights permit the intended use. Filter by approved policy and time validity as of calculation; separately store source publication, observation year and effective interval. If activity crosses validity intervals, split by real period-specific activity where documented or request review.
+2. Require compatibility for each dimension: activity/fuel/technology; geography at policy's exact resolution; energy versus mass/volume, heat basis; direct versus upstream or electricity location versus market; requested gas/GWP and reporting scope; data completeness and quality. Explicitly reject absent/unapproved rights, invalid units, wrong year, gap in GWP coverage or unsupported method. CO2-only factors cannot silently become all-gas CO2e.
+3. Use recorded approved policy precedence on the filtered set (e.g., specificity and representativeness). No hidden fallbacks on no match. One highest-ranked distinct eligible factor selects; zero or unresolved equal-rank distinct candidates produce an explicit blocker. Equivalent duplicates verified by identity/hash may be deduplicated, but a lexical ID or newest release is not a substantive tie-breaker. A documented permitted proxy requires reviewer and rationale including uncertainty.
+4. Save selected exact revision(s) and the full selection context, policy version, rejection/override reason and reviewer. Calculate via decimal math; unit tests must preserve source precision and apply rounding only at approved boundary. Never re-resolve a historical calculation from current catalogue state.
+5. New release, ownership/rights or policy change triggers a new selection assessment and, when warranted, explicit reprocessing. No retroactive modification of existing approved totals or hidden replacement in exports.
+
+## Acceptance and limits
+See [14 desk cases](../emission-factors/selection-cases.md). These are future acceptance specifications, not executable tests. F10 / GHG-13/15 (+GHG-07/14), GAP-04. Reviewer must confirm data/rights, geography, validity, units, method and quality. Production ingestion, publication, approved source priority and GHG methods still gated through #62, #91, #96, #97/#98. No universal defaults, automatic licence acceptance or full compliance claim.
