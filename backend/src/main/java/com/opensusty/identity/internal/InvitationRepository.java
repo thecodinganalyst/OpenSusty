@@ -33,6 +33,7 @@ interface InvitationRepository extends JpaRepository<InvitationEntity, Invitatio
         WHERE g.tenant_id=?1 AND a.principal_id=?2 AND l.connection_id=?3 AND l.identity_id=?4
           AND g.role_code='TENANT_ADMIN' AND g.scope_type='TENANT' AND g.scope_id=?1
           AND m.state='ACTIVE' AND a.active AND g.active
+          AND g.valid_from<=clock_timestamp() AND (g.valid_until IS NULL OR g.valid_until>clock_timestamp())
           AND (a.source_type='MANUAL' OR EXISTS (
               SELECT 1 FROM opensusty.directory_connection d
               WHERE d.tenant_id=a.tenant_id AND d.id=a.directory_id AND d.enabled FOR SHARE

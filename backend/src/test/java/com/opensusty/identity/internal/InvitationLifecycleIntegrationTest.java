@@ -24,6 +24,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.DataAccessException;
+import java.sql.SQLException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.support.TransactionTemplate;
 import static org.junit.jupiter.api.Assertions.*;
@@ -186,6 +188,89 @@ class InvitationLifecycleIntegrationTest {
         assertEquals(0, auditCount(id, member, "ACCEPTED"));
         assertEquals(0, count("SELECT count(*) FROM opensusty.assignment_login WHERE tenant_id=? AND assignment_id=?", tenant,id));
         jdbc.update("DELETE FROM opensusty.provisioning_assignment WHERE tenant_id=? AND id=?", tenant,id);
+        assertTrue(invitations.accept(tenant, connection, memberToken(), id));
+    }
+
+    @Test void commitSensitiveAdminAuthorizationLocksDirectoryAndGrant() throws Exception {
+        UUID directory = UUID.randomUUID();
+        jdbc.update("INSERT INTO opensusty.directory_connection VALUES (?,?,true)", tenant, directory);
+        jdbc.update("UPDATE opensusty.provisioning_assignment SET source_type='DIRECTORY',directory_id=? WHERE tenant_id=? AND id=?",
+                directory, tenant, adminAssignment);
+        var executor = Executors.newSingleThreadExecutor();
+        try {
+            tx.executeWithoutResult(status -> {
+                issue(); // Real command joins this transaction; locks must survive until commit.
+                for (String update : List.of(
+                        "UPDATE opensusty.role_grant SET active=false WHERE tenant_id=? AND id=?",
+                        "UPDATE opensusty.directory_connection SET enabled=false WHERE tenant_id=? AND id=?")) {
+                    UUID target = update.contains("role_grant") ? adminGrant : directory;
+                    var attempted = executor.submit(() -> {
+                        DataAccessException failure = assertThrows(DataAccessException.class, () ->
+                                tx.executeWithoutResult(inner -> {
+                                    jdbc.execute("SET LOCAL lock_timeout='1s'");
+                                    jdbc.update(update, tenant, target);
+                                }));
+                        Throwable cause = failure;
+                        while (cause.getCause() != null) cause = cause.getCause();
+                        assertInstanceOf(SQLException.class, cause);
+                        assertEquals("55P03", ((SQLException) cause).getSQLState());
+                        return true;
+                    });
+                    try {
+                        assertTrue(attempted.get(10, TimeUnit.SECONDS));
+                    } catch (Exception ex) { throw new AssertionError("Expected concurrent revocation to wait for commit", ex); }
+                }
+            });
+            jdbc.update("UPDATE opensusty.directory_connection SET enabled=false WHERE tenant_id=? AND id=?", tenant, directory);
+            assertTrue(invitations.issue(tenant, connection, adminToken(), other, connection, otherIdentity, 24).isEmpty());
+            jdbc.update("UPDATE opensusty.directory_connection SET enabled=true WHERE tenant_id=? AND id=?", tenant, directory);
+            jdbc.update("UPDATE opensusty.role_grant SET active=false WHERE tenant_id=? AND id=?", tenant, adminGrant);
+            assertTrue(invitations.issue(tenant, connection, adminToken(), other, connection, otherIdentity, 24).isEmpty());
+        } finally {
+            executor.shutdownNow();
+            assertTrue(executor.awaitTermination(10, TimeUnit.SECONDS));
+        }
+    }
+
+    @Test void sameIdentityInAnotherTenantCannotConsumeInvitation() {
+        UUID id = issue(), otherTenant = UUID.randomUUID(), otherConnection = UUID.randomUUID();
+        tx.executeWithoutResult(status -> {
+            provisioning.provision(otherTenant, "Synthetic second tenant", member);
+            jdbc.update("INSERT INTO opensusty.authentication_connection VALUES (?,?,?,?,true)", otherTenant, otherConnection, issuer, CLIENT);
+        });
+        try {
+            var configured = new java.util.ArrayList<>(keys.getConnections());
+            configured.add(new OidcLoginKeys.Connection(otherTenant, otherConnection,
+                    Base64.getEncoder().encodeToString(trusted.getPublic().getEncoded())));
+            keys.setConnections(configured);
+            assertTrue(logins.verifyInvitation(otherTenant, otherConnection, memberToken()).isPresent());
+            assertFalse(invitations.accept(otherTenant, otherConnection, memberToken(), id));
+            assertEquals("INVITED", jdbc.queryForObject(
+                    "SELECT state FROM opensusty.membership WHERE tenant_id=? AND principal_id=?", String.class, otherTenant, member));
+            assertEquals("PENDING", state(id));
+            assertEquals("INVITED", memberState());
+        } finally {
+            tx.executeWithoutResult(status -> {
+                jdbc.update("DELETE FROM opensusty.authentication_connection WHERE tenant_id=?", otherTenant);
+                jdbc.update("DELETE FROM opensusty.membership WHERE tenant_id=?", otherTenant);
+                jdbc.update("DELETE FROM opensusty.tenant WHERE id=?", otherTenant);
+            });
+        }
+    }
+
+    @Test void rollbackAfterSuccessfulAcceptanceRestoresEveryWrite() {
+        UUID id = issue();
+        assertThrows(IllegalStateException.class, () -> tx.executeWithoutResult(status -> {
+            assertTrue(invitations.accept(tenant, connection, memberToken(), id));
+            assertEquals("ACTIVE", memberState());
+            assertEquals(1, auditCount(id, member, "ACCEPTED"));
+            throw new IllegalStateException("Synthetic enclosing transaction failure");
+        }));
+        assertEquals("PENDING", state(id));
+        assertEquals("INVITED", memberState());
+        assertEquals(0, auditCount(id, member, "ACCEPTED"));
+        assertEquals(0, count("SELECT count(*) FROM opensusty.provisioning_assignment WHERE tenant_id=? AND id=?", tenant, id));
+        assertEquals(0, count("SELECT count(*) FROM opensusty.assignment_login WHERE tenant_id=? AND assignment_id=?", tenant, id));
         assertTrue(invitations.accept(tenant, connection, memberToken(), id));
     }
 

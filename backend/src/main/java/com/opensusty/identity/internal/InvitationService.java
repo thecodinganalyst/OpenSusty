@@ -96,7 +96,8 @@ class InvitationService {
     }
 
     private boolean stillAdministrator(AuthorizationEvaluator.Login actor, String token) {
-        return logins.verify(actor.tenant(), actor.connection(), token).filter(actor::equals).isPresent()
+        return !repository.lockAdminGrants(actor.tenant(), actor.principal(), actor.connection(), actor.identity()).isEmpty()
+                && logins.verify(actor.tenant(), actor.connection(), token).filter(actor::equals).isPresent()
                 && allowedAdministrator(actor);
     }
 
