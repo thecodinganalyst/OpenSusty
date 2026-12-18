@@ -9,3 +9,5 @@ Commit focused, testable changes; run applicable checks, correct failures, updat
 If interrupted, record the latest SHA, completed work, remaining acceptance criteria, CI links and next action in the PR; resume through an authorized execution. Escalate genuine blockers or material changes to approved requirements, architecture, security policy or budget. Never claim unexecuted tests or ongoing background work.
 
 No production deployment, destructive operations, secret exposure, paid upgrades or provisioning without explicit authorization. Combined cloud budget USD20/month; GCP evaluation threshold USD10.
+
+Current delivery priority: [UX design-first checkpoint](docs/ux/README.md) and [roadmap](docs/product-backlog.md). Start dependency-ready UX design/prototype issues before new production features; keep research independent and preserve existing safeguards. User-facing implementation requires accepted UX evidence and explicit resumption after UX-13. Essential maintenance remains permitted. No new automation or provisioning implied.

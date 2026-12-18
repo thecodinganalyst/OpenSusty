@@ -34,6 +34,15 @@ class VerifiedLoginService {
     }
 
     Optional<AuthorizationEvaluator.Login> verify(UUID tenant, UUID connection, String token) {
+        return verify(tenant, connection, token, false);
+    }
+
+    /** Authentication only for an explicitly bound invitation; never grants application access. */
+    Optional<AuthorizationEvaluator.Login> verifyInvitation(UUID tenant, UUID connection, String token) {
+        return verify(tenant, connection, token, true);
+    }
+
+    private Optional<AuthorizationEvaluator.Login> verify(UUID tenant, UUID connection, String token, boolean invitation) {
         if (tenant == null || connection == null || token == null || token.isBlank()
                 || keys.getConnections() == null) return Optional.empty();
         var configured = keys.getConnections().stream()
@@ -63,6 +72,19 @@ class VerifiedLoginService {
             jwt = decoder.decode(token);
         } catch (JwtException | IllegalArgumentException e) {
             return Optional.empty();
+        }
+
+        if (invitation) {
+            var identities = jdbc.query("""
+                SELECT i.principal_id,i.id FROM opensusty.external_identity i
+                JOIN opensusty.membership m ON m.principal_id=i.principal_id AND m.tenant_id=?
+                JOIN opensusty.authentication_connection c ON c.tenant_id=m.tenant_id AND c.issuer=i.issuer
+                WHERE c.id=? AND c.enabled AND c.issuer=? AND c.client_id=?
+                  AND i.subject=? AND m.state='INVITED'
+                """, (rs, row) -> new AuthorizationEvaluator.Login(tenant,
+                    rs.getObject(1, UUID.class), connection, rs.getObject(2, UUID.class)),
+                    tenant, connection, selected.issuer(), selected.clientId(), jwt.getSubject());
+            return identities.size() == 1 ? Optional.of(identities.getFirst()) : Optional.empty();
         }
 
         var matches = jdbc.query("""

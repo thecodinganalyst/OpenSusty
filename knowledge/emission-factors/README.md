@@ -1,0 +1,13 @@
+# Emission factor research
+
+RES-04 (#96), F10 (#62), GAP-04. No dataset is authorized or downloaded. See [source evaluation v0.1](source-evaluation.md), [candidate versioning/selection contract](../methodologies/emission-factor-management.md), and [synthetic desk cases](selection-cases.md). Source-check evidence only; data steward, licensing and practitioner decisions remain pending.
+
+## Source register template
+| Dataset/release ID | Publisher, title, edition, release date, source URL, retrieved | Geography, activity/unit, gas/GWP basis, validity | License URL, use/redistribution decision | Status/reviewer |
+|---|---|---|---|---|
+| See EF-SRC-01–08 in [source evaluation](source-evaluation.md) | Eight candidate source records | Source-specific applicability and vintage | Conditional, restricted or unknown; blocked pending intended-use approval | Source-checked metadata; approval pending |
+
+## Versioning and use
+Record immutable dataset releases, source provenance, source and normalized units, transformations, geography, effective dates, quality limitations, factor ID/version, gas basis and approval. A candidate selection rule must state compatibility, precedence, deterministic tie handling and unknown/unsupported cases. Never silently change historical calculations or use current-year factors for old periods without the approved method. Pin source release and calculation inputs; retain prior versions and rationale.
+
+Rights are separate for internal use, ingestion, redistribution, commercial use and public publication; verify exact terms and obtain required decisions. Apache 2.0 on OpenSusty does not grant third-party rights. Track licensing, provenance and reviewer evidence using the [record template](../templates/research-record.md); unknown permission blocks import/publication. Synthetic examples remain clearly labelled.

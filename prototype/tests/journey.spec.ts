@@ -1,0 +1,34 @@
+import {test,expect} from '@playwright/test';
+test('desktop contributor to reviewer, reset and denied routes',async({page})=>{
+ await page.goto('/');
+ await expect(page.getByRole('heading',{name:'Overview'})).toBeVisible();
+ await expect(page.getByText('11/12',{exact:true})).toBeVisible();
+ await page.getByLabel('Preview as').selectOption('Contributor');
+ await page.getByRole('button',{name:'Open task'}).click();
+ await page.getByLabel('Actual electricity consumption (kWh)').fill('1000');
+ await page.getByRole('checkbox').check();
+ await page.getByRole('button',{name:'Submit for review'}).click();
+ await expect(page.getByText('Awaiting reviewer.',{exact:false})).toBeVisible();
+ await page.getByLabel('Preview as').selectOption('Reviewer');
+ await page.getByRole('button',{name:'Approve sample'}).click();
+ await page.getByLabel('Preview as').selectOption('Coordinator');
+ await expect(page.getByText('12/12',{exact:true})).toBeVisible();
+ await page.getByLabel('Preview as').selectOption('Platform admin');
+ await page.goto('/#emissions');
+ await expect(page.getByRole('heading',{name:'Screen unavailable'})).toBeVisible();
+ await page.getByRole('button',{name:'Reset demo'}).click();
+ await expect(page.getByText('11/12',{exact:true})).toBeVisible();
+});
+test('mobile catalogue and keyboard skip navigation',async({page})=>{
+ await page.setViewportSize({width:375,height:812});
+ await page.goto('/');
+ await page.keyboard.press('Tab');
+ await expect(page.getByRole('link',{name:'Skip to content'})).toBeFocused();
+ await page.keyboard.press('Enter');
+ await expect(page.locator('main')).toBeFocused();
+ await expect(page.getByRole('heading',{name:'Overview'})).toBeVisible();
+ await page.getByRole('button',{name:'Screen catalogue',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Prototype screens'})).toBeVisible();
+ await expect(page.getByRole('button',{name:/Tenant provisioning.*Unavailable for persona/})).toBeDisabled();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+});
