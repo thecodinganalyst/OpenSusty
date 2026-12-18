@@ -1,13 +1,13 @@
 # PB-02 Reporting framework selection
 
 Status: Draft operational guidance; practitioner and clause-level review pending.
-Version: 0.1
+Version: 0.2
 
 ## Objective
 Complete this stage with documented decisions and evidence before dependent work is finalized.
 
 ## Prerequisites and inputs
-Approved profile, reporting year, regulatory sources, customer/investor requests.
+Approved profile, reporting FY start/end, regulatory source version and assessment date, dated evidence of issuer classification, first-report/relief or parent exemption facts as applicable, customer/investor requests.
 
 ## Responsible parties
 Coordinator and legal/compliance reviewer.
@@ -20,16 +20,16 @@ Coordinator and legal/compliance reviewer.
 5. record reviewer decision.
 
 ## Business rules and exceptions
-Statuses: mandatory, voluntary, not applicable, unresolved. No automatic compliance claim. Reassess each cycle.
+Separate source-derived planning timelines from final reviewed applicability. Record authority, edition, evidence, exceptions, relief, and publication timing independently. Unknown or conflicted evidence routes to unresolved/manual review; proposed standards and future roadmap cannot establish an approved obligation. No automatic compliance claim. Reassess each cycle.
 
 ## Application responsibilities
 Provide plain-language prompts, structured records, evidence links, validation feedback and review status. Preserve decisions and revisions. Route unresolved judgement to the responsible reviewer rather than silently choosing an answer.
 
 ## Outputs
-Applicability register with source, rationale, deadline and reviewer.
+Applicability register with source/edition, FY and as-of date, baseline, final status, rationale, exception evidence, separately reviewed deadline and reviewer.
 
 ## Acceptance criteria
-Unknown eligibility blocks final confirmation; voluntary reporting remains possible.
+Unknown eligibility blocks final confirmation; voluntary reporting remains possible. For Singapore see the draft [versioned decision table](singapore-decision-table.md) and [research record](../../knowledge/frameworks/singapore-initial-review.md). GAP-01 and #91 remain production gates.
 
 ## References
 See [framework research register](../../knowledge/frameworks/README.md). Verify applicable versions and clauses before production implementation.

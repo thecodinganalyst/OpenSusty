@@ -21,6 +21,7 @@ Research track: #3 / RES-01 (#93). MVP scope: Singapore applicability, Scope 1/2
 See [business playbook](../playbook/README.md), [feature catalogue](../docs/feature-catalogue.md), [requirements traceability](../docs/requirements-traceability.md), [gap register](../docs/discovery-gap-register.md), [engineering gates](../engineering/playbook/definition-of-done.md). #91 tracks practitioner review. A merged research document does not authorize deployment.
 
 ## Backlog
+See the [research roadmap](research-roadmap.md), [RES-03–06 dependency and worked-case review](validation/res-03-06-dependency-review.md), and [factor source decision register](emission-factors/mvp-source-decision-register.md) for current research handoffs and outstanding decisions. These supplements do not change canonical gap status.
 | Research | Issue | Scope |
 |---|---|---|
 | RES-01 | #93 | structure and templates |

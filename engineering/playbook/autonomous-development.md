@@ -13,3 +13,7 @@ Human decisions remain necessary for material business ambiguity, ESG methodolog
 
 ## Scheduling
 Existing development tasks remain paused until separately authorized to resume. Keep one task per track and avoid overlapping writers. No new orchestration infrastructure.
+
+## Current delivery priority (2026-12-17)
+
+The [UX design workstream](../../docs/ux/README.md) is the next product milestone. Prioritise its dependency-ready issues; defer new production application features until owner acceptance at UX-13 and a resumption decision. Existing approved safety/maintenance fixes may proceed without reopening product scope. ESG research proceeds independently of UX; website is independent. Use ordinary branches and focused PRs, one active UX writer per overlapping artefact; no scheduler changes or custom coordination machinery. Prototype review is not approval of production architecture, methodology, regulatory applicability or IAM policy. All existing merge, security, CI and spending gates remain unchanged.
