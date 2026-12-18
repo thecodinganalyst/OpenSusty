@@ -51,3 +51,12 @@ The following research case families supplement the existing specifications; non
 | [RES-10 interim reconciliation](../knowledge/validation/interim-research-reconciliation.md) | All applicable IDs as mapped in the evidence | #102/#3; final source, reviewer and canonical coverage unresolved |
 
 Counts remain 86 business + 38 IAM = 124 draft specifications. Preserve existing IAM evidence and scope without modification. 
+
+## Acquisition and reporting-cycle research references
+
+| Research evidence | Existing scenario references | Gate |
+|---|---|---|
+| [ACQ-01/v1, ACQ-T01–06](../knowledge/emission-factors/factor-acquisition-and-versioning-v1.md) | GHG-13/14/15/17, RP-09/11/13/14, DC-14/15 | #96/#62, GAP-04, data rights and steward approval |
+| [Meridian first cycle](../knowledge/validation/meridian-first-cycle-review-v1.md) | ON, MAT, GHG, DC, RP families (stage-specific pointers in evidence) | #91/#101/#102, independent review and application tests remain pending |
+
+No new canonical scenario IDs or executed test coverage claim.

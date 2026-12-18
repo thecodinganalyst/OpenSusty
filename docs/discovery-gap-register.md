@@ -68,3 +68,8 @@ Reassess these statuses when the linked research increments merge. Record the ac
 | GAP-13 | [Interim reconciliation](../knowledge/validation/interim-research-reconciliation.md) (PR #128, provisional) | Complete #102 after dependency approvals; executable coverage remains independently gated |
 
 All 14 gaps remain open. No production approval or scope expansion.
+
+## Follow-up acquisition and first-cycle evidence (2026-12-18)
+
+- GAP-04: [Singapore Scope 1 shortlist](../knowledge/emission-factors/singapore-scope-1-source-shortlist-v1.md) and [acquisition/versioning design](../knowledge/emission-factors/factor-acquisition-and-versioning-v1.md) (PR #134) identify eight leads, exact candidate versions and a no-new-service manual acquisition design. No approved Singapore factor set, dataset download or steward decision; keep gate open.
+- GAP-01–08/13: [Meridian review](../knowledge/validation/meridian-first-cycle-review-v1.md) (PR #134) supplies a fictional full-cycle desk walkthrough and independent-review checklist, including 15-category screening, correction and legal/rights blockers. No practitioner review or release approval. All 14 gaps remain open.

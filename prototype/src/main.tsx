@@ -2,12 +2,15 @@ import React,{useEffect,useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {roles,screens,canOpen,landing,initialRecord,submit,review,summary,company,type Role} from './model';
 import {Status,Metric,EmptyState,type Tone} from './components';
+import {Onboarding} from './onboarding';
+import {initialSetup,currentRequest,staleRequest} from './onboarding-model';
 import './style.css';
 
 function App(){
  const [role,setRole]=useState<Role>('Coordinator');
  const [page,setPage]=useState<string>(location.hash.slice(1)||'overview');
  const [record,setRecord]=useState(initialRecord);
+ const [setup,setSetup]=useState(initialSetup);
  const [quantity,setQuantity]=useState('');
  const [evidence,setEvidence]=useState(false);
  const [feedback,setFeedback]=useState<{text:string;error:boolean}|null>(null);
@@ -28,7 +31,7 @@ function App(){
  const changeRole=(next:Role)=>{
   setRole(next);navigate(landing(next),false);setQuantity('');setEvidence(false);
  };
- const reset=()=>{setRecord(initialRecord());setRole('Coordinator');setQuantity('');setEvidence(false);navigate('overview');};
+ const reset=()=>{setSetup(initialSetup());setRecord(initialRecord());setRole('Coordinator');setQuantity('');setEvidence(false);navigate('overview');};
  const screen=screens.find(s=>s.id===page);
  const perform=(fn:()=>void)=>{
   try{fn();setFeedback({text:'Demo updated.',error:false});}
@@ -56,7 +59,7 @@ function App(){
   <a className="skip" href="#content" onClick={e=>{e.preventDefault();document.getElementById('content')?.focus();}}>Skip to content</a>
   <aside>
    <div className="brand"><span className="logo" aria-hidden="true">S</span>OpenSusty</div>
-   <p className="caption">UX prototype · v0.2</p>
+   <p className="caption">UX prototype · v0.3</p>
    <label htmlFor="role">Preview as</label>
    <select id="role" value={role} onChange={e=>changeRole(e.target.value as Role)}>{roles.map(r=><option key={r}>{r}</option>)}</select>
    <nav aria-label="Workspace navigation">
@@ -65,7 +68,7 @@ function App(){
    <button className="reset" onClick={reset}>Reset demo</button>
   </aside>
   <main id="content" tabIndex={-1}>
-   <div className="top"><span>{role==='Platform admin'?'Platform workspace':role==='Tenant admin'?'Tenant administration':company+' / FY2026'}</span><Status>Synthetic data only</Status></div>
+   <div className="top"><span>{role==='Platform admin'?'Platform workspace':role==='Tenant admin'?'Tenant administration':role==='Coordinator'&&page==='onboarding'&&['sign-in','invitation','workspace'].includes(setup.step)?'Organisation setup demo':company+' / FY2026'}</span><Status>Synthetic data only</Status></div>
    {!screen||!canOpen(role,page)?
     <section className="panel"><h1>Screen unavailable</h1><p>This persona does not have access to this screen.</p><button onClick={()=>navigate(landing(role))}>Return to workspace</button></section>:
     <>
@@ -78,8 +81,9 @@ function App(){
        <Metric label="Scope 1 recorded" value={stats.scope1.toFixed(2)} unit="tCO₂e" detail="Synthetic factor"/>
        <Metric label="Scope 2 recorded" value={stats.scope2.toFixed(2)} unit="tCO₂e" detail={label}/>
       </div>
-      <section className="panel"><h2>Reporting obligations</h2><Status tone="warning">Unresolved</Status><p>Voluntary climate inventory. Revenue and asset evidence is missing. No exemption or compliance conclusion.</p><button className="secondary" onClick={()=>navigate('plan')}>Review reporting plan</button></section>
+      <section className="panel"><h2>Reporting obligations</h2><Status tone="warning">Unresolved</Status><p>{staleRequest(setup)?'Profile facts changed; review reopened.':currentRequest(setup)?'Sample review request recorded.':setup.facts.revenue==='unknown'&&setup.facts.assets==='unknown'?'Revenue and asset evidence is missing.':'Sample profile facts recorded; review required.'} No exemption or compliance conclusion.</p><div className="actions"><button onClick={()=>navigate('onboarding')}>{setup.step==='sign-in'?'Start organisation setup':'Resume organisation setup'}</button><button className="secondary" onClick={()=>navigate('plan')}>Review reporting plan</button></div></section>
      </>}
+     {page==='onboarding'&&<Onboarding state={setup} role={role} onChange={setSetup} onExit={()=>navigate('overview')}/>}
      {page==='tasks'&&<section className="panel">
       <h2>Electricity requests</h2><p>{stats.months} of 12 monthly requests approved</p>
       <div className="months">{['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'].map((m,i)=><div key={m} className={i===11&&stats.partial?'missing':'done'}>{m}<small>{i===11?status:'approved'}</small></div>)}</div>
