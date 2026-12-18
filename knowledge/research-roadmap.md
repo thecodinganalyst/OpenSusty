@@ -1,0 +1,20 @@
+# Research roadmap v1 — 2026-12-17
+Refs #3 and #93–102. Independent of product implementation, UX and marketing. No new issues or orchestration required. Research evidence is distinct from production approval.
+
+| Existing issue | Next deliverable / extension | Gate |
+|---|---|---|
+| #94 RES-02 | Correct SGX cohort and verify operative non-listed statutes, effective dates, local standards and exemptions | Legal reviewer; no inference from guidance |
+| #95 RES-03 | Boundary decisions and reference-company scenarios | Finance/practitioner #91 |
+| #96 RES-04 | Exact open-source artifact rights, factor provenance and steward decision register | Rights before acquisition; no paid services |
+| #97 RES-05 / #98 RES-06 | Integrated dependency and worked examples; retain versioned rules | Boundary, rights and method approval |
+| #99/#100 RES-07/08 | Cross-framework mapping from canonical activity/metric IDs to partial disclosures; distinguish financial and impact materiality, version and evidence | Framework rights, practitioner review; no complete claim |
+| #101 RES-09 | Screening only, all categories; integrate example boundaries | No full Scope 3 engine |
+| #102 RES-10 | Consolidate glossary, maturity and version/change register, exact traceability and gap status, links to worked examples | Reconcile #92 and #91; no closure without evidence |
+| #84 DOC-01 | User education from reviewed original summaries and synthetic examples | Separate deferred documentation track; independent rights and release review |
+
+## Lightweight conventions
+Use stable research and rule IDs, existing templates and existing repository review process. Record source-checked, interpretation-reviewed, rights-approved and production-approved states separately; a merge or issue closure does not advance other states automatically. Change log per source: old/new edition, publication/effective dates, impacted rules/scenarios, reviewer and next action. Check source changes before implementation/release; no additional scheduled automation. Preserve existing historical documents and decisions.
+
+Glossary seed (project definitions): **reporting boundary** = selected set of included operations/sources; **factor revision** = immutable version of a conversion parameter; **activity data** = measured or estimated physical/monetary quantity; **CO2e** = gas quantities expressed on an explicitly chosen common warming basis; **coverage gap** = required data or disclosure not yet supported; **location/market results** = separate electricity accounting views; **source-checked** = source evidence inspected, not approval. Expand in #102 and link to UX wording without changing UX branches.
+
+Use fictional Meridian for consistent examples; [integrated dependency review](validation/res-03-06-dependency-review.md) illustrates boundaries, factor rights and Scope 1/2. Extend existing canonical scenarios only after review; avoid duplicated rules, issue creation and conflicting copies.
