@@ -131,3 +131,31 @@ footer { font-size: 12px; color: var(--muted); border-top: 1px solid var(--borde
   .panel, .notice, .metrics article { padding: var(--s4); }
   th, td { padding: var(--s2); }
 }
+
+/* UX-05: guided setup, using existing visual tokens. */
+.setup { max-width: 960px; }
+.setup-steps { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); list-style: none; gap: var(--s2); padding: 0; margin: 0 0 var(--s6); }
+.setup-steps li { font-size: 12px; color: var(--muted); display: flex; flex-direction: column; align-items: flex-start; gap: var(--s1); border-bottom: 3px solid var(--border); padding: 0 0 var(--s2); }
+.setup-steps li > span:first-child { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--neutral-bg); font-weight: 700; }
+.setup-steps li.current { color: var(--primary); border-color: var(--primary); font-weight: 750; }
+.setup-steps li.current > span:first-child { background: var(--primary); color: var(--surface); }
+.setup-steps li.complete { border-color: var(--primary); }
+.setup-steps li.complete > span:first-child { background: var(--success-bg); color: var(--success-text); }
+.setup-heading { display:flex; justify-content:space-between; align-items:flex-start; gap:var(--s3); flex-wrap:wrap; }
+.setup-heading h2 { margin-bottom: var(--s2); }
+.setup-option, .setup-warning { border:1px solid var(--border); border-radius:var(--radius-control); padding:var(--s4); margin:var(--s4) 0; }
+.setup-warning { background:var(--warning-bg); border-color:var(--warning-text); }
+.setup-warning p { color:var(--warning-text); }
+.setup-option h3 { font-size:16px; margin:var(--s2) 0; }
+.setup-facts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s3); padding:var(--s4); background:var(--canvas); border-radius:var(--radius-control); }
+.setup-facts dt { color:var(--muted); font-size:13px; }
+.setup-facts dd { margin:0; font-weight:600; overflow-wrap:anywhere; }
+.setup-fields { max-width:540px; }
+.setup-fields label { margin-top:var(--s4); }
+.setup .actions button { white-space:normal; }
+.sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+@media (max-width: 730px) {
+ .setup-steps { grid-template-columns:repeat(3,minmax(0,1fr)); }
+ .setup-facts { grid-template-columns:minmax(0,1fr); }
+ .setup .actions { align-items:stretch; flex-direction:column; }
+}
