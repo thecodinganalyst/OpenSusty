@@ -1,0 +1,51 @@
+# RES-05 — Scope 1 methodology research v0.1
+
+Review date 2026-12-17 (SGT). #97 / F11 / PB-07-S1 / #65 / GAP-03, GAP-08. Preliminary research; #93, #95 and #96 dependencies and practitioner review #91 are release gates. No numeric real-world factors are included, no approved production rules.
+
+## Source register
+
+| Source | Edition / location / applicable scope | Evidence and limits / rights |
+|---|---|---|
+| S1-SRC-01 | [GHG Protocol Corporate Standard](https://ghgprotocol.org/corporate-standard), revised 2004, ch 4, 6, 9; international corporate reporting, not local statutory tax reporting | Direct sources are defined by organizational boundary; distinguish combustion, process and fugitives, fossil and biogenic CO2. Reference only; [GHG Protocol terms](https://ghgprotocol.org/terms-use) and publisher rights apply; no source tables or substantial wording reproduced. |
+| S1-SRC-02 | [Required GHGs and GWP amendment](https://ghgprotocol.org/sites/default/files/standards_supporting/Required%20gases%20and%20GWP%20values.pdf), 2013, amendment p 1 and ch 6/ch 9 changes p 2; international, applies with Corporate Standard | Includes CO2, CH4, N2O, HFCs, PFCs, SF6 and NF3 when emitted. IPCC 100-year GWP; prefer latest assessment, one assessment where feasible, documented exceptions for gases not covered; maintain consistency and disclose source. No GWP data reproduced. |
+| S1-SRC-03 | [EPA corporate guidance index](https://www.epa.gov/climateleadership/scope-1-and-scope-2-inventory-guidance), [stationary combustion](https://www.epa.gov/sites/default/files/2020-12/documents/stationaryemissions.pdf), Dec 2023, §§1.2, 2, 3.1–3.2; US technique reference, not a universal factor set | Fuel consumption/heat content/carbon content methods; HHV vs LHV; biomass treatment. EPA-produced materials generally US public domain subject to [data terms](https://edg.epa.gov/EPA_Data_License.html) and source-specific exceptions; methods paraphrased, no table copying. |
+| S1-SRC-04 | [EPA mobile combustion](https://www.epa.gov/sites/default/files/2020-12/documents/mobileemissions.pdf), Dec 2023, §§2–3 (activity data pp 6–8); US source/vehicle-specific guidance | Fuel for CO2 and non-road emissions; on-road CH4/N2O may need distance and vehicle class/technology. Neither US defaults nor vehicle fleet assumptions automatically transfer to Singapore. Same rights limits as SRC-03. |
+| S1-SRC-05 | [EPA refrigerants and fugitive gases](https://www.epa.gov/sites/default/files/2020-12/documents/fugitiveemissions.pdf), Dec 2023, §§2.3–2.4, pp 6–9, equations 4–6; corporate refrigeration, AC, suppression and industrial gases | Full stock/equipment-capacity balance by gas; simplified contractor method only for qualifying inventory/no-retrofit situations. No generic equipment leak rate asserted. Same rights limits as SRC-03. |
+| S1-SRC-06 | [IPCC 2006 Guidelines](https://www.ipcc-nggip.iges.or.jp/guidelines/2006gl), [2019 Refinement](https://www.ipcc-nggip.iges.or.jp/guidelines/2019rf), Volumes 2–3; national inventories; refinement supplements original | Method lead for sector-specific combustion/process, not corporate defaults. [IPCC rights](https://www.ipcc.ch/copyright/) require source-specific permission for reuse; reference only; no factor/GWP tables. |
+
+Sources reviewed 2026-12-17. Date denotes publication/edition, not a legal effective date for Singapore; applicable legal reporting profile is separate (#94). Confirm successor standards, addenda and jurisdictional requirements at inventory approval. Factors and their use rights require RES-04; no selection precedence approved.
+
+## Draft candidate rules
+
+| Rule | Source / interpretation | Proposed software behaviour and exception |
+|---|---|---|
+| S1-R01 | SRC-01 ch 4 / RES-03 boundary | Classify a direct source only under approved control/equity boundary. Compute physical source gross result then apply the approved allocation once; exclude upstream supply-chain portions; keep offsets separate. Unknown boundary blocks finalization. |
+| S1-R02 | SRC-03 §§2–3 | Prefer evidenced combusted amount, not automatically purchased quantity. If storage relevant, reconcile opening + receipts − closing − non-combustion outflows (including transfers); separately evidence corrections. Fuel quantity × compatible mass/volume/energy factor; convert mass to volume only with documented density and conditions, and fuel to energy only with matching calorific value including HHV/LHV basis. Record all conversion inputs; missing or mismatched dimensions/bases block. Carbon-content or measured methods require separate validated parameter/monitoring recipe; not generic overrides. |
+| S1-R03 | SRC-02 pp 1–2 / SRC-03 | Gas-resolved result is activity × gas factor; normalize each gas mass to kg; multiply by corresponding approved 100-year GWP then sum and divide by 1,000 for tonnes. Composite CO2e factors require explicit gas coverage, GWP edition and system boundary; do not apply GWP a second time. If composite vintage conflicts with approved GWP policy and components unavailable, flag incompatible. No automatic gas omission or default zero. |
+| S1-R04 | SRC-03 §1.2 / SRC-01 ch 9 | Report biogenic CO2 separately; include biogenic CH4/N2O in inventory. Mixed fuels require documented fossil/biogenic fractions and correct gas coverage, not blanket neutrality. |
+| S1-R05 | SRC-04 §§2–3 | For mobile sources distinguish vehicle/asset class, fuel, technology, trip/fuel data and relevant gases. Fuel-based CO2 plus compatible distance-based on-road CH4/N2O is a candidate method; do not add all-gas per-distance CO2e to all-gas fuel CO2e for the same activity. If modelled fuel/distance, record assumptions, method and estimation status. Outsourced vehicles are not automatically Scope 1. |
+| S1-R06 | SRC-05 §§2.3–2.4 | For measured releases, use evidence of emitted gas mass; recharge alone is not necessarily leaked quantity. Full mass balance by refrigerant type and period: opening storage minus closing storage, plus acquisitions minus disbursements, plus opening equipment design charge minus closing design charge. Track stock, bulk/equipment flows, recovery, retrofit, new and retired equipment; design capacity is not measured actual remaining charge. Do not silently clamp negative balance; investigate. Contractor simplified balance only if no stocked inventory/no retrofit and service data adequate; practitioner must approve method. |
+| S1-R07 | SRC-01 ch 6 / SRC-06 | Process emissions (chemical reactions, other fugitive sources) are distinct from fuel combustion; overlapping physical events and measured/estimated methods must not be counted twice. Preserve source and measurement/monitoring calibration evidence. Unsupported sector recipe stays unresolved, not omitted, and cannot yield a complete inventory; no general process model proposed. |
+| S1-R08 | RES-03/04 / PB-07 | Store source/entity/facility and period, activity/evidence revision, original/canonical units, fuel or gas identity, factor release/row/gas coverage, GWP set, rule version, allocation and precision. Mark actual/estimated/missing, reconcile duplicate events, retain immutable approved runs, recalculate in a new run when inputs/criteria change. Gross emissions not net of offset. |
+
+## Synthetic acceptance extensions (not executed)
+
+These are supplementary research cases, not new canonical GHG IDs or production evidence. All values and GWP multipliers invented solely for test arithmetic.
+
+| Case | Rule / canonical scenario | Input and expected |
+|---|---|---|
+| S1-T01 | R01/02 GHG-01/02/03/04 | 1,000 L × 2.7 kgCO2e/L = 2.7 t gross; equity 40% = 1.08 t; operational control = 2.7 t; unknown control unresolved. |
+| S1-T02 | R02 GHG-13 | 100 L × 8 kWh/L × 0.5 kgCO2e/kWh = 400 kg if energy basis matches; no calorific value or HHV/LHV mismatch ⇒ block. |
+| S1-T03 | R02 GHG-01/14 | Opening 100 L + receipts 300 − closing 80 − transfer 20 = 300 L combusted. At 2 kg/L = 0.6 t. Unknown closing stock ⇒ unresolved if material. |
+| S1-T04 | R03 GHG-06/07 | 100 kg CO2 + 1 kg CH4 with illustrative 28 = 128 kg = 0.128 t. Already CO2e plus GWP multiplication ⇒ reject. |
+| S1-T05 | R03 GHG-07 | Composite factor from unapproved/mismatched GWP basis and no component data ⇒ reject selection, not reweight composite. |
+| S1-T06 | R04 GHG-06 | 30 kg fossil CO2 + 100 kg biogenic CO2 + 1 kg CH4 × 28 = 58 kg scoped, 100 kg biogenic separately. |
+| S1-T07 | R05 GHG-06/16 | 50 L × 2 kg CO2/L + 200 km × 0.01 kg CH4/km × 28 = 156 kg CO2e for the two illustrated gases; missing required N2O coverage flags incomplete. An overlapping all-gas factor ⇒ reject duplicate coverage. |
+| S1-T08 | R06 GHG-05 | 2 kg documented release × synthetic GWP 1,000 = 2 t. Identical purchase without release evidence ⇒ unresolved. |
+| S1-T09 | R06 GHG-05 | Opening storage 5 kg, closing 4, acquisitions 6, disbursements 2, equipment capacity 20 → 22; release = 3 kg; illustrative 1,000 ⇒ 3 t. |
+| S1-T10 | R06 GHG-05/14 | New charge 10 kg with capacity rise 10 and unchanged stock gives zero leakage from that event only; missing recovery or stock flows ⇒ unresolved; negative balance ⇒ investigate. |
+| S1-T11 | R07 GHG-14/16 | Unmodelled process source present; require validated method/estimate before complete declaration. Same measured event and factor estimate ⇒ duplicate flag. |
+| S1-T12 | R08 GHG-15/17/20 | Approved snapshot remains immutable on a new factor/boundary revision. A synthetic 1 t offset against 2.7 t gross leaves 2.7 t gross. |
+
+## Review / downstream gates
+[PB-07-S1](../../playbook/07-calculation-processing/scope-1.md), [GHG acceptance](../../playbook/examples/ghg-acceptance.md), #65, #91, GAP-03/08. Proposed initial coverage: stationary fuel, direct vehicle fuel and documented refrigerant releases; broader mobile components, mass-balance variants and process recipes require data/method and practitioner approval. Need owner-approved reporting/GWP profile; approved compatible and licensed factor rows; source completeness and method limitations; review and real independent calculation validation. No jurisdictional/tax compliance conclusion or approval; GAP-03/08 remain open, shared discovery register coordinated separately (#92).

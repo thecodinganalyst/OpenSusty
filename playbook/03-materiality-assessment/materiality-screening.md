@@ -16,3 +16,6 @@ Data contract: topic ID, lens, framework edition, cycle, activity/value-chain co
 Acceptance: MAT-01 unknown evidence stays unresolved; MAT-02 impact and financial dispositions independent; MAT-03 screened-out climate topic does not suppress mandatory GHG task; MAT-04 missing consultation visible; MAT-05 revision invalidates screening approval; MAT-06 screening export cannot claim complete materiality assessment.
 
 References: [GRI standards](https://www.globalreporting.org/standards/), [IFRS sustainability standards](https://www.ifrs.org/issued-standards/ifrs-sustainability-standards-navigator/). Clause and practitioner verification pending.
+
+## GRI research (not approved)
+See [RES-08](../../knowledge/frameworks/gri/partial-disclosure-research.md) for edition and publication-date transitions, impact/sector screening, candidate Scope 1/2 and energy evidence mapping, and 8 synthetic cases. #91 practitioner and written rights review are required; do not use a financial score to decide impact materiality or embed protected GRI content. Shared reporting catalogue reconciliation stays with RES-10.

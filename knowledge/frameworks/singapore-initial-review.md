@@ -55,3 +55,20 @@ All SGX entries refer to Singapore equity issuer rules on the specified board, n
 - Require documented parent report, relationship, entity/activity coverage, accessibility and approved equivalence; historical temporary GRI/TCFD relief or ESRS references are not automatic future exemptions. ACRA says further equivalence guidance will be issued.
 - No practitioner, regulator, legal or rights approval obtained. Source-check by implementing assistant, 2026-12-17; all interpretations remain draft. GAP-01 and #91 stay open; #94 evidence incomplete for operative instruments. Review required before #57 production rules. No source materials or standard text copied.
 - Cross-reference the [candidate decision table](../../playbook/02-framework-selection/singapore-decision-table.md), [acceptance scenarios](../../playbook/examples/onboarding-acceptance.md), [research desk cases](../validation/singapore-applicability-cases.md), and [gap register](../../docs/discovery-gap-register.md).
+
+## Bounded research delivery and statutory follow-up (2026-12-18 SGT)
+
+Rechecked [ACRA's current timeline](https://www.acra.gov.sg/regulations/sustainability-reporting/requirements-timeline/), updated 27 July 2026, the [25 August 2025 joint announcement](https://www.acra.gov.sg/news-events/news-announcements/887/) and [27 July 2026 consultation](https://www.acra.gov.sg/public-consultations/public-consultation-on-singapore-s-sustainability-disclosure-standards/). These remain the authority for roadmap facts and proposals, not proof of operative non-listed legislation. Targeted SSO/ACRA searches did not retrieve definitive implementing provisions or an issued local standard; no inference of nonexistence. Prior source access limitations remain.
+
+This increment is complete only as a **source-checked research record and draft planning specification**, not completion of RES-02's full acceptance criteria. Legal reviewer decision required on the following separate evidence items:
+
+| Open evidence | Required reviewer evidence | Effect until resolved |
+|---|---|---|
+| Non-listed statutory duty and commencement | Exact enacted section, regulations, commencement and reporting-period applicability, with version/date | SG-C05–07 planning only; final outcome UNRESOLVED |
+| Accounting basis, size testing and new entities | Operative definitions of revenue/assets, entity vs group, lookback and transitions | BR-SG-002 cannot determine mandatory status, including cases SG-D06–07 |
+| Parent exemption | Operative exemption authority, equivalence guidance, coverage and public access evidence | SG-D08 unresolved; no EXEMPT_CONFIRMED |
+| Future assurance | Applicable instrument, period, level, provider eligibility and any relief | SG-D15 planning only; no assurance deadline or certification |
+| Local sustainability standards | Issued version, effective dates, transition and applicable scope/rights | Consultation remains a proposal; SG-D16 unresolved |
+| Listed implementation and rights | Legal/practitioner interpretation of applicable SGX edition, relief and deadlines; rights approval for intended use | No final legal determination or automatic filing date; #57 remains gated |
+
+For all of the above, retain evidence reference, identified reviewer, approval date, reviewed applicability scope and explicit disposition; unresolved items remain in #94, GAP-01 and #91 as applicable. Neither merging this record nor passing engineering CI closes these items. No statutory text reproduced, no licence accepted, no runtime rule changes. This boundary permits integration of research evidence without implying legal or production approval.
