@@ -1,5 +1,5 @@
 # Discovery gap register
-All open as of 2026-12-10. Suggested owners are roles, not assigned individuals.
+Validation gaps remain open unless individually resolved with evidence. Baseline acceptance updated 2026-12-15. Suggested owners are roles, not assigned individuals.
 
 | ID | Gap | Owner | Gate / mitigation |
 |---|---|---|---|
@@ -18,4 +18,42 @@ All open as of 2026-12-10. Suggested owners are roles, not assigned individuals.
 | GAP-13 | Automated scenario coverage and exact traceability | Engineering | Before release; expand during design |
 | GAP-14 | Infrastructure, technology, operating cost and deployment | Architecture | ADR before implementation |
 
-Track status, evidence, decision, owner, due gate and affected features; close only with reviewed evidence. No blanket compliance claim. Issues #1–5 remain open pending acceptance.
+Track status, evidence, decision, owner, due gate and affected features; close only with reviewed evidence. No blanket compliance claim. Initial definition baselines #1, #2, #4 and #5 accepted by product owner on 2026-12-15; external validation is not complete. Issue #3 remains open for MVP standards verification.
+
+## Follow-up ownership and traceability
+
+| Gaps | Tracking issues |
+|---|---|
+| GAP-01–03 | #3; implementation #57, #60, #65, #66; practitioner review #91 |
+| GAP-04 | #62 |
+| GAP-05 | #90 (non-expert), #91 (practitioner) |
+| GAP-06–07 | #58, #61 for screening; full methodologies deferred |
+| GAP-08 | #65, #66, #91 |
+| GAP-09 | #53–55, #64; verify remaining security and retention decisions |
+| GAP-10 | #67, #71, #91 |
+| GAP-11 | #70 |
+| GAP-12 | #90 |
+| GAP-13 | Applicable feature implementation issues; retain release gate |
+| GAP-14 | #76 and architecture ADRs; verify evidence before closure |
+
+These mappings do not resolve any gap or waive existing gates. Deferred full methodologies require separate tracking before implementation.
+
+## Evidence snapshot (2026-12-18)
+
+All 14 gaps remain open. Product-owner acceptance of the definition baseline is not practitioner validation, executed testing or production authorization. The following evidence narrows the outstanding work; links to in-progress PRs are explicitly not merged evidence. PRs #104 and #123 merged during this review; RES-02 and RES-07 remain open.
+
+| Gap | Evidence / tracking | Outstanding decision and closure evidence |
+|---|---|---|
+| GAP-01 | RES-02 (#94), [PR #104](https://github.com/thecodinganalyst/OpenSusty/pull/104) (merged, bounded research-only handoff at snapshot) | Legal/sustainability reviewer validates operative provisions, commencement, exemptions, boundary cases and local standards before final applicability; manual review where evidence is missing. |
+| GAP-02 | RES-07 (#99), [IFRS S1/S2 research](../knowledge/frameworks/ifrs-s1-s2/partial-disclosure-research.md) (PR #123 merged; bounded research only); [GRI partial disclosure research](../knowledge/frameworks/gri/partial-disclosure-research.md) (#100; PR #124 merged) | Edition/transition, mapping completeness, unsupported disclosures and written rights decision; practitioner review before any framework claim. |
+| GAP-03 | [Boundary research](../knowledge/frameworks/ghg-protocol/boundary-research.md), [Scope 1](../knowledge/methodologies/scope-1-research.md), [Scope 2](../knowledge/methodologies/scope-2-research.md), [RES-03–06 reconciliation](../knowledge/validation/res-03-06-dependency-review.md) (PR #129 merged) | Practitioner verifies methods and assumptions; candidate rules and synthetic arithmetic are not approved methodologies. #97 is completed as a research issue only; #95/#98 remain open. |
+| GAP-04 | [Factor source decisions](../knowledge/emission-factors/mvp-source-decision-register.md) (#96; PR #129 merged) | Data steward verifies actual release artifact, usage/redistribution rights, quality, version, conversions and approval; no automatic import. |
+| GAP-05 | #90 and #91 | Recorded non-expert and independent practitioner walkthroughs, findings, owners and disposition. |
+| GAP-06 | [Materiality screening](../playbook/03-materiality-assessment/materiality-screening.md) | Full impact and financial materiality methods remain deferred; validate screening only. |
+| GAP-07 | [Scope 3 screening](../knowledge/methodologies/scope-3-screening-research.md) (#101; PR #125 merged) | Validate category relevance and boundaries; full quantitative methods remain deferred. |
+| GAP-08 | [Scope 2 research](../knowledge/methodologies/scope-2-research.md) and [dependency reconciliation](../knowledge/validation/res-03-06-dependency-review.md) | Confirm process emissions, thermal energy and contractual instrument edge cases; unsupported methods visible and blocked. |
+| GAP-09–12 | Tracking issues above | Evidence-specific security/architecture, governance, export and product decisions remain required; not resolved by research. |
+| GAP-13 | [Requirements traceability](requirements-traceability.md), RES-10 #102 / [PR #128](https://github.com/thecodinganalyst/OpenSusty/pull/128) (interim draft) | Preserve canonical 86 business + 38 IAM scenario specifications (124 total); supplemental research cases are not canonical specifications or executed tests. Reconcile the final research mappings and executable coverage separately. |
+| GAP-14 | Architecture ADRs / #76 | Verify current deployment, reliability and operating cost evidence within the approved budget before closure. |
+
+Reassess these statuses when the linked research increments merge. Record the actual reviewer, dated evidence, decision, affected version and acceptance test before closing a gap. No blanket compliance claim, automatic issue closure or change to any release gate.
