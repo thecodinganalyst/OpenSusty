@@ -40,11 +40,11 @@ These mappings do not resolve any gap or waive existing gates. Deferred full met
 
 ## Evidence snapshot (2026-12-18)
 
-All 14 gaps remain open. Product-owner acceptance of the definition baseline is not practitioner validation, executed testing or production authorization. The following evidence narrows the outstanding work; links to in-progress PRs are explicitly not merged evidence.
+All 14 gaps remain open. Product-owner acceptance of the definition baseline is not practitioner validation, executed testing or production authorization. The following evidence narrows the outstanding work; links to in-progress PRs are explicitly not merged evidence. PR #104 merged during this review; RES-02 remains open.
 
 | Gap | Evidence / tracking | Outstanding decision and closure evidence |
 |---|---|---|
-| GAP-01 | RES-02 (#94), [PR #104](https://github.com/thecodinganalyst/OpenSusty/pull/104) (draft at snapshot) | Legal/sustainability reviewer validates operative provisions, commencement, exemptions, boundary cases and local standards before final applicability; manual review where evidence is missing. |
+| GAP-01 | RES-02 (#94), [PR #104](https://github.com/thecodinganalyst/OpenSusty/pull/104) (merged, bounded research-only handoff at snapshot) | Legal/sustainability reviewer validates operative provisions, commencement, exemptions, boundary cases and local standards before final applicability; manual review where evidence is missing. |
 | GAP-02 | RES-07 (#99), [PR #123](https://github.com/thecodinganalyst/OpenSusty/pull/123) (draft); [GRI partial disclosure research](../knowledge/frameworks/gri/partial-disclosure-research.md) (#100; PR #124 merged) | Edition/transition, mapping completeness, unsupported disclosures and written rights decision; practitioner review before any framework claim. |
 | GAP-03 | [Boundary research](../knowledge/frameworks/ghg-protocol/boundary-research.md), [Scope 1](../knowledge/methodologies/scope-1-research.md), [Scope 2](../knowledge/methodologies/scope-2-research.md), [RES-03–06 reconciliation](../knowledge/validation/res-03-06-dependency-review.md) (PR #129 merged) | Practitioner verifies methods and assumptions; candidate rules and synthetic arithmetic are not approved methodologies. #97 is completed as a research issue only; #95/#98 remain open. |
 | GAP-04 | [Factor source decisions](../knowledge/emission-factors/mvp-source-decision-register.md) (#96; PR #129 merged) | Data steward verifies actual release artifact, usage/redistribution rights, quality, version, conversions and approval; no automatic import. |
