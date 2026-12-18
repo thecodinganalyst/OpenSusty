@@ -4,6 +4,8 @@ import {roles,screens,canOpen,landing,initialRecord,submit,review,summary,compan
 import {Status,Metric,EmptyState,type Tone} from './components';
 import {Onboarding} from './onboarding';
 import {initialSetup,currentRequest,staleRequest} from './onboarding-model';
+import {PlanningOverview,ReportingPlan} from './plan';
+import {initialPlan} from './plan-model';
 import './style.css';
 
 function App(){
@@ -11,6 +13,7 @@ function App(){
  const [page,setPage]=useState<string>(location.hash.slice(1)||'overview');
  const [record,setRecord]=useState(initialRecord);
  const [setup,setSetup]=useState(initialSetup);
+ const [plan,setPlan]=useState(initialPlan);
  const [quantity,setQuantity]=useState('');
  const [evidence,setEvidence]=useState(false);
  const [feedback,setFeedback]=useState<{text:string;error:boolean}|null>(null);
@@ -31,7 +34,7 @@ function App(){
  const changeRole=(next:Role)=>{
   setRole(next);navigate(landing(next),false);setQuantity('');setEvidence(false);
  };
- const reset=()=>{setSetup(initialSetup());setRecord(initialRecord());setRole('Coordinator');setQuantity('');setEvidence(false);navigate('overview');};
+ const reset=()=>{setSetup(initialSetup());setPlan(initialPlan());setRecord(initialRecord());setRole('Coordinator');setQuantity('');setEvidence(false);navigate('overview');};
  const screen=screens.find(s=>s.id===page);
  const perform=(fn:()=>void)=>{
   try{fn();setFeedback({text:'Demo updated.',error:false});}
@@ -59,7 +62,7 @@ function App(){
   <a className="skip" href="#content" onClick={e=>{e.preventDefault();document.getElementById('content')?.focus();}}>Skip to content</a>
   <aside>
    <div className="brand"><span className="logo" aria-hidden="true">S</span>OpenSusty</div>
-   <p className="caption">UX prototype · v0.3</p>
+   <p className="caption">UX prototype · v0.4</p>
    <label htmlFor="role">Preview as</label>
    <select id="role" value={role} onChange={e=>changeRole(e.target.value as Role)}>{roles.map(r=><option key={r}>{r}</option>)}</select>
    <nav aria-label="Workspace navigation">
@@ -75,7 +78,7 @@ function App(){
      <h1>{screen.title}</h1>
      {page==='overview'&&<>
       <p className="sub">Your sustainability reporting workspace</p>
-      <section className="notice"><div><strong>{stats.partial?'Complete December electricity collection':'December electricity approved'}</strong><p>{stats.partial?'Annual electricity coverage is incomplete. Missing data is not zero.':'All sample electricity periods have approved records; regulatory and boundary questions remain.'}</p></div><button onClick={()=>navigate('tasks')}>View data requests</button></section>
+      <section className="notice"><div><strong>{record.status==='SUBMITTED'?'December electricity awaiting review':record.status==='CHANGES_REQUESTED'?'December electricity needs correction':stats.partial?'Complete December electricity collection':'December electricity approved'}</strong><p>{stats.partial?'Annual electricity coverage is incomplete. Missing data is not zero.':'All sample electricity periods have approved records; regulatory and boundary questions remain.'}</p></div><button onClick={()=>navigate('tasks')}>View data requests</button></section>
       <div className="metrics">
        <Metric label="Electricity coverage" value={`${stats.months}/12`} detail={label} progress={stats.months/12*100}/>
        <Metric label="Scope 1 recorded" value={stats.scope1.toFixed(2)} unit="tCO₂e" detail="Synthetic factor"/>
@@ -83,6 +86,8 @@ function App(){
       </div>
       <section className="panel"><h2>Reporting obligations</h2><Status tone="warning">Unresolved</Status><p>{staleRequest(setup)?'Profile facts changed; review reopened.':currentRequest(setup)?'Sample review request recorded.':setup.facts.revenue==='unknown'&&setup.facts.assets==='unknown'?'Revenue and asset evidence is missing.':'Sample profile facts recorded; review required.'} No exemption or compliance conclusion.</p><div className="actions"><button onClick={()=>navigate('onboarding')}>{setup.step==='sign-in'?'Start organisation setup':'Resume organisation setup'}</button><button className="secondary" onClick={()=>navigate('plan')}>Review reporting plan</button></div></section>
      </>}
+     {page==='overview'&&<PlanningOverview plan={plan} setup={setup} record={record} navigate={navigate}/>}
+     {page==='plan'&&<ReportingPlan plan={plan} setup={setup} record={record} role={role} onChange={setPlan} navigate={navigate}/>}
      {page==='onboarding'&&<Onboarding state={setup} role={role} onChange={setSetup} onExit={()=>navigate('overview')}/>}
      {page==='tasks'&&<section className="panel">
       <h2>Electricity requests</h2><p>{stats.months} of 12 monthly requests approved</p>
@@ -110,7 +115,7 @@ function App(){
      </section>}
      {page==='emissions'&&<>
       <div className="metrics"><Metric label="Scope 1 recorded" value={stats.scope1.toFixed(2)} unit="tCO₂e" detail="1,000 L × 2.7 kgCO₂e/L"/><Metric label="Scope 2 location-based" value={stats.scope2.toFixed(2)} unit="tCO₂e" detail={label}/></div>
-      <section className="panel"><h2>Calculation limitations</h2><Status tone="warning">Illustrative only</Status><p>Mock electricity factor: 0.4 kgCO₂e/kWh. Scope 3 screening pending, market-based methodology unresolved. No annual inventory or compliance claim.</p></section>
+      <section className="panel"><h2>Calculation limitations</h2><Status tone="warning">Illustrative only</Status><p>Mock electricity factor: 0.4 kgCO₂e/kWh. Scope 3 screening pending, market-based methodology unresolved. Recorded figures use the seeded illustrative boundary v1, not the draft reporting plan. No annual inventory or compliance claim.</p></section>
      </>}
      {page==='catalogue'&&<section className="panel"><h2>Prototype screens</h2><p>Choose a permitted screen or switch the demo persona. Preview entries are not implemented workflows.</p><div className="catalogue">{screens.filter(s=>s.id!=='catalogue').map(s=><button className="catalogue-item" disabled={!canOpen(role,s.id)} key={s.id} onClick={()=>navigate(s.id)}><strong>{s.title}</strong><span>{!canOpen(role,s.id)?'Unavailable for persona':s.live?'Interactive demo':'Design preview'}</span></button>)}</div></section>}
      {!screen.live&&<section className="panel"><Status tone="warning">Design preview</Status><p>This screen is reserved for the next UX design iterations. No workflow or records are exposed here.</p><button onClick={()=>navigate('catalogue')}>Screen catalogue</button></section>}

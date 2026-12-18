@@ -1,6 +1,6 @@
 # OpenSusty independent React prototype — architecture
 
-Incremental preview v0.3: runnable React prototype with UX-02/03 role journeys, navigation and mock electricity handoff, plus [UX-04 visual design system](../docs/ux/design-system/README.md), reusable components, accessible field feedback and responsive task tables. [UX-05 organisation onboarding](../docs/ux/screens/ux-05-onboarding.md) adds a simulated six-step flow with safe sample facts, draft/resume and changed-fact review history. UX-06–11 implement remaining screen specs; UX-12 integrates. These are synthetic UX simulations, not production features.
+Incremental preview v0.4: runnable React prototype with UX-02/03 role journeys, navigation and mock electricity handoff, plus [UX-04 visual design system](../docs/ux/design-system/README.md), reusable components, accessible field feedback and responsive task tables. [UX-05 organisation onboarding](../docs/ux/screens/ux-05-onboarding.md) adds a simulated six-step flow with safe sample facts, draft/resume and changed-fact review history. [UX-06 reporting plan](../docs/ux/screens/ux-06-reporting-plan.md) adds a task-focused gap summary and editable proposal, distinct materiality lenses, a sample boundary/source register, review revision history and gap register. UX-07–11 implement remaining screen specs; UX-12 integrates. These are synthetic UX simulations, not production features.
 
 ## Boundary
 
