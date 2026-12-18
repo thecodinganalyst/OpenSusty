@@ -20,3 +20,6 @@ For each applicable requirement retain applicability decision revision, mapping 
 
 ## Completeness
 Count fulfilled applicable requirements separately from unsupported, missing, unresolved and approved exceptions; do not hide unsupported requirements from denominator. Report counts with explicit scope and avoid compliance percentages where applicability remains unresolved. A climate appendix is not a complete GRI or ISSB report. Framework claims require edition-specific coverage and authorized review, outside initial MVP.
+
+## IFRS S1/S2 research (not approved)
+See [RES-07](../../knowledge/frameworks/ifrs-s1-s2/partial-disclosure-research.md) for dated source references, edition/relief distinctions, original candidate evidence mapping and 7 synthetic scenarios. Source-specific licence permission, #94 and #91 review remain gates; no protected standards catalogue/taxonomy, branded template, or full compliance claim. Generic evidence record design can proceed only within authorized scope; framework-specific mappings are research only.
