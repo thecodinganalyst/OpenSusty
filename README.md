@@ -13,12 +13,14 @@ Guide users from understanding their reporting obligations through collecting ev
 - AI-assisted, not AI-dependent; deterministic calculations and human review.
 
 ## Project status
-Product discovery. No application or compliance capability has been implemented.
+Discovery baselines and technical application foundation exist; current product milestone is UX/UI design and a mock-data prototype. Core ESG workflow and production compliance capabilities are not delivered.
 
 ## Start here
 - [Product vision](docs/product-vision.md)
 - [Disclosure master playbook](playbook/README.md)
 - [Standards research](knowledge/frameworks/README.md)
+- [UX design workstream](docs/ux/README.md)
+- [Implementation roadmap](docs/product-backlog.md)
 - [Proposed MVP](docs/mvp-scope.md)
 - [Conceptual domain model](docs/domain-model.md)
 
