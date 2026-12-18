@@ -73,3 +73,7 @@ All 14 gaps remain open. No production approval or scope expansion.
 
 - GAP-04: [Singapore Scope 1 shortlist](../knowledge/emission-factors/singapore-scope-1-source-shortlist-v1.md) and [acquisition/versioning design](../knowledge/emission-factors/factor-acquisition-and-versioning-v1.md) (PR #134) identify eight leads, exact candidate versions and a no-new-service manual acquisition design. No approved Singapore factor set, dataset download or steward decision; keep gate open.
 - GAP-01–08/13: [Meridian review](../knowledge/validation/meridian-first-cycle-review-v1.md) (PR #134) supplies a fictional full-cycle desk walkthrough and independent-review checklist, including 15-category screening, correction and legal/rights blockers. No practitioner review or release approval. All 14 gaps remain open.
+
+## Actual historical acquisition (2026-12-18)
+
+- GAP-04: [EMA private evaluation record v1](../knowledge/emission-factors/ema-historical-evaluation-decision-v1.md) updates previous no-download evidence for one historical Scope 2 candidate only. Owner authorized private acquisition; exact CSV digest, 16 unique years and four columns validated. No public dataset, current-year factor, approved rows, import, method or steward approval. GAP-04 and all 14 gaps remain open.

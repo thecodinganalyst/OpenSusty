@@ -60,3 +60,7 @@ Counts remain 86 business + 38 IAM = 124 draft specifications. Preserve existing
 | [Meridian first cycle](../knowledge/validation/meridian-first-cycle-review-v1.md) | ON, MAT, GHG, DC, RP families (stage-specific pointers in evidence) | #91/#101/#102, independent review and application tests remain pending |
 
 No new canonical scenario IDs or executed test coverage claim.
+
+## Actual historical factor acquisition evidence (2026-12-18)
+
+[EMA-EV-T01–05 / historical evaluation record v1](../knowledge/emission-factors/ema-historical-evaluation-decision-v1.md): #96/#62/#98; F10, GHG-13/14/15/17, RP-09/11/13/14, GAP-04. Exact private artifact bytes and structural checks observed; desk cases are synthetic, no approved factor or production test coverage. No new canonical IDs; 124 draft specs unchanged.
