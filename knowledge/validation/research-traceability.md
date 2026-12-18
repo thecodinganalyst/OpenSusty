@@ -1,10 +1,10 @@
 # Research traceability and review register
 
-Initial coverage plan (2026-12-17); all rows pending research and approval. This does not change canonical gap status.
+Coverage plan (2026-12-17); #94 partial source-check, remaining rows pending research and approval. This does not change canonical gap status.
 
 | Research issue | PB | Feature | Acceptance family | Gap | Review status |
 |---|---|---|---|---|---|
-| #94 | PB-02 | F03 | ON-01–14 | GAP-01 | Pending |
+| #94 | PB-02 | F03 | ON-01–14 | GAP-01 | Source-checked in part; operative law, reviewer/rights pending ([record](../frameworks/singapore-initial-review.md), [desk cases](singapore-applicability-cases.md)) |
 | #95 | PB-04 | F05 | GHG-02–04/17 | GAP-03 | Pending |
 | #96 | PB-07 | F10 | GHG-13/15 | GAP-04 | Pending |
 | #97 | PB-07 | F11 | GHG-01–07 | GAP-03/08 | Pending |
