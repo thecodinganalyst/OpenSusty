@@ -1,0 +1,74 @@
+import type {Role} from './model';
+
+export type SetupStep = 'sign-in' | 'invitation' | 'workspace' | 'profile' | 'applicability' | 'summary';
+export type Evidence = 'unknown' | 'sample';
+export type Objective = 'undecided' | 'voluntary';
+export type Facts = {revenue: Evidence; assets: Evidence; objective: Objective};
+export type ReviewRequest = {revision: number; facts: Facts; status: 'UNRESOLVED'};
+export type Setup = {
+  step: SetupStep;
+  facts: Facts;
+  revision: number;
+  savedRevision: number | null;
+  requests: ReviewRequest[];
+};
+export const steps: {id: SetupStep; label: string}[] = [
+  {id:'sign-in',label:'Sign in'},
+  {id:'invitation',label:'Invitation'},
+  {id:'workspace',label:'Workspace'},
+  {id:'profile',label:'Profile & period'},
+  {id:'applicability',label:'Applicability'},
+  {id:'summary',label:'Review & next steps'},
+];
+export const initialSetup = (): Setup => ({
+  step:'sign-in', facts:{revenue:'unknown',assets:'unknown',objective:'voluntary'},
+  revision:1,savedRevision:null,requests:[],
+});
+export const currentRequest = (state: Setup) => state.requests.find(r=>r.revision===state.revision);
+export const staleRequest = (state: Setup) => state.requests.length>0&&!currentRequest(state);
+export const applicability = (_state: Setup): 'UNRESOLVED' => 'UNRESOLVED';
+
+type SetupAction =
+ | {type:'sign-in'; valid:boolean}
+ | {type:'invite'; valid:boolean}
+ | {type:'workspace'; permitted:boolean}
+ | {type:'profile-next'}
+ | {type:'save'}
+ | {type:'edit'}
+ | {type:'fact'; field:'revenue'|'assets'; value:Evidence}
+ | {type:'objective'; value:Objective}
+ | {type:'request'};
+export function setupTransition(state:Setup,role:Role,action:SetupAction):Setup {
+ if(role!=='Coordinator') throw Error('This persona does not have access to organisation setup.');
+ const at=(step:SetupStep)=>{if(state.step!==step) throw Error('Complete the preceding setup step first.');};
+ const profile=()=>{if(state.step!=='profile') throw Error('Open the profile to edit facts.');};
+ const editable=()=>{if(!['profile','applicability','summary'].includes(state.step))throw Error('Choose the permitted workspace first.');};
+ const update=(facts:Facts)=>JSON.stringify(facts)===JSON.stringify(state.facts)?state:
+  {...state,facts,revision:state.revision+1};
+ switch(action.type){
+  case 'sign-in':
+   at('sign-in');if(!action.valid)throw Error('Sample session expired. Start the demo sign-in again.');
+   return {...state,step:'invitation'};
+  case 'invite':
+   at('invitation');if(!action.valid)throw Error('Sample invitation expired. Ask the inviting administrator for a new invitation.');
+   return {...state,step:'workspace'};
+  case 'workspace':
+   at('workspace');if(!action.permitted)throw Error('Workspace unavailable. Check your invitation or choose an accessible workspace.');
+   return {...state,step:'profile'};
+  case 'fact':
+   profile();return update({...state.facts,[action.field]:action.value});
+  case 'objective':
+   profile();return update({...state.facts,objective:action.value});
+  case 'profile-next':
+   at('profile');return {...state,step:'applicability'};
+  case 'save':
+   editable();return {...state,savedRevision:state.revision};
+  case 'edit':
+   editable();return {...state,step:'profile'};
+  case 'request':
+   at('applicability');
+   if(state.facts.objective!=='voluntary')throw Error('Choose the voluntary sample objective to continue, or save your draft.');
+   return {...state,step:'summary',savedRevision:state.revision,
+    requests:currentRequest(state)?state.requests:[...state.requests,{revision:state.revision,facts:{...state.facts},status:'UNRESOLVED'}]};
+ }
+}
