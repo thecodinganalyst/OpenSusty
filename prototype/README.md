@@ -1,6 +1,6 @@
 # OpenSusty independent React prototype — architecture
 
-Incremental preview v0.2: runnable React prototype with UX-02/03 role journeys, navigation and mock electricity handoff, plus [UX-04 visual design system](../docs/ux/design-system/README.md), reusable components, accessible field feedback and responsive task tables. UX-05–11 implement remaining screen specs; UX-12 integrates. These are synthetic UX simulations, not production features.
+Incremental preview v0.3: runnable React prototype with UX-02/03 role journeys, navigation and mock electricity handoff, plus [UX-04 visual design system](../docs/ux/design-system/README.md), reusable components, accessible field feedback and responsive task tables. [UX-05 organisation onboarding](../docs/ux/screens/ux-05-onboarding.md) adds a simulated six-step flow with safe sample facts, draft/resume and changed-fact review history. UX-06–11 implement remaining screen specs; UX-12 integrates. These are synthetic UX simulations, not production features.
 
 ## Boundary
 
@@ -23,7 +23,7 @@ prototype/
   tests/             # unit + keyboard/role/journey smoke tests
 ```
 
-Use typed in-memory state and local fixture adapter; interactions simulate lifecycle guards, not domain implementation (error/denied/loading states deterministic). Reset restores seed, refresh may reset; no secret or credential entry. Use stable screen IDs and mock service contract to decouple presentation from fixture logic. Explicit workspace/cycle context and role-specific routes. Simulate deny-by-default and expected-revision conflicts; UI visibility is not production authorization. No direct import by production frontend.
+UX-05 uses a separate typed in-memory setup transition model, with only fixed synthetic identity and profile choices; no regulatory evaluation or actual authentication. Use typed in-memory state and local fixture adapter; interactions simulate lifecycle guards, not domain implementation (error/denied/loading states deterministic). Reset restores seed, refresh may reset; no secret or credential entry. Use stable screen IDs and mock service contract to decouple presentation from fixture logic. Explicit workspace/cycle context and role-specific routes. Simulate deny-by-default and expected-revision conflicts; UI visibility is not production authorization. No direct import by production frontend.
 
 ## Fixture
 
