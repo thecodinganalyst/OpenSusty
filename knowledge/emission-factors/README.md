@@ -11,3 +11,8 @@ RES-04 (#96), F10 (#62), GAP-04. No dataset is authorized or downloaded. See [so
 Record immutable dataset releases, source provenance, source and normalized units, transformations, geography, effective dates, quality limitations, factor ID/version, gas basis and approval. A candidate selection rule must state compatibility, precedence, deterministic tie handling and unknown/unsupported cases. Never silently change historical calculations or use current-year factors for old periods without the approved method. Pin source release and calculation inputs; retain prior versions and rationale.
 
 Rights are separate for internal use, ingestion, redistribution, commercial use and public publication; verify exact terms and obtain required decisions. Apache 2.0 on OpenSusty does not grant third-party rights. Track licensing, provenance and reviewer evidence using the [record template](../templates/research-record.md); unknown permission blocks import/publication. Synthetic examples remain clearly labelled.
+
+## Research handoff
+- [Artifact rights worksheet](source-rights-review-v1.md)
+- [Singapore Scope 1 source shortlist](singapore-scope-1-source-shortlist-v1.md)
+- [Acquisition and versioning design](factor-acquisition-and-versioning-v1.md)
