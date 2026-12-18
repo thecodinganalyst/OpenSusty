@@ -38,3 +38,16 @@ F01: [IAM-01–38](iam/acceptance.md), CHK-13; core IAM P0, enterprise SCIM/fede
 | IAM-32, IAM-35 | InvitationLifecycleIntegrationTest, VerifiedLoginServiceTest: suspended membership, disabled connection and revoked grant checks; full multi-source lifecycle remains future work. |
 
 Issue #53-specific criteria: bounded lifetime (1–168 hours), single use, duplicate prevention, expired replacement with retained audit, independently authorized revocation, atomic acceptance with manual assignment/login binding and no role grants. PostgreSQL integration tests exercise concurrent issuance, acceptance and revoke/accept, actual rollback on a late database constraint failure and after all acceptance writes, two-tenant identity isolation, and concurrent grant/directory revocation blocked until commit. Authorization-path locks and a fresh permission evaluation protect invitation writes from concurrent changes to the actor's membership, connection, identity, source or role. Existing active sources on an INVITED membership are rejected rather than implicitly enabled; SCIM/manual reconciliation is not delivered here. Existing inactive assignments/grants are not reactivated. No HTTP endpoints, production provider interoperability, initial tenant-admin bootstrap or full IAM scenario completion claimed. CHK-03/05/06/13 evidence requires exact-head CI.
+
+## Research evidence links (interim, 2026-12-18)
+
+The following research case families supplement the existing specifications; none is an executable test or canonical ID. They are not implementation status or coverage claims.
+
+| Research evidence | Existing scenario references | Feature/issues and gate |
+|---|---|---|
+| [ER-01/v1 and ER-T01–06 rights worksheet](../knowledge/emission-factors/source-rights-review-v1.md) | GHG-08/09/13–15/17 | F10 #62; GAP-04 |
+| [PRAC-01–09 practitioner pack](../knowledge/validation/scope-1-2-practitioner-review-pack-v1.md) | GHG-01–10/13–17/19/20 | F05/F11/F12 #59/#65/#66; GAP-03/08 and #91 |
+| [FR-R01/02/v1 and FR-T01–06 generic reuse](../knowledge/frameworks/framework-rights-and-reuse-review-v1.md) | MAT-01/02/06, RP-01/02/04–06/09/12–14, DC-26 | F04/F06/F16 #58/#60/#69; GAP-02/06 |
+| [RES-10 interim reconciliation](../knowledge/validation/interim-research-reconciliation.md) | All applicable IDs as mapped in the evidence | #102/#3; final source, reviewer and canonical coverage unresolved |
+
+Counts remain 86 business + 38 IAM = 124 draft specifications. Preserve existing IAM evidence and scope without modification. 
