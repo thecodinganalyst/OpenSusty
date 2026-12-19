@@ -85,3 +85,7 @@ GAP-04: [SG-CAT/v1](../knowledge/emission-factors/singapore-first-catalogue-v1.m
 ## Prototype-only clarification (2026-12-19)
 
 [Meridian demo fixtures](../knowledge/emission-factors/prototype-fixtures/README.md) (#138) demonstrate catalogue selection, toy calculation snapshots, correction and Scope 3 screening. Owner declined provider enquiries; real-data licensing/validation deferred. GAP-04/07/08 remain open and no production gates waived.
+
+## Private open-factor intake evidence (2026-12-19)
+
+GAP-04: [RES-04 intake v1](../knowledge/emission-factors/open-factor-evaluation-intake-v1.md) ([PR #140](https://github.com/thecodinganalyst/OpenSusty/pull/140), merged) supersedes the earlier no-new-acquisition posture for specifically authorized private evaluation. EMA SES 2026 and DESNZ 2026 originals verified, 8,803 offline staged records (1,705 missing), no selectable factors or runtime database import. Source-specific row rights, quality, geographic/period applicability, GWP and practitioner decisions remain gates. All 14 gaps remain open; public prototype remains synthetic-only.

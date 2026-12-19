@@ -70,3 +70,7 @@ No new canonical scenario IDs or executed test coverage claim.
 ## Prototype-only fixture evidence (2026-12-19)
 
 [Meridian fixture v1](../knowledge/emission-factors/prototype-fixtures/README.md) (#138) reuses GHG-01/05/07–10/13–20, RP-04/13/14, DC-14/15; F10–13/#96/#62/#116. 88 fixture consistency and desk arithmetic checks; no application negative-path coverage, production validation or canonical acceptance count change.
+
+## Private open-factor intake evidence (2026-12-19)
+
+[RES-04 intake v1](../knowledge/emission-factors/open-factor-evaluation-intake-v1.md) (merged #140): F10/PB-07, #96/#62/#98, GHG-13/14/15/17, GAP-04. Three exact original artifact digests; 63 EMA and 8,740 UK source IDs staged, including 1,705 missing values. Offline integrity, FK and repeat-count checks are not executable application scenario coverage. No new canonical IDs; 124 draft specifications unchanged.

@@ -26,3 +26,7 @@ Owner accepted hybrid catalogue direction. [SG-CAT/v1](emission-factors/singapor
 ## Prototype-only factor direction — 2026-12-19
 
 Owner explicitly declines EMA/SBF permission enquiries and prioritizes prototype over production catalogue. Keep all external rights restrictions and independent gates; do not contact providers, register, scrape, buy or download unresolved-rights files. Prior private historical EMA evaluation remains private only. For now use [Meridian original demo fixture](emission-factors/prototype-fixtures/README.md) in research/UX handoff; no new third-party acquisition needed to demonstrate selection, method alternatives, missing data, corrections and Scope 3 screening. #96/#62/#98/#101 remain open for production eligibility; #116 may consume synthetic data under its own independent UX dependency/acceptance track. No real report, no full Scope 3 calculation or commercialisation claim. This does not alter release gates or reopen production development.
+
+## Authorized open dataset evaluation — 2026-12-19
+
+Owner authorized acquisition of freely reusable datasets for private evaluation. [Intake v1](emission-factors/open-factor-evaluation-intake-v1.md) records actual EMA SES 2026 and DESNZ 2026 files and offline import verification. This supersedes the earlier no-new-acquisition direction only for this bounded evaluation; public prototype remains synthetic-only. No production importer, provider enquiries or paid services. #96/#62/#98/#101/#91/#102 remain open; carry evidence into #128 without declaring eligibility.
