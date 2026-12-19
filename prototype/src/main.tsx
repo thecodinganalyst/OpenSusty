@@ -11,6 +11,8 @@ import {Emissions} from './emissions';
 import {initialEmissions} from './emissions-model';
 import {Approval,Audit} from './approval';
 import {initialApproval,reconcile,appendEvent,mayRead,type Access,type Finding} from './approval-model';
+import {Disclosures,ReleasedReports,ReleaseAudit} from './report';
+import {initialReports,reconcileReport} from './report-model';
 import './style.css';
 
 function App(){
@@ -24,6 +26,11 @@ function App(){
  const [reviewAccess,setReviewAccess]=useState<Access>('Assigned');
  const [managementAccess,setManagementAccess]=useState<Access>('Assigned');
  const [auditAccess,setAuditAccess]=useState<Access>('Assigned');
+ const [reports,setReports]=useState(initialReports);
+ const [publisherAccess,setPublisherAccess]=useState<Access>('Assigned');
+ const [viewerAccess,setViewerAccess]=useState<Access>('Assigned');
+ const reportState=reconcileReport(reports,approval);
+ useEffect(()=>{setReports(prev=>reconcileReport(prev,approval))},[approval]);
  const context={record,emissions,planRevision:plan.revision,profileRevision:setup.revision};
  const changeRecord=(next:typeof record,finding?:Finding)=>{
   setRecord(next);setApproval(prev=>{
@@ -51,7 +58,7 @@ function App(){
  const changeRole=(next:Role)=>{
   setRole(next);navigate(landing(next),false);
  };
- const reset=()=>{setSetup(initialSetup());setPlan(initialPlan());setRecord(initialRecord());setEmissions(initialEmissions(initialRecord()));setApproval(initialApproval());setReviewAccess('Assigned');setManagementAccess('Assigned');setAuditAccess('Assigned');setRole('Coordinator');navigate('overview');};
+ const reset=()=>{setSetup(initialSetup());setPlan(initialPlan());setRecord(initialRecord());setEmissions(initialEmissions(initialRecord()));setApproval(initialApproval());setReports(initialReports());setPublisherAccess('Assigned');setViewerAccess('Assigned');setReviewAccess('Assigned');setManagementAccess('Assigned');setAuditAccess('Assigned');setRole('Coordinator');navigate('overview');};
  const screen=screens.find(s=>s.id===page);
  const label=stats.partial?'Partial period':'12 months approved • illustrative';
 
@@ -59,7 +66,7 @@ function App(){
   <a className="skip" href="#content" onClick={e=>{e.preventDefault();document.getElementById('content')?.focus();}}>Skip to content</a>
   <aside>
    <div className="brand"><span className="logo" aria-hidden="true">S</span>OpenSusty</div>
-   <p className="caption">UX prototype · v0.7</p>
+   <p className="caption">UX prototype · v0.8</p>
    <label htmlFor="role">Preview as</label>
    <select id="role" value={role} onChange={e=>changeRole(e.target.value as Role)}>{roles.map(r=><option key={r}>{r}</option>)}</select>
    <nav aria-label="Workspace navigation">
@@ -94,7 +101,9 @@ function App(){
      {page==='emissions'&&emissionsDenied&&<section className="panel"><h2>Evidence unavailable</h2><p>Assignment unavailable.</p><button onClick={()=>navigate(role==='Assurance practitioner'?'audit':'approval')}>Review assignment scenario</button></section>}
      {page==='emissions'&&!emissionsDenied&&<Emissions state={emissions} record={record} role={role} onChange={changeEmissions}/>}
      {page==='approval'&&<Approval state={approval} context={context} role={role} onChange={setApproval} access={role==='Reviewer'?reviewAccess:role==='Management approver'?managementAccess:'Assigned'} onAccess={role==='Reviewer'?setReviewAccess:setManagementAccess} navigate={navigate}/>}
-     {page==='audit'&&<Audit state={approval} role={role} access={auditAccess} onAccess={setAuditAccess}/>}
+     {page==='audit'&&<><Audit state={approval} role={role} access={auditAccess} onAccess={setAuditAccess}/><ReleaseAudit state={reportState} role={role} access={auditAccess}/></>}
+     {page==='disclosures'&&<Disclosures state={reportState} approval={approval} role={role} access={role==='Management approver'?managementAccess:role==='Publisher'?publisherAccess:'Assigned'} onAccess={role==='Management approver'?setManagementAccess:setPublisherAccess} onChange={setReports} navigate={navigate}/>}
+     {page==='report'&&<ReleasedReports state={reportState} role={role} access={viewerAccess} onAccess={setViewerAccess}/>}
      {page==='catalogue'&&<section className="panel"><h2>Prototype screens</h2><p>Choose a permitted screen or switch the demo persona. Preview entries are not implemented workflows.</p><div className="catalogue">{screens.filter(s=>s.id!=='catalogue').map(s=><button className="catalogue-item" disabled={!canOpen(role,s.id)} key={s.id} onClick={()=>navigate(s.id)}><strong>{s.title}</strong><span>{!canOpen(role,s.id)?'Unavailable for persona':s.live?'Interactive demo':'Design preview'}</span></button>)}</div></section>}
      {!screen.live&&<section className="panel"><Status tone="warning">Design preview</Status><p>This screen is reserved for the next UX design iterations. No workflow or records are exposed here.</p><button onClick={()=>navigate('catalogue')}>Screen catalogue</button></section>}
     </>}

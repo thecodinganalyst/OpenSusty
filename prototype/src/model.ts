@@ -10,9 +10,9 @@ export const screens=[
 { id:'review', title:'Review queue', roles:['Reviewer'], live:true },
 { id:'emissions', title:'Emissions', roles:['Coordinator','Reviewer','Management approver','Assurance practitioner'], live:true },
 { id:'approval', title:'Calculation approvals', roles:['Coordinator','Reviewer','Management approver'], live:true },
-{ id:'disclosures', title:'Disclosures', roles:['Coordinator','Management approver','Publisher'], live:false },
+{ id:'disclosures', title:'Disclosures', roles:['Coordinator','Management approver','Publisher'], live:true },
 { id:'audit', title:'Evidence & audit', roles:['Assurance practitioner'], live:true },
-{ id:'report', title:'Released reports', roles:['Viewer'], live:false },
+{ id:'report', title:'Released reports', roles:['Viewer'], live:true },
 { id:'administration', title:'Users & access', roles:['Tenant admin'], live:false },
 { id:'platform', title:'Tenant provisioning', roles:['Platform admin'], live:false },
 { id:'catalogue', title:'Screen catalogue', roles:[...roles], live:true }
