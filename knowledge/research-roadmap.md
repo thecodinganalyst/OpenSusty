@@ -30,3 +30,7 @@ Owner explicitly declines EMA/SBF permission enquiries and prioritizes prototype
 ## Authorized open dataset evaluation — 2026-12-19
 
 Owner authorized acquisition of freely reusable datasets for private evaluation. [Intake v1](emission-factors/open-factor-evaluation-intake-v1.md) records actual EMA SES 2026 and DESNZ 2026 files and offline import verification. This supersedes the earlier no-new-acquisition direction only for this bounded evaluation; public prototype remains synthetic-only. No production importer, provider enquiries or paid services. #96/#62/#98/#101/#91/#102 remain open; carry evidence into #128 without declaring eligibility.
+
+## Supplementary source and mapping increment — 2026-12-19
+
+[EF-MAP/v1](emission-factors/supplementary-source-mapping-v1.md) documents private NZ 2026.2 intake (3,252 rows), AU/US candidate lead boundaries, activity-to-source compatibility and seven synthetic cases. Follow with row-level mapping and practitioner/steward review, no automatic foreign fallback or production importer. Preserve #96/#62/#98/#101/#91/#102 and public synthetic-only prototype.
