@@ -18,3 +18,5 @@ Rights are separate for internal use, ingestion, redistribution, commercial use 
 - [Acquisition and versioning design](factor-acquisition-and-versioning-v1.md)
 - [Singapore-first catalogue decision and intake queue](singapore-first-catalogue-v1.md) (SG-CAT/v1; specific current-file rights and steward approval pending)
 - [Original synthetic Meridian demo fixture v1](prototype-fixtures/README.md) — prototype-only; owner declined external enquiries; unresolved third-party data deferred.
+
+- [Open-factor offline evaluation intake v1](open-factor-evaluation-intake-v1.md) — exact EMA 2026 and UK 2026 original file hashes, private staging validation, rights and eligibility boundaries.
