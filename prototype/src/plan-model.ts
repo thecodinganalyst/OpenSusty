@@ -54,7 +54,7 @@ export function gaps(plan:Plan,setup:Setup,record:RecordState):Gap[]{
   {id:'scope3',title:'Scope 3 category screening',detail:'All 15 categories require screening; no calculation or exclusion.',owner:'Coordinator',next:'plan',status:'Unresolved'},
   {id:'framework',title:'Disclosure mapping and methods',detail:'Framework edition, definitions, factor approval, market method and disclosure rights require review. No full compliance claim.',owner:'Coordinator / practitioner',next:'plan',status:'Review required'},
  ];
- if(summary(record).partial)result.unshift({id:'electricity',title:'December electricity coverage',detail:record.status==='SUBMITTED'?'Submitted; awaiting reviewer.':'December approved record missing.',owner:record.status==='SUBMITTED'?'Reviewer':'Facilities contributor',next:'tasks',status:'Partial'});
+ if(summary(record).partial)result.unshift({id:'electricity',title:'December electricity coverage',detail:record.status==='SUBMITTED'?'Submitted; awaiting reviewer.':'December approved record missing.',owner:record.status==='SUBMITTED'?'Reviewer':record.assignee==='Unassigned'?'Coordinator':record.assignee,next:'tasks',status:'Partial'});
  if(planStale(plan,setup))result.unshift({id:'revision',title:'Plan review reopened',detail:'Plan or profile facts changed; previous sample request is historical.',owner:'Coordinator',next:'plan',status:'Review required'});
  return result;
 }

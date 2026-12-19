@@ -172,3 +172,9 @@ footer { font-size: 12px; color: var(--muted); border-top: 1px solid var(--borde
 .planning select { max-width:560px; }
 .planning h3 { font-size:16px; }
 @media(max-width:730px) { .plan-columns { grid-template-columns:minmax(0,1fr); } }
+
+/* UX-07: keep stacked fields and import preview within the panel. */
+form > label:not(.check) { margin-top:var(--s4); }
+.setup-option select { max-width:540px; }
+.setup-option .table-wrap { max-width:100%; }
+select[aria-invalid=true] { border:2px solid var(--danger-text); }

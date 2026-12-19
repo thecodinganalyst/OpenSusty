@@ -81,3 +81,7 @@ All 14 gaps remain open. No production approval or scope expansion.
 ## Singapore-first factor catalogue research (2026-12-19)
 
 GAP-04: [SG-CAT/v1](../knowledge/emission-factors/singapore-first-catalogue-v1.md) (merged PR #136) documents exact EMA SES 2026 and DESNZ 2026 artifact pointers, local activity coverage and distribution/rights controls. Owner accepted research direction only; current file rights, independent row review, method and steward approval remain pending. No gap closed.
+
+## Prototype-only clarification (2026-12-19)
+
+[Meridian demo fixtures](../knowledge/emission-factors/prototype-fixtures/README.md) (#138) demonstrate catalogue selection, toy calculation snapshots, correction and Scope 3 screening. Owner declined provider enquiries; real-data licensing/validation deferred. GAP-04/07/08 remain open and no production gates waived.

@@ -1,0 +1,26 @@
+# UX-07 — Data collection and evidence management
+
+Candidate v0.5 · 2026-12-19. [Live prototype](https://www.thecodinganalyst.com/OpenSusty/#tasks), [journeys](../journeys/role-journeys.md), [registry](../information-architecture/navigation.md), [design system](../design-system/README.md). F07–09 / PB-06 and PB-08, #63/#64/#72/#73; canonical [DC-01–26](../../../playbook/examples/data-collection-acceptance.md). Design only: no real uploads, spreadsheets, notifications, credentials, storage, server-side authorization or production changes.
+
+## Screen flow
+| Screen / persona | Wireframe reading order and interaction |
+|---|---|
+| S04 coordinator | scope and sample clock → month coverage → December request / owner / due date / workflow state / overdue → sample assignment controls, P1 reminder eligibility. One fixed task; no duplicate generation. Unassign/reassign only before submission or after returned. |
+| S04 contributor | assigned request only → coverage context → open task. Unassigned December hides details and direct S05 shows neutral unavailable state. |
+| S05 contributor | scope/period/due → basis actual/estimated/explicit zero/missing → quantity / sample method / source unit / overlap check → sample evidence metadata / scan state → save draft or submit → submission history. Missing draft never counts toward coverage; zero is explicit and valid; estimates require method. Pending scan allows submission but prevents evidence viewing and approval. Rejected evidence blocks submission. Return for changes creates a new revision on resubmit; previous inputs retained. |
+| S05 P1 staging | select fixed synthetic batch → preview every row/error → confirm valid batch as draft only (no approval). Repeated batch or existing draft rejected without duplicates/overwrite. Invalid unit, duplicate, formula/macro, restricted row and changed approved row are separate samples; all rows rejected together. Changed approved value shown as proposed revision requiring separate review, not overwrite. |
+| S06 reviewer | exact submitted revision + basis/method → allowed sample metadata or neutral restricted/pending denial → approve cleared evidence or return for changes → history. No self approval, stale revision guarded by model. |
+
+Demo clock fixed 20 Jan 2027; sample deadlines Jan 15 and Jan 31. Overdue separate from workflow state; P1 reminder eligibility only (suppressed after submission/approval; none sent). Cancel with reason/audit and denominator update remains a future production design extension: fixed December fixture cannot remove a required reporting period. Coverage remains 11/12 until approval; estimated basis labels flow to illustrative emissions and dashboard; report lineage UX-09/10 remains deferred. No actual scan, file download or formula execution. Retain synthetic approved November record on changed-value preview; no other tenant details. Session-only reset restores assignment, draft, history, coverage.
+
+## Traceability
+| Scenario | Evidence / boundary |
+|---|---|
+| DC-01–04 | Fixed distinct month seed, saved incomplete draft, missing not zero; explicit actual zero accepted. Generation idempotency design only, no generator. |
+| DC-05–08 | Method required, approved estimate labelled, reject invalid unit/overlap; no conversion. |
+| DC-09–12 (P1) | Atomic fixture preview and staging rejection, retry no duplicate, changed row requires separate revision, no executable spreadsheet content. |
+| DC-13–17 | Pending scan approval/evidence blocked; neutral scope denial; separate reviewer; correction retains prior values, expected revision guard. Not real security/concurrency. |
+| DC-18–19, DC-24–26 | Approved-input or factor changes, run/release invalidation and lineage remain UX-08–10/production, no overwrite or new factor here. |
+| DC-20–23 | Overdue derived and P1 reminder suppression; cancellation noted above; unsupported disclosure gap maintained in UX-06. |
+
+Tests: collection-model.test.ts validates role, overdue, draft, quantity/method, pending and restricted evidence, revision and batch guards; collection.spec.ts exercises assignment/reassignment, draft resume, pending evidence, returned input, atomic import and narrow layout. Existing UX-04–06 regressions apply. Local unit/build/audit and exact-head GitHub CI required. UX-13 actual user testing, #91 practitioner, licensing and all production security/quality gates remain untouched.

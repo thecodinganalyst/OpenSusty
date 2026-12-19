@@ -1,0 +1,477 @@
+{
+  "schemaVersion": "1.0",
+  "fixtureId": "MERIDIAN-DEMO-EF-v1",
+  "synthetic": true,
+  "warning": "Fictional demonstration data only. Not valid for emission reporting, assurance or compliance. All rates, GWP, certificates and eligibility statuses are invented.",
+  "tenantId": "DEMO-MERIDIAN",
+  "year": 2025,
+  "geography": "DEMO-SG",
+  "methodVersion": "DEMO-METHOD-v1",
+  "selectionPolicyVersion": "DEMO-SELECT-v1",
+  "boundaryVersion": "DEMO-BOUNDARY-v1",
+  "sourceReleases": [
+    {
+      "id": "DEMO-RELEASE-1",
+      "publisher": "OpenSusty synthetic scenario",
+      "edition": "1",
+      "rights": "PROJECT_ORIGINAL_SYNTHETIC",
+      "status": "DEMO_ONLY",
+      "sourceFile": null
+    },
+    {
+      "id": "DEMO-RELEASE-2",
+      "publisher": "OpenSusty synthetic scenario",
+      "edition": "2",
+      "rights": "PROJECT_ORIGINAL_SYNTHETIC",
+      "status": "DEMO_ONLY",
+      "supersedes": "DEMO-RELEASE-1",
+      "sourceFile": null
+    }
+  ],
+  "gwp": {
+    "id": "DEMO-GWP-v1",
+    "synthetic": true,
+    "values": {
+      "CO2": "1",
+      "CH4": "30",
+      "N2O": "250",
+      "DEMO-REFRIGERANT": "900"
+    }
+  },
+  "factors": [
+    {
+      "id": "DEMO-FUEL-CO2",
+      "revision": 1,
+      "sourceReleaseId": "DEMO-RELEASE-1",
+      "activity": "stationary-fuel",
+      "method": "direct",
+      "value": "2",
+      "unit": "kgCO2/L",
+      "gasBasis": "CO2",
+      "geography": "DEMO-SG",
+      "observationYear": 2025,
+      "validFrom": "2025-01-01",
+      "validTo": "2025-12-31",
+      "status": "DEMO_ELIGIBLE"
+    },
+    {
+      "id": "DEMO-FUEL-CH4",
+      "revision": 1,
+      "sourceReleaseId": "DEMO-RELEASE-1",
+      "activity": "stationary-fuel",
+      "method": "direct",
+      "value": "0.001",
+      "unit": "kgCH4/L",
+      "gasBasis": "CH4",
+      "geography": "DEMO-SG",
+      "observationYear": 2025,
+      "validFrom": "2025-01-01",
+      "validTo": "2025-12-31",
+      "status": "DEMO_ELIGIBLE"
+    },
+    {
+      "id": "DEMO-FUEL-N2O",
+      "revision": 1,
+      "sourceReleaseId": "DEMO-RELEASE-1",
+      "activity": "stationary-fuel",
+      "method": "direct",
+      "value": "0.0002",
+      "unit": "kgN2O/L",
+      "gasBasis": "N2O",
+      "geography": "DEMO-SG",
+      "observationYear": 2025,
+      "validFrom": "2025-01-01",
+      "validTo": "2025-12-31",
+      "status": "DEMO_ELIGIBLE"
+    },
+    {
+      "id": "DEMO-GRID",
+      "revision": 1,
+      "sourceReleaseId": "DEMO-RELEASE-1",
+      "activity": "purchased-electricity",
+      "method": "location",
+      "value": "0.45",
+      "unit": "kgCO2e/kWh",
+      "gasBasis": "COMPOSITE_CO2E",
+      "geography": "DEMO-SG",
+      "observationYear": 2025,
+      "validFrom": "2025-01-01",
+      "validTo": "2025-12-31",
+      "status": "DEMO_ELIGIBLE"
+    },
+    {
+      "id": "DEMO-GRID",
+      "revision": 2,
+      "sourceReleaseId": "DEMO-RELEASE-2",
+      "activity": "purchased-electricity",
+      "method": "location",
+      "value": "0.44",
+      "unit": "kgCO2e/kWh",
+      "gasBasis": "COMPOSITE_CO2E",
+      "geography": "DEMO-SG",
+      "observationYear": 2025,
+      "validFrom": "2025-01-01",
+      "validTo": "2025-12-31",
+      "status": "DEMO_ELIGIBLE",
+      "supersedesRevision": 1
+    },
+    {
+      "id": "DEMO-CONTRACT",
+      "revision": 1,
+      "sourceReleaseId": "DEMO-RELEASE-1",
+      "activity": "purchased-electricity",
+      "method": "market-contract",
+      "value": "0.02",
+      "unit": "kgCO2e/kWh",
+      "gasBasis": "COMPOSITE_CO2E",
+      "geography": "DEMO-SG",
+      "observationYear": 2025,
+      "validFrom": "2025-01-01",
+      "validTo": "2025-12-31",
+      "status": "DEMO_ELIGIBLE"
+    },
+    {
+      "id": "DEMO-RESIDUAL",
+      "revision": 1,
+      "sourceReleaseId": "DEMO-RELEASE-1",
+      "activity": "purchased-electricity",
+      "method": "market-residual",
+      "value": "0.55",
+      "unit": "kgCO2e/kWh",
+      "gasBasis": "COMPOSITE_CO2E",
+      "geography": "DEMO-SG",
+      "observationYear": 2025,
+      "validFrom": "2025-01-01",
+      "validTo": "2025-12-31",
+      "status": "DEMO_ELIGIBLE"
+    },
+    {
+      "id": "DEMO-GRID-CO2-ONLY",
+      "revision": 1,
+      "sourceReleaseId": "DEMO-RELEASE-1",
+      "activity": "purchased-electricity",
+      "method": "location",
+      "value": "0.4",
+      "unit": "kgCO2/kWh",
+      "gasBasis": "CO2",
+      "geography": "DEMO-SG",
+      "observationYear": 2025,
+      "validFrom": "2025-01-01",
+      "validTo": "2025-12-31",
+      "status": "DEMO_ELIGIBLE"
+    },
+    {
+      "id": "DEMO-GRID-NEXT-YEAR",
+      "revision": 1,
+      "sourceReleaseId": "DEMO-RELEASE-1",
+      "activity": "purchased-electricity",
+      "method": "location",
+      "value": "0.39",
+      "unit": "kgCO2e/kWh",
+      "gasBasis": "COMPOSITE_CO2E",
+      "geography": "DEMO-SG",
+      "observationYear": 2026,
+      "validFrom": "2026-01-01",
+      "validTo": "2026-12-31",
+      "status": "DEMO_ELIGIBLE"
+    },
+    {
+      "id": "DEMO-MISSING",
+      "revision": 1,
+      "sourceReleaseId": "DEMO-RELEASE-1",
+      "activity": "purchased-electricity",
+      "method": "location",
+      "value": null,
+      "unit": "kgCO2e/kWh",
+      "gasBasis": "COMPOSITE_CO2E",
+      "geography": "DEMO-SG",
+      "observationYear": 2025,
+      "validFrom": "2025-01-01",
+      "validTo": "2025-12-31",
+      "status": "DEMO_QUARANTINED"
+    },
+    {
+      "id": "DEMO-TENANT-FUEL",
+      "revision": 1,
+      "sourceReleaseId": "DEMO-RELEASE-1",
+      "activity": "stationary-fuel",
+      "method": "direct",
+      "value": "1.9",
+      "unit": "kgCO2/L",
+      "gasBasis": "CO2",
+      "geography": "DEMO-SG",
+      "observationYear": 2025,
+      "validFrom": "2025-01-01",
+      "validTo": "2025-12-31",
+      "status": "DEMO_ELIGIBLE",
+      "tenantId": "DEMO-OTHER-TENANT"
+    }
+  ],
+  "activity": {
+    "fuel": {
+      "openingL": "120",
+      "receivedL": "500",
+      "closingL": "90",
+      "transferredL": "30",
+      "evidenceId": "DEMO-EV-02"
+    },
+    "refrigerant": {
+      "gas": "DEMO-REFRIGERANT",
+      "openingKg": "8",
+      "receivedKg": "12",
+      "disbursedKg": "2",
+      "closingKg": "10",
+      "equipmentChargeStartKg": "40",
+      "equipmentChargeEndKg": "45",
+      "evidenceId": "DEMO-EV-03"
+    },
+    "electricity": {
+      "janNovKWh": "18000",
+      "decKWh": "2000",
+      "contractKWh": "7000",
+      "evidenceIds": [
+        "DEMO-EV-04",
+        "DEMO-EV-05"
+      ],
+      "contractEvidenceId": "DEMO-CONTRACT-EV",
+      "contractEvidenceStatus": "FICTIONAL_QUALIFIED_ONLY_IN_TOY_CASE"
+    }
+  },
+  "scenarios": [
+    {
+      "id": "DEMO-RUN-PARTIAL",
+      "activityRevision": "DEMO-A1",
+      "factorRefs": [
+        "DEMO-FUEL-CO2@1",
+        "DEMO-FUEL-CH4@1",
+        "DEMO-FUEL-N2O@1",
+        "DEMO-GRID@1",
+        "DEMO-CONTRACT@1",
+        "DEMO-RESIDUAL@1"
+      ],
+      "status": "DEMO_PARTIAL",
+      "electricityKWh": "18000",
+      "expected": {
+        "fuelL": "500",
+        "fuelKgCO2e": "1040",
+        "refrigerantLeakKg": "3",
+        "refrigerantKgCO2e": "2700",
+        "scope1KgCO2e": "3740",
+        "scope2LocationKgCO2e": "8100",
+        "scope2MarketKgCO2e": "6190",
+        "annualReportAllowed": false
+      }
+    },
+    {
+      "id": "DEMO-RUN-FULL",
+      "activityRevision": "DEMO-A2",
+      "factorRefs": [
+        "DEMO-FUEL-CO2@1",
+        "DEMO-FUEL-CH4@1",
+        "DEMO-FUEL-N2O@1",
+        "DEMO-GRID@1",
+        "DEMO-CONTRACT@1",
+        "DEMO-RESIDUAL@1"
+      ],
+      "status": "DEMO_COMPLETE_INPUT",
+      "electricityKWh": "20000",
+      "expected": {
+        "scope1KgCO2e": "3740",
+        "scope2LocationKgCO2e": "9000",
+        "scope2MarketKgCO2e": "7290",
+        "scope1PlusLocationKgCO2e": "12740",
+        "scope1PlusMarketKgCO2e": "11030",
+        "annualReportAllowed": false
+      }
+    },
+    {
+      "id": "DEMO-RUN-CORRECTION",
+      "activityRevision": "DEMO-A2",
+      "priorRun": "DEMO-RUN-FULL",
+      "factorRefs": [
+        "DEMO-FUEL-CO2@1",
+        "DEMO-FUEL-CH4@1",
+        "DEMO-FUEL-N2O@1",
+        "DEMO-GRID@2",
+        "DEMO-CONTRACT@1",
+        "DEMO-RESIDUAL@1"
+      ],
+      "status": "DEMO_CORRECTION_REVIEW",
+      "electricityKWh": "20000",
+      "expected": {
+        "scope2LocationKgCO2e": "8800",
+        "scope2MarketKgCO2e": "7290",
+        "scope1PlusLocationKgCO2e": "12540",
+        "locationDeltaKgCO2e": "-200",
+        "priorLocationKgCO2e": "9000",
+        "annualReportAllowed": false
+      }
+    },
+    {
+      "id": "DEMO-RUN-REJECTED-CLAIM",
+      "activityRevision": "DEMO-A2",
+      "factorRefs": [
+        "DEMO-RESIDUAL@1"
+      ],
+      "status": "DEMO_CONDITIONAL_FALLBACK",
+      "electricityKWh": "20000",
+      "expected": {
+        "scope2MarketKgCO2e": "11000",
+        "annualReportAllowed": false
+      },
+      "condition": "Only when the mock residual is eligible; otherwise unresolved."
+    }
+  ],
+  "negativeCases": [
+    {
+      "id": "DEMO-N01",
+      "condition": "2026 activity with 2025 factor",
+      "factorRef": "DEMO-GRID@1",
+      "expected": "UNRESOLVED_YEAR"
+    },
+    {
+      "id": "DEMO-N02",
+      "condition": "fuel in L with electricity factor per kWh",
+      "factorRef": "DEMO-GRID@1",
+      "expected": "INCOMPATIBLE_UNIT"
+    },
+    {
+      "id": "DEMO-N03",
+      "condition": "requires composite CO2e, CO2-only rate",
+      "factorRef": "DEMO-GRID-CO2-ONLY@1",
+      "expected": "INCOMPATIBLE_GAS"
+    },
+    {
+      "id": "DEMO-N04",
+      "condition": "factor is missing, not zero",
+      "factorRef": "DEMO-MISSING@1",
+      "expected": "UNRESOLVED_VALUE"
+    },
+    {
+      "id": "DEMO-N05",
+      "condition": "another tenant's factor",
+      "factorRef": "DEMO-TENANT-FUEL@1",
+      "expected": "NOT_VISIBLE"
+    },
+    {
+      "id": "DEMO-N06",
+      "condition": "market claim fails with no eligible residual or fallback",
+      "expected": "UNRESOLVED_MARKET"
+    },
+    {
+      "id": "DEMO-N07",
+      "condition": "composite CO2e multiplied by GWP",
+      "factorRef": "DEMO-GRID@1",
+      "expected": "REJECT_DOUBLE_GWP"
+    },
+    {
+      "id": "DEMO-N08",
+      "condition": "equal ranked compatible candidates without explicit reviewed distinction",
+      "factorRefs": [
+        "DEMO-GRID@1",
+        "DEMO-GRID@2"
+      ],
+      "expected": "UNRESOLVED_AMBIGUITY"
+    }
+  ],
+  "scope3Screening": [
+    {
+      "category": 1,
+      "applicability": "UNRESOLVED",
+      "priority": "INVESTIGATE_FIRST",
+      "emissionsKgCO2e": null
+    },
+    {
+      "category": 2,
+      "applicability": "UNRESOLVED",
+      "priority": "REVIEW_EVIDENCE",
+      "emissionsKgCO2e": null
+    },
+    {
+      "category": 3,
+      "applicability": "UNRESOLVED",
+      "priority": "INVESTIGATE_FIRST",
+      "emissionsKgCO2e": null
+    },
+    {
+      "category": 4,
+      "applicability": "UNRESOLVED",
+      "priority": "REVIEW_EVIDENCE",
+      "emissionsKgCO2e": null
+    },
+    {
+      "category": 5,
+      "applicability": "UNRESOLVED",
+      "priority": "INVESTIGATE_FIRST",
+      "emissionsKgCO2e": null
+    },
+    {
+      "category": 6,
+      "applicability": "UNRESOLVED",
+      "priority": "INVESTIGATE_FIRST",
+      "emissionsKgCO2e": null
+    },
+    {
+      "category": 7,
+      "applicability": "UNRESOLVED",
+      "priority": "INVESTIGATE_FIRST",
+      "emissionsKgCO2e": null
+    },
+    {
+      "category": 8,
+      "applicability": "UNRESOLVED",
+      "priority": "REVIEW_EVIDENCE",
+      "emissionsKgCO2e": null
+    },
+    {
+      "category": 9,
+      "applicability": "UNRESOLVED",
+      "priority": "REVIEW_EVIDENCE",
+      "emissionsKgCO2e": null
+    },
+    {
+      "category": 10,
+      "applicability": "UNRESOLVED",
+      "priority": "REVIEW_EVIDENCE",
+      "emissionsKgCO2e": null
+    },
+    {
+      "category": 11,
+      "applicability": "UNRESOLVED",
+      "priority": "REVIEW_EVIDENCE",
+      "emissionsKgCO2e": null
+    },
+    {
+      "category": 12,
+      "applicability": "UNRESOLVED",
+      "priority": "REVIEW_EVIDENCE",
+      "emissionsKgCO2e": null
+    },
+    {
+      "category": 13,
+      "applicability": "UNRESOLVED",
+      "priority": "REVIEW_EVIDENCE",
+      "emissionsKgCO2e": null
+    },
+    {
+      "category": 14,
+      "applicability": "UNRESOLVED",
+      "priority": "REVIEW_EVIDENCE",
+      "emissionsKgCO2e": null
+    },
+    {
+      "category": 15,
+      "applicability": "UNRESOLVED",
+      "priority": "REVIEW_EVIDENCE",
+      "emissionsKgCO2e": null
+    }
+  ],
+  "report": {
+    "type": "FRAMEWORK_NEUTRAL_DEMO",
+    "productionReady": false,
+    "statutoryCompliance": false,
+    "practitionerApproval": false,
+    "scope3Quantified": false,
+    "frameworkMapping": "REFERENCE_ONLY"
+  }
+}

@@ -95,3 +95,7 @@ Canonical unique scenario counts cross-checked on main: ON 14, GHG 20, DC 26, RP
 ## RES-10 evidence cross-check v5 — Singapore-first catalogue direction
 
 [PR #136](https://github.com/thecodinganalyst/OpenSusty/pull/136) merged research-only SG-CAT/v1, [catalogue intake queue](../emission-factors/singapore-first-catalogue-v1.md), exact source pointers and two candidate control supplements; six supplemental desk cases. #96, #62, #98, GHG-13/14/15/17 and GAP-04. No new production factor or current-source acquisition; no approval of statutory, legal, practitioner, stewardship or output rights. All final #102/#3 gates remain open; preserve 124 canonical draft specs and all 14 gaps.
+
+## RES-10 evidence cross-check v6 — prototype-only research scope
+
+Owner declined provider enquiries and prioritized synthetic prototype on 2026-12-19. [PR #138](https://github.com/thecodinganalyst/OpenSusty/pull/138) merged [Meridian synthetic data fixture](../emission-factors/prototype-fixtures/README.md): 11 factor revisions, four toy runs, eight negative cases, 15 unresolved Scope 3 categories; 88 author data/desk checks passed. This is reusable research evidence, not runtime implementation or production readiness. #96/#62/#97/#98/#101/UX-08; GHG-01/05/07–10/13–20 and GAP-04/07/08. No broadening of exact historical EMA private evaluation; no new data files or provider enquiries. Source-specific, legal, method, independent reviewer and production decisions deferred; no closure, 124 canonical specs unchanged.
