@@ -30,3 +30,11 @@ Owner explicitly declines EMA/SBF permission enquiries and prioritizes prototype
 ## Authorized open dataset evaluation — 2026-12-19
 
 Owner authorized acquisition of freely reusable datasets for private evaluation. [Intake v1](emission-factors/open-factor-evaluation-intake-v1.md) records actual EMA SES 2026 and DESNZ 2026 files and offline import verification. This supersedes the earlier no-new-acquisition direction only for this bounded evaluation; public prototype remains synthetic-only. No production importer, provider enquiries or paid services. #96/#62/#98/#101/#91/#102 remain open; carry evidence into #128 without declaring eligibility.
+
+## Supplementary source and mapping increment — 2026-12-19
+
+[EF-MAP/v1](emission-factors/supplementary-source-mapping-v1.md) documents private NZ 2026.2 intake (3,252 rows), AU/US candidate lead boundaries, activity-to-source compatibility and seven synthetic cases. Follow with row-level mapping and practitioner/steward review, no automatic foreign fallback or production importer. Preserve #96/#62/#98/#101/#91/#102 and public synthetic-only prototype.
+
+## Singapore activity coverage priority — 2026-12-19
+
+Owner confirmed Singapore-first; pause broad country acquisitions. [SG-COV/v1](emission-factors/singapore-activity-coverage-v1.md) records 12 prioritized Scope 1/2 activity-method rows (1 local staged, 7 reference, 4 evidence pathways, none approved), six synthetic cases and Scope 3 screening gaps. #96: private exact EMA series mapping and narrow combustion/refrigerant row triage recorded; next reconcile historical series definitions and obtain method/rights decisions; #97/#98/#91 practitioner review, #102/#128 evidence reconciliation. Foreign libraries only for actual geography or explicitly accepted proxy. No new issues, provider enquiries, paid services, public data or production change. Preserve UX-13/owner resumption and existing gates.

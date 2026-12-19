@@ -20,3 +20,7 @@ Rights are separate for internal use, ingestion, redistribution, commercial use 
 - [Original synthetic Meridian demo fixture v1](prototype-fixtures/README.md) — prototype-only; owner declined external enquiries; unresolved third-party data deferred.
 
 - [Open-factor offline evaluation intake v1](open-factor-evaluation-intake-v1.md) — exact EMA 2026 and UK 2026 original file hashes, private staging validation, rights and eligibility boundaries.
+
+- [Supplementary source intake and method mapping v1](supplementary-source-mapping-v1.md) — actual private NZ 2026.2 intake and validation, Australian/US lead dispositions, Singapore-first candidate mapping.
+
+- [Singapore activity coverage and gap register v1](singapore-activity-coverage-v1.md) — local primary-source boundaries, 12 prioritized activity/method rows, candidate validation and outstanding evidence.
