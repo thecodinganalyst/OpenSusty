@@ -67,7 +67,7 @@ Target WCAG 2.2 AA; apply [1.4.3 text contrast](https://www.w3.org/WAI/WCAG22/Un
 
 | Feature / scenario | UX convention and current evidence |
 |---|---|
-| F01–F05, F06, F13; PB-01–05, DC-14/15/17 and MAT-01–06 | scope banner, role-aware navigation, denied page, unresolved status; onboarding and plan still preview |
+| F01–F05, F06, F13; PB-01–05, DC-14/15/17 and MAT-01–06 | scope banner, role-aware navigation, denied page, unresolved status; onboarding and plan now interactive candidates (UX-05/06) |
 | F07–F09; PB-06, DC-01–08/13/20–22 | month grid, request table, form hint/error, zero handling, evidence metadata; real import/upload deferred |
 | F10–F14; PB-07/08, GHG-01–19, DC-15–19 | metric units, partial/illustrative labels, submit/review statuses, empty queue; method detail screens deferred |
 | F15–F19; PB-08–10, DC-24/25, RP-01–20 | table, scoped status, revision and immutable release/correction conventions for upcoming screen specs; no claim these workflows are implemented |

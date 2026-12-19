@@ -91,3 +91,7 @@ Canonical unique scenario counts cross-checked on main: ON 14, GHG 20, DC 26, RP
 ## RES-10 evidence cross-check v4 — actual private EMA acquisition
 
 [EMA historical evaluation decision v1](../emission-factors/ema-historical-evaluation-decision-v1.md) supersedes the earlier no-download status for this single dataset: owner approved only private evaluation, official CSV acquired, 549 bytes, exact digest recorded, 16 unique observation years 2005–2020, four columns structurally checked. No raw rows committed, no method/steward/production approval. #96/#62/#98, GAP-04, GHG-13/14/15/17; current-year factor source, approved row-quality review and all independent gates remain pending. #94 statutory decisions, #95/#98 method, #99/#100 clause rights, #101 screening and #91 independent practitioner still block final #102/#3 acceptance. All 14 gaps open; 124 canonical specs unchanged.
+
+## RES-10 evidence cross-check v5 — Singapore-first catalogue direction
+
+[PR #136](https://github.com/thecodinganalyst/OpenSusty/pull/136) merged research-only SG-CAT/v1, [catalogue intake queue](../emission-factors/singapore-first-catalogue-v1.md), exact source pointers and two candidate control supplements; six supplemental desk cases. #96, #62, #98, GHG-13/14/15/17 and GAP-04. No new production factor or current-source acquisition; no approval of statutory, legal, practitioner, stewardship or output rights. All final #102/#3 gates remain open; preserve 124 canonical draft specs and all 14 gaps.

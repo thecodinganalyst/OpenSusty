@@ -4,7 +4,7 @@ export type Role=typeof roles[number];
 export const screens=[
 { id:'overview', title:'Overview', roles:['Coordinator'], live:true },
 { id:'onboarding', title:'Organisation setup', roles:['Coordinator'], live:true },
-{ id:'plan', title:'Reporting plan', roles:['Coordinator'], live:false },
+{ id:'plan', title:'Reporting plan', roles:['Coordinator'], live:true },
 { id:'tasks', title:'Data collection', roles:['Coordinator','Contributor'], live:true },
 { id:'submit', title:'December electricity', roles:['Contributor'], live:true },
 { id:'review', title:'Review queue', roles:['Reviewer'], live:true },

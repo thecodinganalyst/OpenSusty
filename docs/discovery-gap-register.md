@@ -77,3 +77,7 @@ All 14 gaps remain open. No production approval or scope expansion.
 ## Actual historical acquisition (2026-12-18)
 
 - GAP-04: [EMA private evaluation record v1](../knowledge/emission-factors/ema-historical-evaluation-decision-v1.md) updates previous no-download evidence for one historical Scope 2 candidate only. Owner authorized private acquisition; exact CSV digest, 16 unique years and four columns validated. No public dataset, current-year factor, approved rows, import, method or steward approval. GAP-04 and all 14 gaps remain open.
+
+## Singapore-first factor catalogue research (2026-12-19)
+
+GAP-04: [SG-CAT/v1](../knowledge/emission-factors/singapore-first-catalogue-v1.md) (merged PR #136) documents exact EMA SES 2026 and DESNZ 2026 artifact pointers, local activity coverage and distribution/rights controls. Owner accepted research direction only; current file rights, independent row review, method and steward approval remain pending. No gap closed.

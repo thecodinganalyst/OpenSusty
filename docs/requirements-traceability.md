@@ -64,3 +64,5 @@ No new canonical scenario IDs or executed test coverage claim.
 ## Actual historical factor acquisition evidence (2026-12-18)
 
 [EMA-EV-T01–05 / historical evaluation record v1](../knowledge/emission-factors/ema-historical-evaluation-decision-v1.md): #96/#62/#98; F10, GHG-13/14/15/17, RP-09/11/13/14, GAP-04. Exact private artifact bytes and structural checks observed; desk cases are synthetic, no approved factor or production test coverage. No new canonical IDs; 124 draft specs unchanged.
+
+[SG-CAT-R01/02 and T01–06](../knowledge/emission-factors/singapore-first-catalogue-v1.md) (PR #136): F10/PB-07, GHG-13/14/15/17, #96/#62/#98 and GAP-04. Purpose-specific rights, tenant isolation and explicit provisional period policy; desk cases only, not new canonical IDs or executable coverage.
