@@ -61,10 +61,46 @@ SG-COV-R02/v1: Keep an activity-level coverage ledger with boundary applicabilit
 | SG-COV-T05: grid CO2 rate, no non-CO2 rate | Report CO2 basis only if permitted, no all-gas CO2e claim |
 | SG-COV-T06: aggregate sector water intensity includes wastewater, proposed second wastewater rate | Block overlap pending boundary-specific allocation |
 
-Arithmetic desk check: 0.002×10×44/12×1000=73.333…, 0.002×2=0.004, 0.002×1=0.002. Mapping is document-level; no private row-level UK/NZ validation or application runtime tests claimed. Existing GHG-01/05/07–10/13–17 and GAP-03/04/08 traceability unchanged in count; these cases supplement them.
+Arithmetic desk check: 0.002×10×44/12×1000=73.333…, 0.002×2=0.004, 0.002×1=0.002. The following metadata-level private row triage supplements the document mapping; no independent scientific verification or runtime tests claimed. Existing GHG-01/05/07–10/13–17 and GAP-03/04/08 traceability unchanged in count; these cases supplement them.
 
 ## Next actions under existing issues
 
-1. #96: privately map the exact EMA T2.3 GEF records to SG-COV-09 and retain observation-year/revision evidence; review narrowly scoped UK/NZ combustion/refrigerant candidate rows for method and rights, not automatic Singapore applicability. Keep all unapproved rows quarantined. No blanket target count.
+1. #96: follow up the exact EMA and UK/NZ private row triage below with historical series-definition reconciliation, original method/lineage and rights review. Keep all unapproved rows quarantined. No blanket target count.
 2. #97/#98 and #91: assemble activity-level Scope 1/2 candidate decisions with explicit method, gas/GWP, units, period, proxy policy and steward/practitioner acceptance; document missing and not-applicable sources. No independent approval presumed.
 3. #102/#128 reconcile coverage state and candidate cases only after evidence is eligible; keep production #62 and UX-13/owner resumption gate intact. No new issues, live DB, public factor pack, provider enquiry, paid service or cloud spend. Public prototype uses only synthetic fixtures.
+
+## Private row triage — SG-COV-E01/v1, 2026-12-19
+
+Read-only SQL inspection of existing private evaluation SQLite files and historical CSV; no copying factor values into repository. All four original EMA/DESNZ/NZ artifact SHA-256 digests matched [intake](open-factor-evaluation-intake-v1.md) and [supplementary intake](supplementary-source-mapping-v1.md); both SQLite integrity checks returned ok and FK checks returned no violations. Status counts: EMA/DESNZ 7,098 quarantined and 1,705 missing; NZ 3,252 quarantined. Historical CSV separately checked SHA-256 `ecc6b8e39f809fae764b0548556bcbe6c9d1d65494568a86e25955eb83a79e14`, 16 annual rows. Staging total remains 12,055, excluding separately retained historical CSV.
+
+### SG-COV-09: local electricity exact series mapping
+
+| EMA SES 2026 T2.3 source cell span | Observation years / rows | Decision |
+|---|---|---|
+| B6:V6 | 2005–2025, 21 | Grid CO2 intensity candidate, kg CO2/kWh; all quarantined |
+| B7:V7 | 2005–2025, 21 | Build margin CO2; exclude as location-based grid average |
+| B9:V9 | 2005–2025, 21 | Upstream fugitive CH4; separate upstream candidate, not direct grid |
+
+Private 2005–2020 comparison by year and source-series mapping (historical operating-margin field vs current grid series is a **comparison hypothesis**, not proven equivalence). Decimal exact matches, then rounding newer value to historical decimal places (half-up diagnostic only, not source-defined policy):
+
+| Historical field vs SES series | Exact equal | Equal only after rounding | Still different |
+|---|---:|---:|---:|
+| Average operating margin vs GEF | 1 | 1 | 14 |
+| Build margin vs build margin | 0 | 0 | 16 |
+| Upstream methane vs upstream methane | 3 | 13 | 0 |
+
+Do not label all discrepancies revisions: series identity, definitions, methodology, rounding and vintage need reconciliation. Preserve both release IDs, do not overwrite historical values or assert equivalent GEF from legacy operating margin without evidence. Newest observation remains 2025, not 2026. No factor has been published or promoted.
+
+### Narrow UK/NZ method candidate triage (not applicable local defaults)
+
+Read-only filters selected source category and explicit fuel families, then counted source rows; no values, full extracted table or tenant data distributed.
+
+| Release / candidate filter | Count | Disposition |
+|---|---:|---|
+| DESNZ Scope 1 gaseous/liquid fuels, seven exact petrol/diesel/natural gas/LPG product/blend labels | 112, zero missing | Separate fuel blends, unit (gross/net energy, mass or volume), composite vs gas-specific CO2e. Candidate evidence for SG-COV-01/03–07 only after method and representativeness review; not a dedicated town-gas factor. Mobile-specific method still needed. |
+| NZ stationary commercial/industrial natural gas (two unit bases), diesel, LPG | 32 | No repeated ID/gas, negative or zero flags within filter; geography/technology and heating basis unresolved. No stationary petrol row identified by this exact filter (not proof of absence). |
+| NZ transport diesel and regular/premium petrol | 12 | No repeated ID/gas, negative or zero flags within filter; distinct grades/direct factors; no ownership or geographic applicability inferred. |
+| DESNZ refrigerant and other Scope 1 rows | 498, 139 missing | Gas identity, reporting boundary, GWP basis and missing data require review; preconverted kgCO2e/kg not GWP applied twice. No general gas-specific approval. |
+| NZ refrigerant/medical gas pages | 230, 16 repeated-ID/gas flags | Medical subset not automatically refrigerants; reconcile repeated IDs/sections and CO2-labelled vs total CO2e rows; don't sum alternatives. |
+
+These are candidate groups and row counts, not distinct eligible factors. Exact release digest and original cell/record ordinal remain in private database. Independent practitioner/steward must verify source method, gas identity, GWP, rights and local applicability. No foreign proxy accepted; no public dataset, application import, or expenditure.
