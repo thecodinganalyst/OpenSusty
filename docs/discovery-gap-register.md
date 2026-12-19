@@ -57,3 +57,35 @@ All 14 gaps remain open. Product-owner acceptance of the definition baseline is 
 | GAP-14 | Architecture ADRs / #76 | Verify current deployment, reliability and operating cost evidence within the approved budget before closure. |
 
 Reassess these statuses when the linked research increments merge. Record the actual reviewer, dated evidence, decision, affected version and acceptance test before closing a gap. No blanket compliance claim, automatic issue closure or change to any release gate.
+
+## Additional research evidence (2026-12-18)
+
+| Gap | Bounded evidence | Remaining gate (unchanged) |
+|---|---|---|
+| GAP-02/06 | [Framework rights and reuse review](../knowledge/frameworks/framework-rights-and-reuse-review-v1.md) (PR #132); generic reuse only | Legal/rights, edition-specific mapping and materiality/coverage review |
+| GAP-03/05/08 | [Scope 1/2 practitioner review pack](../knowledge/validation/scope-1-2-practitioner-review-pack-v1.md) (PR #132); fictional calculations and reviewer worksheet | Actual independent practitioner and representative-data validation; non-expert review remains independent |
+| GAP-04 | [Artifact rights worksheet](../knowledge/emission-factors/source-rights-review-v1.md) (PR #132); candidate rights decisions by intended use | Owner/rights reviewer, exact permitted artifacts, row quality, method and steward approval |
+| GAP-13 | [Interim reconciliation](../knowledge/validation/interim-research-reconciliation.md) (PR #128, provisional) | Complete #102 after dependency approvals; executable coverage remains independently gated |
+
+All 14 gaps remain open. No production approval or scope expansion.
+
+## Follow-up acquisition and first-cycle evidence (2026-12-18)
+
+- GAP-04: [Singapore Scope 1 shortlist](../knowledge/emission-factors/singapore-scope-1-source-shortlist-v1.md) and [acquisition/versioning design](../knowledge/emission-factors/factor-acquisition-and-versioning-v1.md) (PR #134) identify eight leads, exact candidate versions and a no-new-service manual acquisition design. No approved Singapore factor set, dataset download or steward decision; keep gate open.
+- GAP-01–08/13: [Meridian review](../knowledge/validation/meridian-first-cycle-review-v1.md) (PR #134) supplies a fictional full-cycle desk walkthrough and independent-review checklist, including 15-category screening, correction and legal/rights blockers. No practitioner review or release approval. All 14 gaps remain open.
+
+## Actual historical acquisition (2026-12-18)
+
+- GAP-04: [EMA private evaluation record v1](../knowledge/emission-factors/ema-historical-evaluation-decision-v1.md) updates previous no-download evidence for one historical Scope 2 candidate only. Owner authorized private acquisition; exact CSV digest, 16 unique years and four columns validated. No public dataset, current-year factor, approved rows, import, method or steward approval. GAP-04 and all 14 gaps remain open.
+
+## Singapore-first factor catalogue research (2026-12-19)
+
+GAP-04: [SG-CAT/v1](../knowledge/emission-factors/singapore-first-catalogue-v1.md) (merged PR #136) documents exact EMA SES 2026 and DESNZ 2026 artifact pointers, local activity coverage and distribution/rights controls. Owner accepted research direction only; current file rights, independent row review, method and steward approval remain pending. No gap closed.
+
+## Prototype-only clarification (2026-12-19)
+
+[Meridian demo fixtures](../knowledge/emission-factors/prototype-fixtures/README.md) (#138) demonstrate catalogue selection, toy calculation snapshots, correction and Scope 3 screening. Owner declined provider enquiries; real-data licensing/validation deferred. GAP-04/07/08 remain open and no production gates waived.
+
+## Private open-factor intake evidence (2026-12-19)
+
+GAP-04: [RES-04 intake v1](../knowledge/emission-factors/open-factor-evaluation-intake-v1.md) ([PR #140](https://github.com/thecodinganalyst/OpenSusty/pull/140), merged) supersedes the earlier no-new-acquisition posture for specifically authorized private evaluation. EMA SES 2026 and DESNZ 2026 originals verified, 8,803 offline staged records (1,705 missing), no selectable factors or runtime database import. Source-specific row rights, quality, geographic/period applicability, GWP and practitioner decisions remain gates. All 14 gaps remain open; public prototype remains synthetic-only.

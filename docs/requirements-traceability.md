@@ -38,3 +38,39 @@ F01: [IAM-01–38](iam/acceptance.md), CHK-13; core IAM P0, enterprise SCIM/fede
 | IAM-32, IAM-35 | InvitationLifecycleIntegrationTest, VerifiedLoginServiceTest: suspended membership, disabled connection and revoked grant checks; full multi-source lifecycle remains future work. |
 
 Issue #53-specific criteria: bounded lifetime (1–168 hours), single use, duplicate prevention, expired replacement with retained audit, independently authorized revocation, atomic acceptance with manual assignment/login binding and no role grants. PostgreSQL integration tests exercise concurrent issuance, acceptance and revoke/accept, actual rollback on a late database constraint failure and after all acceptance writes, two-tenant identity isolation, and concurrent grant/directory revocation blocked until commit. Authorization-path locks and a fresh permission evaluation protect invitation writes from concurrent changes to the actor's membership, connection, identity, source or role. Existing active sources on an INVITED membership are rejected rather than implicitly enabled; SCIM/manual reconciliation is not delivered here. Existing inactive assignments/grants are not reactivated. No HTTP endpoints, production provider interoperability, initial tenant-admin bootstrap or full IAM scenario completion claimed. CHK-03/05/06/13 evidence requires exact-head CI.
+
+## Research evidence links (interim, 2026-12-18)
+
+The following research case families supplement the existing specifications; none is an executable test or canonical ID. They are not implementation status or coverage claims.
+
+| Research evidence | Existing scenario references | Feature/issues and gate |
+|---|---|---|
+| [ER-01/v1 and ER-T01–06 rights worksheet](../knowledge/emission-factors/source-rights-review-v1.md) | GHG-08/09/13–15/17 | F10 #62; GAP-04 |
+| [PRAC-01–09 practitioner pack](../knowledge/validation/scope-1-2-practitioner-review-pack-v1.md) | GHG-01–10/13–17/19/20 | F05/F11/F12 #59/#65/#66; GAP-03/08 and #91 |
+| [FR-R01/02/v1 and FR-T01–06 generic reuse](../knowledge/frameworks/framework-rights-and-reuse-review-v1.md) | MAT-01/02/06, RP-01/02/04–06/09/12–14, DC-26 | F04/F06/F16 #58/#60/#69; GAP-02/06 |
+| [RES-10 interim reconciliation](../knowledge/validation/interim-research-reconciliation.md) | All applicable IDs as mapped in the evidence | #102/#3; final source, reviewer and canonical coverage unresolved |
+
+Counts remain 86 business + 38 IAM = 124 draft specifications. Preserve existing IAM evidence and scope without modification. 
+
+## Acquisition and reporting-cycle research references
+
+| Research evidence | Existing scenario references | Gate |
+|---|---|---|
+| [ACQ-01/v1, ACQ-T01–06](../knowledge/emission-factors/factor-acquisition-and-versioning-v1.md) | GHG-13/14/15/17, RP-09/11/13/14, DC-14/15 | #96/#62, GAP-04, data rights and steward approval |
+| [Meridian first cycle](../knowledge/validation/meridian-first-cycle-review-v1.md) | ON, MAT, GHG, DC, RP families (stage-specific pointers in evidence) | #91/#101/#102, independent review and application tests remain pending |
+
+No new canonical scenario IDs or executed test coverage claim.
+
+## Actual historical factor acquisition evidence (2026-12-18)
+
+[EMA-EV-T01–05 / historical evaluation record v1](../knowledge/emission-factors/ema-historical-evaluation-decision-v1.md): #96/#62/#98; F10, GHG-13/14/15/17, RP-09/11/13/14, GAP-04. Exact private artifact bytes and structural checks observed; desk cases are synthetic, no approved factor or production test coverage. No new canonical IDs; 124 draft specs unchanged.
+
+[SG-CAT-R01/02 and T01–06](../knowledge/emission-factors/singapore-first-catalogue-v1.md) (PR #136): F10/PB-07, GHG-13/14/15/17, #96/#62/#98 and GAP-04. Purpose-specific rights, tenant isolation and explicit provisional period policy; desk cases only, not new canonical IDs or executable coverage.
+
+## Prototype-only fixture evidence (2026-12-19)
+
+[Meridian fixture v1](../knowledge/emission-factors/prototype-fixtures/README.md) (#138) reuses GHG-01/05/07–10/13–20, RP-04/13/14, DC-14/15; F10–13/#96/#62/#116. 88 fixture consistency and desk arithmetic checks; no application negative-path coverage, production validation or canonical acceptance count change.
+
+## Private open-factor intake evidence (2026-12-19)
+
+[RES-04 intake v1](../knowledge/emission-factors/open-factor-evaluation-intake-v1.md) (merged #140): F10/PB-07, #96/#62/#98, GHG-13/14/15/17, GAP-04. Three exact original artifact digests; 63 EMA and 8,740 UK source IDs staged, including 1,705 missing values. Offline integrity, FK and repeat-count checks are not executable application scenario coverage. No new canonical IDs; 124 draft specifications unchanged.
