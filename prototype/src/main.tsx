@@ -9,6 +9,8 @@ import {initialPlan} from './plan-model';
 import {Tasks,Submission,ReviewCollection} from './collection';
 import {Emissions} from './emissions';
 import {initialEmissions} from './emissions-model';
+import {Approval,Audit} from './approval';
+import {initialApproval,reconcile,appendEvent,mayRead,type Access,type Finding} from './approval-model';
 import './style.css';
 
 function App(){
@@ -18,6 +20,23 @@ function App(){
  const [setup,setSetup]=useState(initialSetup);
  const [plan,setPlan]=useState(initialPlan);
  const [emissions,setEmissions]=useState(()=>initialEmissions(initialRecord()));
+ const [approval,setApproval]=useState(initialApproval);
+ const [reviewAccess,setReviewAccess]=useState<Access>('Assigned');
+ const [managementAccess,setManagementAccess]=useState<Access>('Assigned');
+ const [auditAccess,setAuditAccess]=useState<Access>('Assigned');
+ const context={record,emissions,planRevision:plan.revision,profileRevision:setup.revision};
+ const changeRecord=(next:typeof record,finding?:Finding)=>{
+  setRecord(next);setApproval(prev=>{
+   const changed=next.status!==record.status||next.revision!==record.revision;
+   const state=changed?appendEvent(prev,role,'December electricity r'+next.revision,next.status==='CHANGES_REQUESTED'&&record.status==='APPROVED'?'Approval revoked':next.status.replaceAll('_',' '),finding??'Sample record transition; evidence metadata only.'):prev;
+   return reconcile(state,{...context,record:next});
+  });
+ };
+ const changeEmissions=(next:typeof emissions)=>{setEmissions(next);setApproval(prev=>reconcile(prev,{...context,emissions:next}));};
+ const changePlan=(next:typeof plan)=>{setPlan(next);setApproval(prev=>reconcile(prev,{...context,planRevision:next.revision}));};
+ const changeSetup=(next:typeof setup)=>{setSetup(next);setApproval(prev=>reconcile(prev,{...context,profileRevision:next.revision}));};
+ const emissionsDenied=(role==='Assurance practitioner'&&auditAccess!=='Assigned')||(role==='Reviewer'&&!mayRead(reviewAccess))||(role==='Management approver'&&!mayRead(managementAccess));
+ const recordFinding=record.status==='CHANGES_REQUESTED'?[...approval.events].reverse().find(e=>e.object==='December electricity r'+record.revision)?.detail:undefined;
  const stats=summary(record);
  const navigate=(id:string,focus=true)=>{
   location.hash=id;
@@ -32,7 +51,7 @@ function App(){
  const changeRole=(next:Role)=>{
   setRole(next);navigate(landing(next),false);
  };
- const reset=()=>{setSetup(initialSetup());setPlan(initialPlan());setRecord(initialRecord());setEmissions(initialEmissions(initialRecord()));setRole('Coordinator');navigate('overview');};
+ const reset=()=>{setSetup(initialSetup());setPlan(initialPlan());setRecord(initialRecord());setEmissions(initialEmissions(initialRecord()));setApproval(initialApproval());setReviewAccess('Assigned');setManagementAccess('Assigned');setAuditAccess('Assigned');setRole('Coordinator');navigate('overview');};
  const screen=screens.find(s=>s.id===page);
  const label=stats.partial?'Partial period':'12 months approved • illustrative';
 
@@ -40,7 +59,7 @@ function App(){
   <a className="skip" href="#content" onClick={e=>{e.preventDefault();document.getElementById('content')?.focus();}}>Skip to content</a>
   <aside>
    <div className="brand"><span className="logo" aria-hidden="true">S</span>OpenSusty</div>
-   <p className="caption">UX prototype · v0.6</p>
+   <p className="caption">UX prototype · v0.7</p>
    <label htmlFor="role">Preview as</label>
    <select id="role" value={role} onChange={e=>changeRole(e.target.value as Role)}>{roles.map(r=><option key={r}>{r}</option>)}</select>
    <nav aria-label="Workspace navigation">
@@ -67,12 +86,15 @@ function App(){
       <section className="panel"><h2>Reporting obligations</h2><Status tone="warning">Unresolved</Status><p>{staleRequest(setup)?'Profile facts changed; review reopened.':currentRequest(setup)?'Sample review request recorded.':setup.facts.revenue==='unknown'&&setup.facts.assets==='unknown'?'Revenue and asset evidence is missing.':'Sample profile facts recorded; review required.'} No exemption or compliance conclusion.</p><div className="actions"><button onClick={()=>navigate('onboarding')}>{setup.step==='sign-in'?'Start organisation setup':'Resume organisation setup'}</button><button className="secondary" onClick={()=>navigate('plan')}>Review reporting plan</button></div></section>
      </>}
      {page==='overview'&&<PlanningOverview plan={plan} setup={setup} record={record} navigate={navigate}/>}
-     {page==='plan'&&<ReportingPlan plan={plan} setup={setup} record={record} role={role} onChange={setPlan} navigate={navigate}/>}
-     {page==='onboarding'&&<Onboarding state={setup} role={role} onChange={setSetup} onExit={()=>navigate('overview')}/>}
-     {page==='tasks'&&<Tasks record={record} role={role} onChange={setRecord} navigate={navigate}/>}
-     {page==='submit'&&<Submission record={record} role={role} onChange={setRecord} navigate={navigate}/>}
-     {page==='review'&&<ReviewCollection record={record} role={role} onChange={setRecord} navigate={navigate}/>}
-     {page==='emissions'&&<Emissions state={emissions} record={record} role={role} onChange={setEmissions}/>}
+     {page==='plan'&&<ReportingPlan plan={plan} setup={setup} record={record} role={role} onChange={changePlan} navigate={navigate}/>}
+     {page==='onboarding'&&<Onboarding state={setup} role={role} onChange={changeSetup} onExit={()=>navigate('overview')}/>}
+     {page==='tasks'&&<Tasks record={record} role={role} onChange={changeRecord} navigate={navigate}/>}
+     {page==='submit'&&<Submission record={record} role={role} onChange={changeRecord} navigate={navigate} recordFinding={recordFinding}/>}
+     {page==='review'&&<ReviewCollection record={record} role={role} onChange={changeRecord} navigate={navigate} access={reviewAccess} onAccess={setReviewAccess}/>}
+     {page==='emissions'&&emissionsDenied&&<section className="panel"><h2>Evidence unavailable</h2><p>Assignment unavailable.</p><button onClick={()=>navigate(role==='Assurance practitioner'?'audit':'approval')}>Review assignment scenario</button></section>}
+     {page==='emissions'&&!emissionsDenied&&<Emissions state={emissions} record={record} role={role} onChange={changeEmissions}/>}
+     {page==='approval'&&<Approval state={approval} context={context} role={role} onChange={setApproval} access={role==='Reviewer'?reviewAccess:role==='Management approver'?managementAccess:'Assigned'} onAccess={role==='Reviewer'?setReviewAccess:setManagementAccess} navigate={navigate}/>}
+     {page==='audit'&&<Audit state={approval} role={role} access={auditAccess} onAccess={setAuditAccess}/>}
      {page==='catalogue'&&<section className="panel"><h2>Prototype screens</h2><p>Choose a permitted screen or switch the demo persona. Preview entries are not implemented workflows.</p><div className="catalogue">{screens.filter(s=>s.id!=='catalogue').map(s=><button className="catalogue-item" disabled={!canOpen(role,s.id)} key={s.id} onClick={()=>navigate(s.id)}><strong>{s.title}</strong><span>{!canOpen(role,s.id)?'Unavailable for persona':s.live?'Interactive demo':'Design preview'}</span></button>)}</div></section>}
      {!screen.live&&<section className="panel"><Status tone="warning">Design preview</Status><p>This screen is reserved for the next UX design iterations. No workflow or records are exposed here.</p><button onClick={()=>navigate('catalogue')}>Screen catalogue</button></section>}
     </>}

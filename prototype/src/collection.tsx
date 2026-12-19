@@ -1,8 +1,10 @@
 import {useState} from 'react';
 import {Status,EmptyState} from './components';
-import {assign,blankDraft,editable,evidenceAccess,overdue,review,saveDraft,submitDraft,summary,validateDraft,type Draft,type RecordState,type Role} from './model';
+import {assign,blankDraft,editable,evidenceAccess,overdue,saveDraft,submitDraft,summary,validateDraft,type Draft,type RecordState,type Role} from './model';
+import {AccessSelector,FindingSelector} from './approval';
+import {recordDecision,mayRead,mayAct,findingReasons,type Access,type Finding} from './approval-model';
 import {batches,preview,stageBatch,type Batch} from './collection-model';
-type Props={record:RecordState;role:Role;onChange:(r:RecordState)=>void;navigate:(id:string)=>void};
+type Props={record:RecordState;role:Role;onChange:(r:RecordState,finding?:Finding)=>void;navigate:(id:string)=>void};
 const status=(r:RecordState)=>r.status.replaceAll('_',' ').toLowerCase();
 export function Tasks({record,role,onChange,navigate}:Props){
  const stats=summary(record),[message,setMessage]=useState('');
@@ -18,7 +20,7 @@ export function Tasks({record,role,onChange,navigate}:Props){
  </>:<EmptyState title="No assigned December request">Ask the coordinator to assign a task. No other contributor records are available.</EmptyState>}
  </section>;
 }
-export function Submission({record,role,onChange,navigate}:Props){
+export function Submission({record,role,onChange,navigate,recordFinding}:Props & {recordFinding?:string}){
  const [draft,setDraft]=useState<Draft>(()=>record.draft??blankDraft());
  const [errors,setErrors]=useState<Record<string,string>>({});
  const [feedback,setFeedback]=useState({message:'',error:false});
@@ -31,6 +33,7 @@ export function Submission({record,role,onChange,navigate}:Props){
  const submit=(e:React.FormEvent)=>{e.preventDefault();const next=validateDraft(draft);setErrors(next);if(Object.keys(next).length){setFeedback({message:'Review the highlighted fields and try again.',error:true});document.getElementById(Object.keys(next)[0])?.focus();return;}run(()=>onChange(submitDraft(record,role,draft)))};
  if(record.assignee!=='Facilities contributor')return <section className="panel"><EmptyState title="Task unavailable">This persona is not assigned to this request.</EmptyState><button onClick={()=>navigate('tasks')}>Back to tasks</button></section>;
  return <section className="panel"><h2>December electricity</h2><p>Singapore office · Dec 2026 · assigned to Facilities contributor · due {record.due}</p><Status tone="info">{status(record)}</Status>{overdue(record)&&<p><Status tone="warning">Overdue</Status></p>}
+ {recordFinding&&<p className="setup-warning">Reviewer finding: {recordFinding}</p>}
  {editable(record,role)?<>
  <form noValidate onSubmit={submit}>
  <label htmlFor="basis">Data basis</label><select id="basis" value={draft.basis} onChange={e=>{const basis=e.target.value as Draft['basis'];update({basis,quantity:basis==='zero'?'0':basis==='missing'?'':draft.quantity})}}><option value="actual">Actual</option><option value="estimated">Estimated</option><option value="zero">Explicit zero</option><option value="missing">Missing — draft only</option></select>
@@ -55,11 +58,14 @@ export function Submission({record,role,onChange,navigate}:Props){
  </section>;
 }
 function History({record}:{record:RecordState}){return <section><h3>Submission history</h3><ul>{record.history.map(h=><li key={h.revision}>Revision {h.revision} · {h.quantity} kWh · {h.basis} · {h.status.replaceAll('_',' ').toLowerCase()}{h.method?' · '+h.method:''} · evidence {h.evidence}</li>)}</ul></section>}
-export function ReviewCollection({record,role,onChange}:Props){
+export function ReviewCollection({record,role,onChange,access,onAccess}:Props & {access:Access;onAccess:(a:Access)=>void}){
+ const [finding,setFinding]=useState<Finding>(findingReasons[0]);
  const [feedback,setFeedback]=useState({message:'',error:false});
  const current=record.history.at(-1);
  const run=(fn:()=>string|void)=>{try{setFeedback({message:fn()??'Demo updated.',error:false})}catch(e){setFeedback({message:(e as Error).message,error:true})}};
- return <section className="panel"><h2>Assigned review</h2>{record.status==='SUBMITTED'&&current?<><Status tone="info">Submitted</Status><p>December electricity · {record.quantity} kWh · revision {record.revision}</p><p>Basis: {current.basis}{current.method?' · '+current.method:''} · evidence {current.evidence}</p><p>Sample evidence metadata only. Separate reviewer persona.</p><div className="actions"><button className="secondary" onClick={()=>run(()=>evidenceAccess(role,record,'assigned'))}>View assigned sample evidence</button><button className="secondary" onClick={()=>run(()=>evidenceAccess(role,record,'other tenant'))}>Try restricted evidence</button></div>{current.evidence!=='available'&&<p><Status tone="warning">Approval blocked — evidence scan not cleared</Status></p>}<div className="actions"><button disabled={current.evidence!=='available'} onClick={()=>run(()=>onChange(review(record,role,record.revision,true)))}>Approve sample</button><button className="secondary" onClick={()=>run(()=>onChange(review(record,role,record.revision,false)))}>Request changes</button></div></>:<EmptyState title="Review queue clear">No submitted record awaiting review.</EmptyState>}
- {record.history.length>0&&<History record={record}/>}<p role="status" className="feedback">{!feedback.error?feedback.message:''}</p><p role="alert" className="feedback error">{feedback.error?feedback.message:''}</p>
+ return <section className="panel"><h2>Assigned review</h2><AccessSelector value={access} onChange={a=>{onAccess(a);setFeedback({message:'',error:false})}}/>{!mayRead(access)?<EmptyState title="Assignment unavailable">No records exposed.</EmptyState>:<>{record.status==='SUBMITTED'&&current?<><Status tone="info">Submitted</Status><p>December electricity · {record.quantity} kWh · revision {record.revision}</p><p>Basis: {current.basis}{current.method?' · '+current.method:''} · evidence {current.evidence}</p><p>Sample evidence metadata only. Separate reviewer persona.</p><div className="actions"><button className="secondary" onClick={()=>run(()=>evidenceAccess(role,record,'assigned'))}>View assigned sample evidence</button><button className="secondary" onClick={()=>run(()=>evidenceAccess(role,record,'other tenant'))}>Try restricted evidence</button></div>{current.evidence!=='available'&&<p><Status tone="warning">Approval blocked — evidence scan not cleared</Status></p>}<FindingSelector value={finding} onChange={setFinding}/><div className="actions"><button disabled={current.evidence!=='available'||!mayAct(access)} onClick={()=>run(()=>onChange(recordDecision(record,role,record.revision,'approve',access)))}>Approve sample</button><button className="secondary" disabled={!mayAct(access)} onClick={()=>run(()=>onChange(recordDecision(record,role,record.revision,'return',access,finding),finding))}>Request changes</button></div></>:<EmptyState title="Review queue clear">No submitted record awaiting review.</EmptyState>}
+ {record.status==='APPROVED'&&<><FindingSelector value={finding} onChange={setFinding}/><button className="secondary" disabled={!mayAct(access)} onClick={()=>run(()=>onChange(recordDecision(record,role,record.revision,'revoke',access,finding),finding))}>Revoke data approval</button></>}
+ {access==='Own submission'&&<p><Status tone="danger">Self-approval denied</Status></p>}
+ {record.history.length>0&&<History record={record}/>}</>}<p role="status" className="feedback">{!feedback.error?feedback.message:''}</p><p role="alert" className="feedback error">{feedback.error?feedback.message:''}</p>
  </section>;
 }
