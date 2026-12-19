@@ -32,3 +32,5 @@ Issues track completion independently of usability acceptance. UX-04: [visual de
 ## Deliverable convention
 
 Each screen specification records ID, F/PB/scenario mappings, persona/task, route/context, allowed actions, data and evidence, states/edge cases, wireframe, keyboard/responsive requirements, mock fixture and test plan. Proposed directories: journeys/, information-architecture/, design-system/, screens/; create when needed. No empty placeholder directories.
+
+[UX-11 administration](screens/ux-11-administration.md) and [UX-12 integration traceability](prototype-integration.md) describe the synthetic access, lifecycle and entry-point checks. UX-13 owner and user validation is separate.
