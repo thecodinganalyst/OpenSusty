@@ -13,8 +13,8 @@ export const screens=[
 { id:'disclosures', title:'Disclosures', roles:['Coordinator','Management approver','Publisher'], live:true },
 { id:'audit', title:'Evidence & audit', roles:['Assurance practitioner'], live:true },
 { id:'report', title:'Released reports', roles:['Viewer'], live:true },
-{ id:'administration', title:'Users & access', roles:['Tenant admin'], live:false },
-{ id:'platform', title:'Tenant provisioning', roles:['Platform admin'], live:false },
+{ id:'administration', title:'Users & access', roles:['Tenant admin'], live:true },
+{ id:'platform', title:'Tenant provisioning', roles:['Platform admin'], live:true },
 { id:'catalogue', title:'Screen catalogue', roles:[...roles], live:true }
 ] as const;
 export type ScreenId=typeof screens[number]['id'];
