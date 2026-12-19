@@ -17,3 +17,4 @@ Rights are separate for internal use, ingestion, redistribution, commercial use 
 - [Singapore Scope 1 source shortlist](singapore-scope-1-source-shortlist-v1.md)
 - [Acquisition and versioning design](factor-acquisition-and-versioning-v1.md)
 - [Singapore-first catalogue decision and intake queue](singapore-first-catalogue-v1.md) (SG-CAT/v1; specific current-file rights and steward approval pending)
+- [Original synthetic Meridian demo fixture v1](prototype-fixtures/README.md) — prototype-only; owner declined external enquiries; unresolved third-party data deferred.
