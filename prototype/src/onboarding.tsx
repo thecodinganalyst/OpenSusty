@@ -21,12 +21,13 @@ export function Onboarding({state,role,onChange,onExit}:{
  const [error,setError]=useState('');
  const [message,setMessage]=useState('');
  const heading=useRef<HTMLHeadingElement>(null);
+ const objective=useRef<HTMLSelectElement>(null);
  const index=steps.findIndex(s=>s.id===state.step);
- const transition=(action:Action,exit=false)=>{
+ const transition=(action:Action,exit=false,focusObjective=false)=>{
   try{
    const next=setupTransition(state,role,action);
    onChange(next);setError('');setMessage(action.type==='save'?'Draft saved for this demo session.':'');
-   if(exit)onExit();else if(next.step!==state.step)requestAnimationFrame(()=>heading.current?.focus());
+   if(exit)onExit();else if(next.step!==state.step)requestAnimationFrame(()=> (focusObjective?objective.current:heading.current)?.focus());
   }catch(e){setError((e as Error).message);setMessage('');}
  };
  const button=(label:string,action:Action,secondary=false)=><button className={secondary?'secondary':undefined} onClick={()=>transition(action)}>{label}</button>;
@@ -55,7 +56,7 @@ export function Onboarding({state,role,onChange,onExit}:{
      <label htmlFor="setup-assets">Total assets evidence (SGD)</label>
      <select id="setup-assets" value={state.facts.assets} onChange={e=>transition({type:'fact',field:'assets',value:e.target.value as Evidence})}><option value="unknown">Unknown — evidence missing</option><option value="sample">Sample SGD 60 million</option></select>
      <label htmlFor="setup-objective">Reporting objective</label>
-     <select id="setup-objective" value={state.facts.objective} onChange={e=>transition({type:'objective',value:e.target.value as Objective})}><option value="voluntary">Voluntary climate inventory</option><option value="undecided">Not decided — explore obligations first</option></select>
+     <select ref={objective} id="setup-objective" value={state.facts.objective} onChange={e=>transition({type:'objective',value:e.target.value as Objective})}><option value="voluntary">Voluntary climate inventory</option><option value="undecided">Not decided — explore obligations first</option></select>
     </div>
     <div className="actions">{button('Review applicability',{type:'profile-next'})}<button className="secondary" onClick={save}>Save draft and exit</button></div></>;break;
   case 'applicability':
@@ -67,7 +68,8 @@ export function Onboarding({state,role,onChange,onExit}:{
      <li>{state.facts.assets==='unknown'?'Asset evidence is missing.':'Assets are fictional sample evidence; verify basis and period.'}</li>
      <li>Rule edition, entity classification, applicability dates and any relief or exemption remain subject to review.</li>
     </ul><p>Draft planning only. No regulatory rules are evaluated in this prototype.</p></section>
-    <div className="actions">{button('Record voluntary path and review request',{type:'request'})}{button('Edit profile',{type:'edit'},true)}<button className="secondary" onClick={save}>Save draft and exit</button></div></>;break;
+    {state.facts.objective==='undecided'&&<p>Not ready to choose an objective? Save your draft and come back later. To try the voluntary demo, change the reporting objective first. Your reporting obligations will still be unresolved.</p>}
+    <div className="actions">{state.facts.objective==='voluntary'?<>{button('Record voluntary path and review request',{type:'request'})}{button('Edit profile',{type:'edit'},true)}</>:<button onClick={()=>transition({type:'edit'},false,true)}>Change reporting objective</button>}<button className="secondary" onClick={save}>Save draft and exit</button></div></>;break;
   case 'summary':
    body=<><Status tone="info">Review request recorded (sample)</Status> <Status tone="warning">{applicability(state)}</Status>
     <p>Voluntary inventory can proceed as a design walkthrough. This does not confirm exemption, a statutory obligation or compliance.</p>
