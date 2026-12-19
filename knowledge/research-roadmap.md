@@ -34,3 +34,7 @@ Owner authorized acquisition of freely reusable datasets for private evaluation.
 ## Supplementary source and mapping increment — 2026-12-19
 
 [EF-MAP/v1](emission-factors/supplementary-source-mapping-v1.md) documents private NZ 2026.2 intake (3,252 rows), AU/US candidate lead boundaries, activity-to-source compatibility and seven synthetic cases. Follow with row-level mapping and practitioner/steward review, no automatic foreign fallback or production importer. Preserve #96/#62/#98/#101/#91/#102 and public synthetic-only prototype.
+
+## Singapore activity coverage priority — 2026-12-19
+
+Owner confirmed Singapore-first; pause broad country acquisitions. [SG-COV/v1](emission-factors/singapore-activity-coverage-v1.md) records 12 prioritized Scope 1/2 activity-method rows (1 local staged, 7 reference, 4 evidence pathways, none approved), six synthetic cases and Scope 3 screening gaps. #96 next: exact EMA row mapping and narrow combustion/refrigerant evaluation; #97/#98/#91 practitioner review, #102/#128 evidence reconciliation. Foreign libraries only for actual geography or explicitly accepted proxy. No new issues, provider enquiries, paid services, public data or production change. Preserve UX-13/owner resumption and existing gates.
