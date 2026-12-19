@@ -26,6 +26,7 @@ test('versioned calculations, separate methods, failed run, historical manifest 
  }
  await page.getByLabel('Preview as').selectOption('Assurance practitioner');
  await page.getByRole('button',{name:'Emissions',exact:true}).click();
+ await page.getByRole('button',{name:'Results & calculation'}).click();
  await expect(page.getByLabel('Location-based factor version')).toBeDisabled();
  await expect(page.getByRole('button',{name:'Run sample calculation'})).toHaveCount(0);
  await page.getByRole('button',{name:'Scope 3 screening'}).click();
