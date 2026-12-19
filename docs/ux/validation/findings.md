@@ -6,3 +6,7 @@
 - Remediation: explain both next steps before interaction. “Change reporting objective” returns to the profile and focuses the objective field. “Save draft and exit” preserves the undecided option; no silent change or claim about legal obligations. The voluntary review action appears only when eligible.
 - Automated retest: 320px onboarding browser regression covers the message, save/resume, keyboard focus and voluntary review with obligations still unresolved.
 - Owner retest and overall prototype acceptance: pending; see #121. No private screenshot or real company information stored here.
+
+## U-02: Financial amounts could not be entered
+
+The owner expected editable revenue and asset amounts rather than pre-filled sample-evidence choices. Replace both with fictional SGD inputs and a separate unknown option. Zero is valid, not missing. The amounts are not evidence, do not leave the session, and cannot turn the unresolved applicability state into a legal determination. Retest with unknown revenue and a zero or decimal asset amount; confirm both the displayed basis and unresolved status. Owner retest pending.
