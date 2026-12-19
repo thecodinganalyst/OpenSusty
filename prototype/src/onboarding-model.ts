@@ -1,9 +1,12 @@
 import type {Role} from './model';
 
 export type SetupStep = 'sign-in' | 'invitation' | 'workspace' | 'profile' | 'applicability' | 'summary';
-export type Evidence = 'unknown' | 'sample';
+export type SampleAmount = string | null;
+export const validSampleAmount = (value:SampleAmount):boolean => value===null||
+ /^(?:[0-9]{1,13}|[0-9]{1,3}(?:,[0-9]{3}){1,4})(?:\.[0-9]{1,2})?$/.test(value.trim()) &&
+ value.trim().replace(/,/g,'').split('.')[0].length<=13;
 export type Objective = 'undecided' | 'voluntary';
-export type Facts = {revenue: Evidence; assets: Evidence; objective: Objective};
+export type Facts = {revenue: SampleAmount; assets: SampleAmount; objective: Objective};
 export type ReviewRequest = {revision: number; facts: Facts; status: 'UNRESOLVED'};
 export type Setup = {
   step: SetupStep;
@@ -21,7 +24,7 @@ export const steps: {id: SetupStep; label: string}[] = [
   {id:'summary',label:'Review & next steps'},
 ];
 export const initialSetup = (): Setup => ({
-  step:'sign-in', facts:{revenue:'unknown',assets:'unknown',objective:'voluntary'},
+  step:'sign-in', facts:{revenue:null,assets:null,objective:'voluntary'},
   revision:1,savedRevision:null,requests:[],
 });
 export const currentRequest = (state: Setup) => state.requests.find(r=>r.revision===state.revision);
@@ -35,7 +38,7 @@ type SetupAction =
  | {type:'profile-next'}
  | {type:'save'}
  | {type:'edit'}
- | {type:'fact'; field:'revenue'|'assets'; value:Evidence}
+ | {type:'fact'; field:'revenue'|'assets'; value:SampleAmount}
  | {type:'objective'; value:Objective}
  | {type:'request'};
 export function setupTransition(state:Setup,role:Role,action:SetupAction):Setup {
@@ -43,6 +46,9 @@ export function setupTransition(state:Setup,role:Role,action:SetupAction):Setup 
  const at=(step:SetupStep)=>{if(state.step!==step) throw Error('Complete the preceding setup step first.');};
  const profile=()=>{if(state.step!=='profile') throw Error('Open the profile to edit facts.');};
  const editable=()=>{if(!['profile','applicability','summary'].includes(state.step))throw Error('Choose the permitted workspace first.');};
+ const checkAmounts=()=>{
+  if(!validSampleAmount(state.facts.revenue)||!validSampleAmount(state.facts.assets))throw Error('Enter valid sample amounts, or mark unknown amounts as “I don’t know yet.”');
+ };
  const update=(facts:Facts)=>JSON.stringify(facts)===JSON.stringify(state.facts)?state:
   {...state,facts,revision:state.revision+1};
  switch(action.type){
@@ -60,9 +66,9 @@ export function setupTransition(state:Setup,role:Role,action:SetupAction):Setup 
   case 'objective':
    profile();return update({...state.facts,objective:action.value});
   case 'profile-next':
-   at('profile');return {...state,step:'applicability'};
+   at('profile');checkAmounts();return {...state,step:'applicability'};
   case 'save':
-   editable();return {...state,savedRevision:state.revision};
+   editable();checkAmounts();return {...state,savedRevision:state.revision};
   case 'edit':
    editable();return {...state,step:'profile'};
   case 'request':

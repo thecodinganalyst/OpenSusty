@@ -40,13 +40,14 @@ test('UX-05 draft resume, unknown facts, voluntary path and revised review',asyn
  await page.getByRole('button',{name:'Record voluntary path and review request'}).click();
  await expect(page.getByText('Revision 1 — Current review request',{exact:false})).toBeVisible();
  await page.getByRole('button',{name:'Edit profile'}).click();
- await page.getByLabel('Revenue evidence (SGD)').selectOption('sample');
+ await page.getByRole('checkbox',{name:'I don’t know revenue yet'}).uncheck();
+ await page.getByLabel('Revenue (SGD)',{exact:true}).fill('1,200,000.50');
  await expect(page.getByText('Review reopened',{exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Review applicability'}).click();
  await expect(page.getByText('Unresolved',{exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Record voluntary path and review request'}).click();
  await expect(page.getByText('Revision 1 — Superseded',{exact:false})).toBeVisible();
- await expect(page.getByText('Revision 2 — Current review request',{exact:false})).toBeVisible();
+ await expect(page.getByText('Revision 3 — Current review request',{exact:false})).toBeVisible();
  await page.getByRole('button',{name:'Return to overview'}).click();
  await expect(page.getByText('Sample review request recorded.',{exact:false})).toBeVisible();
  await page.getByRole('button',{name:'Reset demo'}).click();
@@ -72,4 +73,22 @@ test('UX-05 mobile undecided objective preserves draft and reflows',async({page}
  await page.getByRole('button',{name:'Record voluntary path and review request'}).click();
  await expect(page.getByText('Review request recorded (sample)')).toBeVisible();
  await expect(page.getByText('UNRESOLVED',{exact:true})).toBeVisible();
+});
+
+test('fictional amounts distinguish unknown, invalid and zero',async({page})=>{
+ await page.setViewportSize({width:320,height:760});
+ await openProfile(page);
+ const assets=page.getByLabel('Total assets (SGD)',{exact:true});
+ await expect(assets).toBeEditable();
+ await page.getByRole('checkbox',{name:'I don’t know total assets yet'}).uncheck();
+ await assets.fill('-1');
+ await expect(assets).toHaveAttribute('aria-invalid','true');
+ await page.getByRole('button',{name:'Review applicability'}).click();
+ await expect(page.locator('.setup [role=alert]')).toContainText('Enter valid sample amounts');
+ await assets.fill('0');
+ await page.getByRole('button',{name:'Review applicability'}).click();
+ await expect(page.getByText(/SGD\s*0\.00 · sample only, not verified/)).toBeVisible();
+ await expect(page.getByText('Revenue evidence is missing.')).toBeVisible();
+ await expect(page.getByText('Unresolved',{exact:true})).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
 });
