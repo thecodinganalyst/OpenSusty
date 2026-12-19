@@ -1,6 +1,6 @@
 # Emission factor research
 
-RES-04 (#96), F10 (#62), GAP-04. No dataset is authorized or downloaded. See [source evaluation v0.1](source-evaluation.md), [candidate versioning/selection contract](../methodologies/emission-factor-management.md), and [synthetic desk cases](selection-cases.md). Source-check evidence only; data steward, licensing and practitioner decisions remain pending.
+RES-04 (#96), F10 (#62), GAP-04. One historical EMA dataset has been privately acquired for evaluation only; see [draft PR #128](https://github.com/thecodinganalyst/OpenSusty/pull/128). No production factor is authorized. See [source evaluation v0.1](source-evaluation.md), [candidate versioning/selection contract](../methodologies/emission-factor-management.md), and [synthetic desk cases](selection-cases.md). Source-check evidence only; data steward, licensing and practitioner decisions remain pending.
 
 ## Source register template
 | Dataset/release ID | Publisher, title, edition, release date, source URL, retrieved | Geography, activity/unit, gas/GWP basis, validity | License URL, use/redistribution decision | Status/reviewer |
@@ -16,3 +16,4 @@ Rights are separate for internal use, ingestion, redistribution, commercial use 
 - [Artifact rights worksheet](source-rights-review-v1.md)
 - [Singapore Scope 1 source shortlist](singapore-scope-1-source-shortlist-v1.md)
 - [Acquisition and versioning design](factor-acquisition-and-versioning-v1.md)
+- [Singapore-first catalogue decision and intake queue](singapore-first-catalogue-v1.md) (SG-CAT/v1; specific current-file rights and steward approval pending)
