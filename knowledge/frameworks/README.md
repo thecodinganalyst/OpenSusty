@@ -15,3 +15,5 @@ For each source capture publisher, document title, version, effective date, juri
 See the [knowledge base](../README.md) and [record template](../templates/research-record.md). The [initial findings](initial-findings.md) remain a preliminary historical review. Add source-specific folders (`acra/`, `sgx/`, `ghg-protocol/`, `ifrs-s1/`, `ifrs-s2/`, `gri/`) as deliverables are produced. Record exact editions and clauses, document authority and rights, and link candidate rules and validation evidence; no production rule derives from this index.
 
 - [Singapore ACRA/SGX primary-source research record v0.3](singapore-initial-review.md) — RES-02 (#94); source-checked, not an approved applicability rule set.
+
+- [Framework-neutral climate evidence handoff v1](neutral-evidence-handoff-v1.md) — original evidence design and synthetic cases; no licensed framework integration.
