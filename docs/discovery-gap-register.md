@@ -89,3 +89,7 @@ GAP-04: [SG-CAT/v1](../knowledge/emission-factors/singapore-first-catalogue-v1.m
 ## Private open-factor intake evidence (2026-12-19)
 
 GAP-04: [RES-04 intake v1](../knowledge/emission-factors/open-factor-evaluation-intake-v1.md) ([PR #140](https://github.com/thecodinganalyst/OpenSusty/pull/140), merged) supersedes the earlier no-new-acquisition posture for specifically authorized private evaluation. EMA SES 2026 and DESNZ 2026 originals verified, 8,803 offline staged records (1,705 missing), no selectable factors or runtime database import. Source-specific row rights, quality, geographic/period applicability, GWP and practitioner decisions remain gates. All 14 gaps remain open; public prototype remains synthetic-only.
+
+## Singapore activity and EMA reconciliation (2026-12-20)
+
+GAP-03/04/08: [SG-COV/v1](../knowledge/emission-factors/singapore-activity-coverage-v1.md), [EF-MAP/v1](../knowledge/emission-factors/supplementary-source-mapping-v1.md), [EMA-REC/v1 and PRAC-SG/v1](../knowledge/emission-factors/ema-series-reconciliation-v1.md) (merged #143) — 12 priority activity-method rows, 1 local staged/7 reference/4 evidence, zero approved, 12,055 staged records across private packages, historical series-definition difference documented but exact cutover/revision causes unresolved. Actual independent practitioner, rights and steward decisions required. Keep all 14 gaps open; no production or public dataset.

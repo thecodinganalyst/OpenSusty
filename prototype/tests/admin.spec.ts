@@ -1,0 +1,21 @@
+import {test,expect} from '@playwright/test';
+test('synthetic admin lifecycle and access denials',async({page})=>{
+ await page.goto('./');
+ await page.getByLabel('Preview as').selectOption('Tenant admin');
+ const click=async(name:string)=>page.getByRole('button',{name}).click();
+ await click('Remove sample administrator');
+ await expect(page.getByRole('status')).toContainText('last administrator');
+ await click('Issue sample invitation');await click('Expire sample invitation');await click('Simulate verified acceptance');
+ await expect(page.getByRole('status')).toContainText('pending invitation');
+ await click('Enable partner provider');await click('Revoke workforce source');
+ await expect(page.getByText('Partner SSO: Reviewer')).toBeVisible();
+ await expect(page.getByText('Workforce SSO: No effective grants')).toBeVisible();
+ await page.getByLabel('Preview as').selectOption('Platform admin');
+ await click('Try opening unassigned evidence');
+ await expect(page.getByRole('status')).toContainText('Denied');
+ await click('Provision sample tenant');
+ await expect(page.getByRole('status')).toContainText('provisioned');
+ await click('Reset demo');
+ await page.getByLabel('Preview as').selectOption('Tenant admin');
+ await expect(page.getByText('Invitation: none.')).toBeVisible();
+});

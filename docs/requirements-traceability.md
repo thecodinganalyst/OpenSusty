@@ -74,3 +74,7 @@ No new canonical scenario IDs or executed test coverage claim.
 ## Private open-factor intake evidence (2026-12-19)
 
 [RES-04 intake v1](../knowledge/emission-factors/open-factor-evaluation-intake-v1.md) (merged #140): F10/PB-07, #96/#62/#98, GHG-13/14/15/17, GAP-04. Three exact original artifact digests; 63 EMA and 8,740 UK source IDs staged, including 1,705 missing values. Offline integrity, FK and repeat-count checks are not executable application scenario coverage. No new canonical IDs; 124 draft specifications unchanged.
+
+## Singapore activity and series reconciliation evidence (2026-12-20)
+
+[EF-MAP/v1](../knowledge/emission-factors/supplementary-source-mapping-v1.md), [SG-COV/v1](../knowledge/emission-factors/singapore-activity-coverage-v1.md), [EMA-REC/v1 / PRAC-SG/v1](../knowledge/emission-factors/ema-series-reconciliation-v1.md) (merged #143): F10/F11/F12/PB-07; #96/#62/#97/#98/#91; GHG-01/05/07–10/13–17/18; GAP-03/04/08. Seven EF-MAP, six SG-COV and six EMA-REC supplemental desk cases; private structural checks do not establish executable application coverage. No change to 124 canonical draft specifications or production gates.

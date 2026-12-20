@@ -52,3 +52,7 @@ These are desk cases, not executable application tests or canonical IDs. Cross-r
 2. Steward checks every relevant row against source release, original decimals, units, geography, coverage, missing values, quality and eligible year; exact transformation/row IDs and import checks under #62.
 3. Scope 2 method/practitioner confirms actual source boundary, gas coverage, electricity method, missing-year and contractual instrument treatment (#98/#91). No approval inferred from this owner decision.
 4. Independent reconciliation #102 remains provisional; no #96/#3 closure or new canonical acceptance count. No changes to application, UX, infrastructure, production or paid services; USD20 ceiling unchanged.
+
+## Subsequent evidence — 2026-12-20
+
+[SG-COV-E01](singapore-activity-coverage-v1.md) records the private comparison to separately acquired SES 2026 T2.3; [EMA-REC/v1](ema-series-reconciliation-v1.md) now distinguishes documented older CDM method from current weighted net-generation method, with no proven exact changeover or revision cause. Preserve both releases and original units; legacy OM candidate not automatically equivalent to GEF. This updates earlier source-lead status only; no shared/export rights, independent row-method verification, approved factor or production import. Owner declines provider enquiries.
