@@ -10,3 +10,7 @@
 ## U-02: Financial amounts could not be entered
 
 The owner expected editable revenue and asset amounts rather than pre-filled sample-evidence choices. Replace both with fictional SGD inputs and a separate unknown option. Zero is valid, not missing. The amounts are not evidence, do not leave the session, and cannot turn the unresolved applicability state into a legal determination. Retest with unknown revenue and a zero or decimal asset amount; confirm both the displayed basis and unresolved status. Owner retest pending.
+
+## U-03: Reporting objectives were limited to a voluntary inventory
+
+Support multiple reporting reasons with an Other option and undecided drafts. A selected regulatory reason is user intent, not a finding that a law applies. Owner retest pending.

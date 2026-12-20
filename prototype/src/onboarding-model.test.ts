@@ -2,6 +2,7 @@ import {describe,it,expect} from 'vitest';
 import {initialSetup,setupTransition,applicability,currentRequest,staleRequest,validSampleAmount} from './onboarding-model';
 
 const open=()=>setupTransition(setupTransition(setupTransition(initialSetup(),'Coordinator',{type:'sign-in',valid:true}),'Coordinator',{type:'invite',valid:true}),'Coordinator',{type:'workspace',permitted:true});
+const voluntary=()=>setupTransition(open(),'Coordinator',{type:'objective',value:'voluntary',selected:true});
 describe('UX-05 mock onboarding',()=>{
  it('distinguishes unknown and zero from invalid amounts',()=>{
   for(const v of [null,'0','1,200,000.50','1000000'])expect(validSampleAmount(v)).toBe(true);
@@ -36,22 +37,34 @@ describe('UX-05 mock onboarding',()=>{
   expect(applicability(sample)).toBe('UNRESOLVED');
  });
  it('keeps prior review request immutable and reopens changed facts',()=>{
-  const profile=open();
+  const profile=voluntary();
   const first=setupTransition(setupTransition(profile,'Coordinator',{type:'profile-next'}),'Coordinator',{type:'request'});
-  expect(currentRequest(first)?.revision).toBe(1);
+  expect(currentRequest(first)?.revision).toBe(2);
   const edited=setupTransition(setupTransition(first,'Coordinator',{type:'edit'}),'Coordinator',{type:'fact',field:'assets',value:'0'});
   expect(staleRequest(edited)).toBe(true);
   expect(edited.requests[0].facts.assets).toBeNull();
   expect(applicability(edited)).toBe('UNRESOLVED');
   const second=setupTransition(setupTransition(edited,'Coordinator',{type:'profile-next'}),'Coordinator',{type:'request'});
-  expect(second.requests.map(r=>r.revision)).toEqual([1,2]);
+  expect(second.requests.map(r=>r.revision)).toEqual([2,3]);
   expect(staleRequest(second)).toBe(false);
   expect(initialSetup().requests).toEqual([]);
  });
+ it('keeps overlapping objectives in the historical request without deciding applicability',()=>{
+  let profile=open();
+  for(const value of ['statutory','customer','other'] as const)profile=setupTransition(profile,'Coordinator',{type:'objective',value,selected:true});
+  profile=setupTransition(profile,'Coordinator',{type:'other-objective',value:'Fictional community request'});
+  const request=setupTransition(setupTransition(profile,'Coordinator',{type:'profile-next'}),'Coordinator',{type:'request'});
+  expect(request.requests[0].facts.objectives).toEqual(['statutory','customer','other']);
+  expect(request.requests[0].facts.otherObjective).toBe('Fictional community request');
+  expect(applicability(request)).toBe('UNRESOLVED');
+  const edited=setupTransition(setupTransition(request,'Coordinator',{type:'edit'}),'Coordinator',{type:'objective',value:'other',selected:false});
+  expect(edited.facts.otherObjective).toBe('');
+  expect(edited.requests[0].facts.objectives).toContain('other');
+ });
  it('lets undecided users save without implying voluntary decision',()=>{
-  const undecided=setupTransition(open(),'Coordinator',{type:'objective',value:'undecided'});
+  const undecided=open();
   const review=setupTransition(undecided,'Coordinator',{type:'profile-next'});
-  expect(()=>setupTransition(review,'Coordinator',{type:'request'})).toThrow('voluntary');
-  expect(setupTransition(review,'Coordinator',{type:'save'}).savedRevision).toBe(2);
+  expect(()=>setupTransition(review,'Coordinator',{type:'request'})).toThrow('at least one');
+  expect(setupTransition(review,'Coordinator',{type:'save'}).savedRevision).toBe(1);
  });
 });
