@@ -1,7 +1,7 @@
 import {useState,useRef,type ReactNode} from 'react';
 import {Status} from './components';
 import {company,type Role} from './model';
-import {steps,setupTransition,currentRequest,staleRequest,applicability,type Setup,validSampleAmount,type SampleAmount,type Objective} from './onboarding-model';
+import {steps,setupTransition,currentRequest,staleRequest,applicability,type Setup,validSampleAmount,type SampleAmount,objectives} from './onboarding-model';
 
 type Action = Parameters<typeof setupTransition>[2];
 const evidenceLabel=(value:SampleAmount)=>value===null?'Unknown — evidence missing':!validSampleAmount(value)?'Sample amount not entered or invalid':new Intl.NumberFormat('en-SG',{style:'currency',currency:'SGD',currencyDisplay:'code'}).format(Number(value.replace(/,/g,'')))+' · sample only, not verified';
@@ -21,7 +21,7 @@ function FactsSummary({state}:{state:Setup}){
   <div><dt>Reporting cycle</dt><dd>FY2026 · 1 Jan – 31 Dec 2026</dd></div>
   <div><dt>Revenue (SGD)</dt><dd>{evidenceLabel(state.facts.revenue)}</dd></div>
   <div><dt>Total assets (SGD)</dt><dd>{evidenceLabel(state.facts.assets)}</dd></div>
-  <div><dt>Reporting objective</dt><dd>{state.facts.objective==='voluntary'?'Voluntary climate inventory':'Not decided'}</dd></div>
+  <div><dt>Reporting objective</dt><dd>{objectives.filter(([id])=>state.facts.objectives.includes(id)).map(([,label])=>label).join('; ')||'Not decided'}{state.facts.otherObjective&&<span> ({state.facts.otherObjective})</span>}</dd></div>
  </dl>;
 }
 export function Onboarding({state,role,onChange,onExit}:{
@@ -30,7 +30,7 @@ export function Onboarding({state,role,onChange,onExit}:{
  const [error,setError]=useState('');
  const [message,setMessage]=useState('');
  const heading=useRef<HTMLHeadingElement>(null);
- const objective=useRef<HTMLSelectElement>(null);
+ const objective=useRef<HTMLInputElement>(null);
  const index=steps.findIndex(s=>s.id===state.step);
  const transition=(action:Action,exit=false,focusObjective=false)=>{
   try{
@@ -62,8 +62,11 @@ export function Onboarding({state,role,onChange,onExit}:{
     <div className="setup-fields">
      <AmountInput field="revenue" label="Revenue" value={state.facts.revenue} change={value=>transition({type:'fact',field:'revenue',value})}/>
      <AmountInput field="assets" label="Total assets" value={state.facts.assets} change={value=>transition({type:'fact',field:'assets',value})}/>
-     <label htmlFor="setup-objective">Reporting objective</label>
-     <select ref={objective} id="setup-objective" value={state.facts.objective} onChange={e=>transition({type:'objective',value:e.target.value as Objective})}><option value="voluntary">Voluntary climate inventory</option><option value="undecided">Not decided — explore obligations first</option></select>
+     <fieldset className="setup-option" style={{minInlineSize:0}}><legend>Reporting objectives</legend>
+      <p>Select all that apply. If you’re not sure yet, leave them unchecked. This records why you’re reporting; it does not determine your obligations.</p>
+      {objectives.map(([id,label],i)=><label className="check" key={id}><input ref={i===0?objective:undefined} type="checkbox" checked={state.facts.objectives.includes(id)} onChange={e=>transition({type:'objective',value:id,selected:e.target.checked})}/>{label}</label>)}
+      {state.facts.objectives.includes('other')&&<><label htmlFor="setup-other-objective">Other reason (optional, fictional only)</label><input id="setup-other-objective" maxLength={120} value={state.facts.otherObjective} onChange={e=>transition({type:'other-objective',value:e.target.value})}/></>}
+     </fieldset>
     </div>
     <div className="actions">{button('Review applicability',{type:'profile-next'})}<button className="secondary" onClick={save}>Save draft and exit</button></div></>;break;
   case 'applicability':
@@ -75,11 +78,11 @@ export function Onboarding({state,role,onChange,onExit}:{
      <li>{state.facts.assets===null?'Asset evidence is missing.':'Assets are fictional sample evidence; verify basis and period.'}</li>
      <li>Rule edition, entity classification, applicability dates and any relief or exemption remain subject to review.</li>
     </ul><p>Draft planning only. No regulatory rules are evaluated in this prototype.</p></section>
-    {state.facts.objective==='undecided'&&<p>Not ready to choose an objective? Save your draft and come back later. To try the voluntary demo, change the reporting objective first. Your reporting obligations will still be unresolved.</p>}
-    <div className="actions">{state.facts.objective==='voluntary'?<>{button('Record voluntary path and review request',{type:'request'})}{button('Edit profile',{type:'edit'},true)}</>:<button onClick={()=>transition({type:'edit'},false,true)}>Change reporting objective</button>}<button className="secondary" onClick={save}>Save draft and exit</button></div></>;break;
+    {state.facts.objectives.length===0&&<p>Not ready to choose an objective? Save your draft and come back later. Choose one or more reasons to record a sample review request. Your reporting obligations will still be unresolved.</p>}
+    <div className="actions">{state.facts.objectives.length>0?<>{button('Record sample review request',{type:'request'})}{button('Edit profile',{type:'edit'},true)}</>:<button onClick={()=>transition({type:'edit'},false,true)}>Choose reporting objectives</button>}<button className="secondary" onClick={save}>Save draft and exit</button></div></>;break;
   case 'summary':
    body=<><Status tone="info">Review request recorded (sample)</Status> <Status tone="warning">{applicability(state)}</Status>
-    <p>Voluntary inventory can proceed as a design walkthrough. This does not confirm exemption, a statutory obligation or compliance.</p>
+    <p>Your reporting reasons have been recorded for this walkthrough. This does not confirm exemption, a statutory obligation or compliance.</p>
     <FactsSummary state={state}/>
     <div className="setup-option"><h3>Review history</h3><ul>{state.requests.map(r=><li key={r.revision}>Revision {r.revision} — {r.revision===state.revision?'Current review request':'Superseded; retained for history'} · Unresolved</li>)}</ul></div>
     <div className="actions"><button onClick={onExit}>Return to overview</button>{button('Edit profile',{type:'edit'},true)}</div></>;break;
