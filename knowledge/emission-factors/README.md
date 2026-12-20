@@ -24,3 +24,5 @@ Rights are separate for internal use, ingestion, redistribution, commercial use 
 - [Supplementary source intake and method mapping v1](supplementary-source-mapping-v1.md) — actual private NZ 2026.2 intake and validation, Australian/US lead dispositions, Singapore-first candidate mapping.
 
 - [Singapore activity coverage and gap register v1](singapore-activity-coverage-v1.md) — local primary-source boundaries, 12 prioritized activity/method rows, candidate validation and outstanding evidence.
+
+- [EMA series reconciliation and practitioner decision supplement v1](ema-series-reconciliation-v1.md) — historical CDM vs current grid evidence, candidate version/selection controls, six synthetic checks and outstanding reviews.

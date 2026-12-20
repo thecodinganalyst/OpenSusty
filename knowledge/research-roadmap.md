@@ -38,3 +38,7 @@ Owner authorized acquisition of freely reusable datasets for private evaluation.
 ## Singapore activity coverage priority — 2026-12-19
 
 Owner confirmed Singapore-first; pause broad country acquisitions. [SG-COV/v1](emission-factors/singapore-activity-coverage-v1.md) records 12 prioritized Scope 1/2 activity-method rows (1 local staged, 7 reference, 4 evidence pathways, none approved), six synthetic cases and Scope 3 screening gaps. #96: private exact EMA series mapping and narrow combustion/refrigerant row triage recorded; next reconcile historical series definitions and obtain method/rights decisions; #97/#98/#91 practitioner review, #102/#128 evidence reconciliation. Foreign libraries only for actual geography or explicitly accepted proxy. No new issues, provider enquiries, paid services, public data or production change. Preserve UX-13/owner resumption and existing gates.
+
+## EMA series reconciliation — 2026-12-20
+
+[EMA-REC/v1](emission-factors/ema-series-reconciliation-v1.md) establishes documented legacy CDM versus current generation-weighted methodology distinction; no confirmed cutover or complete year-by-year revision explanation. Six desk cases and PRAC-SG/v1 review supplement; #96/#98 retain rights/method/period gates, #91 review open. Resolve through eligible existing evidence, no provider contact or expansion; public prototype synthetic only.
