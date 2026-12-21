@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {initialPlan,planTransition,key,gaps,currentPlan,planStale} from './plan-model';
+import {initialPlan,planTransition,key,gaps,currentPlan,planStale,suggestion} from './plan-model';
 import {initialSetup} from './onboarding-model';
 import {initialRecord,submit,review} from './model';
 
@@ -8,12 +8,47 @@ describe('UX-06 plan simulation',()=>{
  it('keeps missing evidence unresolved and lenses independent',()=>{
   let p=initialPlan();
   expect(()=>planTransition(p,setup,'Coordinator',{type:'disposition',topic:'Climate',lens:'Impact',value:'propose screened out'})).toThrow(/Missing evidence/);
+  for(const index of [0,1] as const)p=planTransition(p,setup,'Coordinator',{type:'answer',topic:'Climate',lens:'Impact',index,value:'no'});
   p=planTransition(p,setup,'Coordinator',{type:'evidence',topic:'Climate',lens:'Impact',value:'sample'});
   p=planTransition(p,setup,'Coordinator',{type:'disposition',topic:'Climate',lens:'Impact',value:'propose screened out'});
   expect(p.facts.screenings[key('Climate','Financial')].disposition).toBe('unresolved');
   expect(gaps(p,setup,record).map(g=>g.id)).toContain('electricity');
   p=planTransition(p,setup,'Coordinator',{type:'evidence',topic:'Climate',lens:'Impact',value:'missing'});
   expect(p.facts.screenings[key('Climate','Impact')].disposition).toBe('unresolved');
+ });
+ it('suggests further assessment without auto-deciding and resets evidence when answers change',()=>{
+  let p=initialPlan();
+  const k=key('Water','Financial');
+  p=planTransition(p,setup,'Coordinator',{type:'answer',topic:'Water',lens:'Financial',index:0,value:'yes'});
+  expect(suggestion(p.facts.screenings[k])).toBe('further assessment');
+  expect(p.facts.screenings[k].disposition).toBe('unresolved');
+  p=planTransition(p,setup,'Coordinator',{type:'evidence',topic:'Water',lens:'Financial',value:'sample'});
+  expect(()=>planTransition(p,setup,'Coordinator',{type:'disposition',topic:'Water',lens:'Financial',value:'propose screened out'})).toThrow();
+  p=planTransition(p,setup,'Coordinator',{type:'disposition',topic:'Water',lens:'Financial',value:'further assessment'});
+  p=planTransition(p,setup,'Coordinator',{type:'answer',topic:'Water',lens:'Financial',index:0,value:'unknown'});
+  expect(p.facts.screenings[k]).toEqual({answers:['unknown','unanswered'],evidence:'missing',disposition:'unresolved'});
+  expect(suggestion(p.facts.screenings[k])).toBe('unresolved');
+ });
+ it('archives each annual review, opens fresh evidence and leaves prior snapshots unchanged',()=>{
+  const k=key('Climate','Impact');
+  let p=initialPlan();
+  p=planTransition(p,setup,'Coordinator',{type:'answer',topic:'Climate',lens:'Impact',index:0,value:'yes'});
+  p=planTransition(p,setup,'Coordinator',{type:'evidence',topic:'Climate',lens:'Impact',value:'sample'});
+  p=planTransition(p,setup,'Coordinator',{type:'disposition',topic:'Climate',lens:'Impact',value:'further assessment'});
+  p=planTransition(p,setup,'Coordinator',{type:'request'});
+  const old=p;
+  p=planTransition(p,setup,'Coordinator',{type:'next-materiality-year'});
+  expect(p.facts.materialityYear).toBe(2027);
+  expect(p.facts.materialityHistory[0].screenings[k].disposition).toBe('further assessment');
+  expect(p.facts.screenings[k]).toEqual({answers:['unanswered','unanswered'],evidence:'missing',disposition:'unresolved'});
+  expect(planStale(p,setup)).toBe(true);
+  expect(old.history[0].facts.materialityYear).toBe(2026);
+  p=planTransition(p,setup,'Coordinator',{type:'answer',topic:'Climate',lens:'Impact',index:0,value:'no'});
+  expect(p.facts.materialityHistory[0].screenings[k].answers[0]).toBe('yes');
+  p=planTransition(p,setup,'Coordinator',{type:'next-materiality-year'});
+  expect(p.facts.materialityHistory.map(h=>h.year)).toEqual([2026,2027]);
+  expect(p.facts.materialityYear).toBe(2028);
+  expect(initialPlan().facts.materialityHistory).toEqual([]);
  });
  it('retains snapshots and reopens review on boundary or profile change',()=>{
   const original=planTransition(initialPlan(),setup,'Coordinator',{type:'request'});

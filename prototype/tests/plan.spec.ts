@@ -6,6 +6,8 @@ test('UX-06 independent lenses, source limits, revisions, role denial and reset'
  await page.getByRole('button',{name:'Screen topics'}).click();
  await expect(page.getByLabel('Impact disposition')).toHaveValue('unresolved');
  await expect(page.getByLabel('Impact disposition').locator('option[value="propose screened out"]')).toBeDisabled();
+ await page.getByLabel('Do your operations use electricity, fuel or refrigerants that may contribute to emissions?').selectOption('no');
+ await page.getByLabel('Could your products, transport or suppliers contribute to climate impacts?').selectOption('no');
  await page.getByLabel('Impact evidence').selectOption('sample');
  await page.getByLabel('Impact disposition').selectOption('propose screened out');
  await expect(page.getByLabel('Financial disposition')).toHaveValue('unresolved');
@@ -60,4 +62,35 @@ test('UX-06 plan reflows, keyboard controls and electricity handoff retains othe
  await expect(page.getByText('December electricity coverage',{exact:true})).toHaveCount(0);
  await expect(page.getByText('Purchased thermal energy / process sources',{exact:true})).toBeVisible();
  await expect(page.getByText('Reporting obligations',{exact:true})).toBeVisible();
+});
+
+test('guided materiality annual review preserves prior answers and starts unresolved',async({page})=>{
+ await page.setViewportSize({width:320,height:850});
+ await page.goto('/#plan');
+ await page.getByRole('button',{name:'Screen topics'}).click();
+ const answer=page.getByLabel('Do your operations use electricity, fuel or refrigerants that may contribute to emissions?');
+ await answer.selectOption('yes');
+ await expect(page.getByText('Investigate further — at least one answer is Yes.',{exact:false})).toBeVisible();
+ await expect(page.getByLabel('Impact disposition')).toHaveValue('unresolved');
+ await page.getByLabel('Impact evidence').selectOption('sample');
+ await expect(page.getByLabel('Impact disposition').locator('option[value="propose screened out"]')).toBeDisabled();
+ await page.getByLabel('Impact disposition').selectOption('further assessment');
+ await page.getByRole('button',{name:'Start FY2027 materiality review'}).click();
+ await expect(page.getByRole('heading',{name:'FY2027 review'})).toBeVisible();
+ await expect(answer).toHaveValue('unanswered');
+ await expect(page.getByLabel('Impact evidence')).toHaveValue('missing');
+ await expect(page.getByLabel('Impact disposition')).toHaveValue('unresolved');
+ await expect(page.getByText('FY2026 answer: Yes (reference only)',{exact:true})).toBeVisible();
+ await expect(page.getByText('Previous proposal: further assessment; not carried forward as a decision.',{exact:true})).toBeVisible();
+ await answer.selectOption('unknown');
+ await expect(page.getByLabel('Impact disposition').locator('option[value="propose screened out"]')).toBeDisabled();
+ await page.getByText('Previous annual reviews (1)',{exact:true}).click();
+ await page.getByText(/FY2026 · archived draft/).click();
+ await expect(page.getByText('Climate / Impact',{exact:true})).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+ await page.getByRole('button',{name:'Reset demo'}).click();
+ await page.getByRole('button',{name:'Review reporting plan'}).click();
+ await page.getByRole('button',{name:'Screen topics'}).click();
+ await expect(page.getByRole('heading',{name:'FY2026 review'})).toBeVisible();
+ await expect(page.getByText(/Previous annual reviews/)).toHaveCount(0);
 });
