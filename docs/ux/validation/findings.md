@@ -14,3 +14,7 @@ The owner expected editable revenue and asset amounts rather than pre-filled sam
 ## U-03: Reporting objectives were limited to a voluntary inventory
 
 Support multiple reporting reasons with an Other option and undecided drafts. A selected regulatory reason is user intent, not a finding that a law applies. Owner retest pending.
+
+## U-04: Revenue and asset amount readability
+
+Owner requested thousands separators in both editable SGD amounts. Format valid values for display on blur and restore ungrouped digits on focus, without changing stored facts or revision solely for display. Preserve malformed values for validation and unknown vs zero. Owner also asked whether high financial amounts should select a reporting objective; discussion only, no automatic statutory classification or objective changes authorized. Owner retest pending.

@@ -97,3 +97,26 @@ test('fictional amounts distinguish unknown, invalid and zero',async({page})=>{
  await expect(page.getByText('Unresolved',{exact:true})).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
 });
+
+test('amounts display thousands separators without changing objectives or review revision',async({page})=>{
+ await page.setViewportSize({width:320,height:760});
+ await openProfile(page);
+ const revenue=page.getByLabel('Revenue (SGD)',{exact:true});
+ const assets=page.getByLabel('Total assets (SGD)',{exact:true});
+ await revenue.fill('1234567890.50');
+ await assets.fill('500000000');
+ await assets.blur();
+ await expect(revenue).toHaveValue('1,234,567,890.50');
+ await expect(assets).toHaveValue('500,000,000');
+ await expect(page.getByRole('checkbox',{name:'Statutory or listing requirement'})).not.toBeChecked();
+ await expect(page.getByText('Draft not saved · revision 3')).toBeVisible();
+ await revenue.focus();
+ await expect(revenue).toHaveValue('1234567890.50');
+ await revenue.blur();
+ await expect(revenue).toHaveValue('1,234,567,890.50');
+ await expect(page.getByText('Draft not saved · revision 3')).toBeVisible();
+ await page.getByRole('button',{name:'Review applicability'}).click();
+ await expect(page.getByText('Unresolved',{exact:true})).toBeVisible();
+ await expect(page.getByText('Not ready to choose an objective?',{exact:false})).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+});

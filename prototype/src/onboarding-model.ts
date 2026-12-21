@@ -5,6 +5,15 @@ export type SampleAmount = string | null;
 export const validSampleAmount = (value:SampleAmount):boolean => value===null||
  /^(?:[0-9]{1,13}|[0-9]{1,3}(?:,[0-9]{3}){1,4})(?:\.[0-9]{1,2})?$/.test(value.trim()) &&
  value.trim().replace(/,/g,'').split('.')[0].length<=13;
+// Display only: preserve every decimal digit and never turn invalid input into a valid amount.
+export const displaySampleAmount = (value:SampleAmount,editing=false):string => {
+ if(value===null)return '';
+ if(!validSampleAmount(value))return value;
+ const raw=value.trim().replace(/,/g,'');
+ if(editing)return raw;
+ const [whole,fraction]=raw.split('.');
+ return whole.replace(/\B(?=(\d{3})+(?!\d))/g,',')+(fraction===undefined?'':'.'+fraction);
+};
 export const objectives = [
  ['statutory','Statutory or listing requirement'],
  ['group','Parent company or group reporting'],

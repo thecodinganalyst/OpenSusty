@@ -1,16 +1,17 @@
 import {useState,useRef,type ReactNode} from 'react';
 import {Status} from './components';
 import {company,type Role} from './model';
-import {steps,setupTransition,currentRequest,staleRequest,applicability,type Setup,validSampleAmount,type SampleAmount,objectives} from './onboarding-model';
+import {steps,setupTransition,currentRequest,staleRequest,applicability,type Setup,validSampleAmount,displaySampleAmount,type SampleAmount,objectives} from './onboarding-model';
 
 type Action = Parameters<typeof setupTransition>[2];
 const evidenceLabel=(value:SampleAmount)=>value===null?'Unknown — evidence missing':!validSampleAmount(value)?'Sample amount not entered or invalid':new Intl.NumberFormat('en-SG',{style:'currency',currency:'SGD',currencyDisplay:'code'}).format(Number(value.replace(/,/g,'')))+' · sample only, not verified';
 function AmountInput({field,label,value,change}:{field:'revenue'|'assets';label:string;value:SampleAmount;change:(value:SampleAmount)=>void}){
+ const [editing,setEditing]=useState(false);
  const id='setup-'+field, invalid=value!==null&&value.trim()!==''&&!validSampleAmount(value);
  return <div className="setup-option">
   <label htmlFor={id}>{label} (SGD)</label>
-  <input id={id} type="text" inputMode="decimal" maxLength={21} value={value??''} aria-invalid={invalid||undefined} aria-describedby={id+'-hint'} onChange={e=>change(e.target.value===''?null:e.target.value)}/>
-  <p id={id+'-hint'} className="field-hint">{invalid?'Use a non-negative amount with up to two decimal places.':'Fictional figures only. For example, 1200000 or 1,200,000.00.'}</p>
+  <input id={id} type="text" inputMode="decimal" maxLength={21} value={displaySampleAmount(value,editing)} onFocus={()=>setEditing(true)} onBlur={()=>setEditing(false)} aria-invalid={invalid||undefined} aria-describedby={id+'-hint'} onChange={e=>change(e.target.value===''?null:e.target.value)}/>
+  <p id={id+'-hint'} className="field-hint">{invalid?'Use a non-negative amount with up to two decimal places.':'Fictional figures only. Thousands separators appear when you leave the field.'}</p>
   <label><input type="checkbox" checked={value===null} onChange={e=>change(e.target.checked?null:'')}/> I don’t know {field==='assets'?'total assets':'revenue'} yet</label>
  </div>;
 }
