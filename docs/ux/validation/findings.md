@@ -18,3 +18,7 @@ Support multiple reporting reasons with an Other option and undecided drafts. A 
 ## U-04: Revenue and asset amount readability
 
 Owner requested thousands separators in both editable SGD amounts. Format valid values for display on blur and restore ungrouped digits on focus, without changing stored facts or revision solely for display. Preserve malformed values for validation and unknown vs zero. Owner also asked whether high financial amounts should select a reporting objective; discussion only, no automatic statutory classification or objective changes authorized. Owner retest pending.
+
+## U-05: Guided materiality questions and annual reassessment
+
+Owner accepted guided topic-specific questions and requested annual review support. Prototype distinguishes impact and financial questions, explains suggestions without automatic dispositions, and retains previous-year draft responses read-only while requiring fresh current-year evidence/proposals. Annual rollover is confined to the materiality demo; no full reporting cycle switch or real data. Owner retest pending, #121.

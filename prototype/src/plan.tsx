@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import {Status} from './components';
-import {topics,lenses,key,gaps,planTransition,currentPlan,planStale,type Plan,type PlanFacts,type Screening,type Disposition,type Lens,type Topic} from './plan-model';
+import {topics,lenses,key,gaps,planTransition,currentPlan,planStale,questions,suggestion,canPropose,type Answer,type Plan,type PlanFacts,type Screening,type Disposition,type Lens,type Topic} from './plan-model';
 import {company,summary,type Role,type RecordState} from './model';
 import type {Setup} from './onboarding-model';
 
@@ -29,7 +29,7 @@ export function ReportingPlan({plan,setup,record,role,onChange,navigate}:Props){
  const state=planStale(plan,setup)?'Review reopened':currentPlan(plan,setup)?'Sample review requested':'Draft';
  const go=(s:Section)=>{setSection(s);setMessage('');setError('');};
  return <div className="planning">
-  <p className="sub">Prepare the first reporting cycle · 1 Jan – 31 Dec 2026</p>
+  <p className="sub">FY2026 sample reporting plan · annual materiality review demonstrated separately</p>
   <div className="notice"><div><strong>Plan revision {plan.revision}</strong><p>{state} · Profile revision {setup.revision}. Review is simulated; no regulatory or practitioner decision.</p></div><Status tone="warning">{state}</Status></div>
   <div className="plan-nav" role="group" aria-label="Reporting plan sections">{sections.map(s=><button key={s} className={s===section?'':'secondary'} aria-pressed={s===section} onClick={()=>go(s)}>{s}</button>)}</div>
   {section==='Checklist'&&<section className="panel"><h2>Plan checklist</h2>
@@ -38,17 +38,24 @@ export function ReportingPlan({plan,setup,record,role,onChange,navigate}:Props){
    <p>Edition, applicability and licensing unresolved. Selecting an objective does not remove requirements.</p>
    <ul className="plan-list">
     <li><strong>Organisation and applicability</strong><Status tone="warning">Unresolved</Status><p>Coordinator / compliance review</p><button className="secondary" onClick={()=>navigate('onboarding')}>Review organisation setup</button></li>
-    <li><strong>Materiality screening</strong><Status tone="warning">{count}/12 proposed dispositions</Status><p>Coordinator and finance reviewer · consultation missing</p><button className="secondary" onClick={()=>go('Materiality')}>Screen topics</button></li>
+    <li><strong>Materiality screening · FY{plan.facts.materialityYear}</strong><Status tone="warning">{count}/12 proposed dispositions</Status><p>Coordinator and finance reviewer · consultation missing</p><button className="secondary" onClick={()=>go('Materiality')}>Screen topics</button></li>
     <li><strong>Boundary and source register</strong><Status tone="warning">{plan.facts.control==='unknown'?'Control unknown':'Proposed only'}</Status><p>Coordinator / practitioner · source completeness unconfirmed</p><button className="secondary" onClick={()=>go('Boundary & sources')}>Review sources</button></li>
     <li><strong>Data definitions and responsibilities</strong><Status tone="warning">Review required</Status><p>Diesel L, electricity kWh · sample definition v1; mapping unapproved. {record.assignee} · December request due {record.due} (sample).</p><button className="secondary" onClick={()=>navigate('tasks')}>View data requests</button></li>
     <li><strong>Outstanding gaps</strong><Status tone="warning">{pending.length} open</Status><button className="secondary" onClick={()=>go('Gap register')}>View gaps</button></li>
    </ul>
    <button onClick={()=>change({type:'request'})} disabled={!!currentPlan(plan,setup)}>Record sample plan review request</button>
-   <h3>Review history</h3>{plan.history.length===0?<p>No request recorded.</p>:<ul>{plan.history.map(h=><li key={h.revision+':'+h.profileRevision}>Plan r{h.revision} / profile r{h.profileRevision} — {h===currentPlan(plan,setup)?'Current request':'Historical request'} · {h.facts.control} · {h.facts.framework}</li>)}</ul>}
+   <h3>Review history</h3>{plan.history.length===0?<p>No request recorded.</p>:<ul>{plan.history.map(h=><li key={h.revision+':'+h.profileRevision}>Plan r{h.revision} / profile r{h.profileRevision} — {h===currentPlan(plan,setup)?'Current request':'Historical request'} · {h.facts.control} · {h.facts.framework} · materiality FY{h.facts.materialityYear}</li>)}</ul>}
   </section>}
-  {section==='Materiality'&&<section className="panel"><h2>Materiality screening</h2><p>Screen candidate topics, not a full materiality assessment. Evidence and dispositions are separate for impact and financial lenses.</p>
-   <label htmlFor="topic">Topic</label><select id="topic" value={topic} onChange={e=>setTopic(e.target.value as Topic)}>{topics.map(t=><option key={t}>{t}</option>)}</select>
-   <div className="plan-columns">{lenses.map(l=><LensCard key={l} lens={l} topic={topic} screening={plan.facts.screenings[key(topic,l)]} change={change}/>)}</div>
+  {section==='Materiality'&&<section className="panel"><h2>Materiality screening</h2>
+   <div className="setup-option"><div className="setup-heading"><h3>FY{plan.facts.materialityYear} review</h3><Status tone="warning">{count}/12 proposed dispositions</Status></div>
+   <p>Review each reporting period and whenever significant changes occur. Answer the questions using fictional information. Suggestions are not materiality determinations.</p>
+   <p className="field-hint">Starting the next year keeps the current year's answers and proposals as read-only history and opens a fresh questionnaire. The rest of the demo (inventory, boundaries and reporting) remains FY2026.</p>
+   <button className="secondary" onClick={()=>change({type:'next-materiality-year'})}>Start FY{plan.facts.materialityYear+1} materiality review</button>
+   {plan.facts.materialityHistory.length>0&&<details><summary>Previous annual reviews ({plan.facts.materialityHistory.length})</summary>{plan.facts.materialityHistory.map(h=><details key={h.year}><summary>FY{h.year} · archived draft · plan r{h.planRevision} / profile r{h.profileRevision}</summary><ul>{topics.flatMap(t=>lenses.map(l=>{const prior=h.screenings[key(t,l)];return <li key={key(t,l)}><strong>{t} / {l}</strong> — {prior.disposition}; {prior.evidence==='sample'?'sample note':'evidence missing'}<ul>{questions[t][l].map((q,i)=><li key={q}>{q} <strong>{answerLabel(prior.answers[i])}</strong></li>)}</ul></li>}))}</ul></details>)}</details>}
+   </div>
+   <p>Assess both perspectives separately. Choose a topic to answer its specific questions; a positive answer suggests looking further, while uncertainty stays open.</p>
+   <label htmlFor="topic">Topic</label><select id="topic" value={topic} onChange={e=>setTopic(e.target.value as Topic)}>{topics.map(t=><option key={t} value={t}>{t} ({lenses.filter(l=>plan.facts.screenings[key(t,l)].disposition!=='unresolved').length}/2 proposed)</option>)}</select>
+   <div className="plan-columns">{lenses.map(l=><LensCard key={l} lens={l} topic={topic} screening={plan.facts.screenings[key(topic,l)]} prior={plan.facts.materialityHistory[plan.facts.materialityHistory.length-1]?.screenings[key(topic,l)]} priorYear={plan.facts.materialityHistory[plan.facts.materialityHistory.length-1]?.year} change={change}/>)}</div>
    <p><Status tone="warning">Consultation missing</Status> Stakeholder impacts, severity, likelihood, finance horizon and reviewer input remain unverified. Even a proposed screened-out climate topic cannot remove inventory requests or obligations.</p>
   </section>}
   {section==='Boundary & sources'&&<section className="panel"><h2>Boundary & source register</h2><dl className="setup-facts"><div><dt>Entity</dt><dd>{company}</dd></div><div><dt>Site</dt><dd>Singapore office (sample)</dd></div><div><dt>Boundary revision</dt><dd>Plan r{plan.revision} · draft</dd></div><div><dt>Cycle</dt><dd>FY2026</dd></div></dl>
@@ -66,11 +73,15 @@ export function ReportingPlan({plan,setup,record,role,onChange,navigate}:Props){
   <p role="status" className="feedback">{message}</p><p role="alert" className="feedback error">{error}</p>
  </div>;
 }
-function LensCard({lens,topic,screening,change}:{lens:Lens;topic:Topic;screening:Screening;change:(a:Parameters<typeof planTransition>[3])=>void}){
- const id=lens.toLowerCase();
+const answerLabel=(answer:Answer)=>({'unanswered':'Not answered','unknown':'Not sure','yes':'Yes','no':'No'}[answer]);
+function LensCard({lens,topic,screening,prior,priorYear,change}:{lens:Lens;topic:Topic;screening:Screening;prior?:Screening;priorYear?:number;change:(a:Parameters<typeof planTransition>[3])=>void}){
+ const id=lens.toLowerCase(), recommended=suggestion(screening);
  return <div className="setup-option"><h3>{lens==='Impact'?'Impact on people and environment':'Financial risks and opportunities'}</h3>
- <p>{lens==='Impact'?'Sample operational impact prompt · affected stakeholders and severity unknown.':'Sample business risk prompt · cash flow and time horizon unknown.'}</p>
+ <p>{lens==='Impact'?'Consider effects on people and the environment.':'Consider possible effects on costs, revenue, financing and business continuity.'}</p>
+ {questions[topic][lens].map((q,i)=><div key={q}><label htmlFor={id+'-answer-'+i}>{q}</label>{prior&&<p className="field-hint">FY{priorYear} answer: {answerLabel(prior.answers[i])} (reference only)</p>}<select id={id+'-answer-'+i} value={screening.answers[i]} onChange={e=>change({type:'answer',topic,lens,index:i as 0|1,value:e.target.value as Answer})}><option value="unanswered">Choose an answer</option><option value="yes">Yes</option><option value="no">No</option><option value="unknown">Not sure</option></select></div>)}
+ {prior&&<p className="field-hint">Previous proposal: {prior.disposition}; not carried forward as a decision.</p>}
+ <p><strong>Suggestion: </strong>{recommended==='further assessment'?'Investigate further — at least one answer is Yes.':recommended==='review low relevance'?'Review possible low relevance — both answers are No; confirm with evidence.':'More information needed — a response is missing or uncertain.'}</p>
  <label htmlFor={id+'-evidence'}>{lens} evidence</label><select id={id+'-evidence'} value={screening.evidence} onChange={e=>change({type:'evidence',topic,lens,value:e.target.value as Screening['evidence']})}><option value="missing">Missing — unresolved</option><option value="sample">Sample preliminary note</option></select>
- <label htmlFor={id+'-disposition'}>{lens} disposition</label><select id={id+'-disposition'} value={screening.disposition} onChange={e=>change({type:'disposition',topic,lens,value:e.target.value as Disposition})}><option value="unresolved">Unresolved</option><option value="further assessment" disabled={screening.evidence==='missing'}>Identify for further assessment</option><option value="propose screened out" disabled={screening.evidence==='missing'}>Propose screened out (review needed)</option></select>
- <p>{screening.evidence==='missing'?'No evidence; no decision.':screening.disposition==='propose screened out'?'Sample rationale: preliminary note suggests low relevance; evidence incomplete and review required.':'Sample rationale: preliminary note warrants review; no determination.'}</p><Status tone="warning">{screening.disposition}</Status></div>;
+ <label htmlFor={id+'-disposition'}>{lens} disposition</label><select id={id+'-disposition'} value={screening.disposition} onChange={e=>change({type:'disposition',topic,lens,value:e.target.value as Disposition})}><option value="unresolved">Unresolved</option><option value="further assessment" disabled={!canPropose(screening,'further assessment')}>Identify for further assessment</option><option value="propose screened out" disabled={!canPropose(screening,'propose screened out')}>Propose screened out (review needed)</option></select>
+ <p>{screening.evidence==='missing'?'No evidence; no decision. Changing an answer resets the evidence and proposal.':screening.disposition==='propose screened out'?'Sample rationale: preliminary note suggests low relevance; evidence incomplete and review required.':'Sample rationale: preliminary note warrants review; no determination.'}</p><Status tone="warning">{screening.disposition}</Status></div>;
 }
