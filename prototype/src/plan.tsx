@@ -120,7 +120,7 @@ export function MaterialityReview({plan,setup,role,access,onChange}:{plan:Plan;s
  const items=topics.flatMap(topic=>lenses.map(lens=>({topic,lens,screening:plan.facts.screenings[key(topic,lens)]}))).filter(x=>activeAssessment(x.screening,setup.revision)?.status==='submitted');
  return <section className="panel"><h2>Materiality review · FY{plan.facts.materialityYear}</h2><p>Review fictional submissions independently. A sample confirmation does not establish regulatory materiality, approval of a framework or permission to omit reporting.</p>
  {items.length===0?<p>No current assessment awaiting review.</p>:items.map(({topic,lens,screening})=>{const event=activeAssessment(screening,setup.revision)!;return <ReviewAssessmentCard key={key(topic,lens)+event.planRevision} {...{topic,lens,event}} decide={(decision,note)=>{try{onChange(planTransition(plan,setup,role,{type:'review-assessment',topic,lens,decision,note,submittedRevision:event.planRevision,access}));setError('');}catch(e){setError((e as Error).message);}}}/>;})}
- <p role="alert" className="feedback error">{error}</p></section>;
+ {error&&<p role="alert" className="feedback error">{error}</p>}</section>;
 }
 function ReviewAssessmentCard({topic,lens,event,decide}:{topic:Topic;lens:Lens;event:AssessmentEvent;decide:(d:'confirmed'|'returned',note:string)=>void}){
  const [note,setNote]=useState(''),id='review-'+key(topic,lens);
