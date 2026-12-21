@@ -60,7 +60,7 @@ export function planTransition(plan:Plan,setup:Setup,role:Role,action:Action):Pl
   }
   case 'evidence': {
    const k=key(action.topic,action.lens),old=f.screenings[k];
-   return update({...f,screenings:{...f.screenings,[k]:{evidence:action.value,disposition:old.evidence===action.value?old.disposition:'unresolved'}}});
+   return update({...f,screenings:{...f.screenings,[k]:{...old,evidence:action.value,disposition:old.evidence===action.value?old.disposition:'unresolved'}}});
   }
   case 'disposition': {
    const k=key(action.topic,action.lens),old=f.screenings[k];
