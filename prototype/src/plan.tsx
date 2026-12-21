@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import {Status} from './components';
-import {topics,lenses,key,gaps,planTransition,currentPlan,planStale,questions,suggestion,canPropose,type Answer,type Plan,type PlanFacts,type Screening,type Disposition,type Lens,type Topic} from './plan-model';
+import {topics,lenses,key,gaps,planTransition,currentPlan,planStale,questions,suggestion,canPropose,activeAssessment,emptyAssessment,assessmentReady,outcomeLabel,type AssessmentFields,type AssessmentEvent,type Answer,type Plan,type PlanFacts,type Screening,type Disposition,type Lens,type Topic} from './plan-model';
 import {company,summary,type Role,type RecordState} from './model';
 import type {Setup} from './onboarding-model';
 
@@ -26,6 +26,7 @@ export function ReportingPlan({plan,setup,record,role,onChange,navigate}:Props){
  };
  const pending=gaps(plan,setup,record);
  const count=Object.values(plan.facts.screenings).filter(x=>x.disposition!=='unresolved').length;
+ const confirmed=Object.values(plan.facts.screenings).filter(x=>activeAssessment(x,setup.revision)?.status==='confirmed').length;
  const state=planStale(plan,setup)?'Review reopened':currentPlan(plan,setup)?'Sample review requested':'Draft';
  const go=(s:Section)=>{setSection(s);setMessage('');setError('');};
  return <div className="planning">
@@ -38,7 +39,7 @@ export function ReportingPlan({plan,setup,record,role,onChange,navigate}:Props){
    <p>Edition, applicability and licensing unresolved. Selecting an objective does not remove requirements.</p>
    <ul className="plan-list">
     <li><strong>Organisation and applicability</strong><Status tone="warning">Unresolved</Status><p>Coordinator / compliance review</p><button className="secondary" onClick={()=>navigate('onboarding')}>Review organisation setup</button></li>
-    <li><strong>Materiality screening · FY{plan.facts.materialityYear}</strong><Status tone="warning">{count}/12 proposed dispositions</Status><p>Coordinator and finance reviewer · consultation missing</p><button className="secondary" onClick={()=>go('Materiality')}>Screen topics</button></li>
+    <li><strong>Materiality assessment · FY{plan.facts.materialityYear}</strong><Status tone="warning">{count}/12 proposed screening outcomes</Status><p>Coordinator and assigned reviewer · actual consultation missing</p><button className="secondary" onClick={()=>go('Materiality')}>Screen topics</button></li>
     <li><strong>Boundary and source register</strong><Status tone="warning">{plan.facts.control==='unknown'?'Control unknown':'Proposed only'}</Status><p>Coordinator / practitioner · source completeness unconfirmed</p><button className="secondary" onClick={()=>go('Boundary & sources')}>Review sources</button></li>
     <li><strong>Data definitions and responsibilities</strong><Status tone="warning">Review required</Status><p>Diesel L, electricity kWh · sample definition v1; mapping unapproved. {record.assignee} · December request due {record.due} (sample).</p><button className="secondary" onClick={()=>navigate('tasks')}>View data requests</button></li>
     <li><strong>Outstanding gaps</strong><Status tone="warning">{pending.length} open</Status><button className="secondary" onClick={()=>go('Gap register')}>View gaps</button></li>
@@ -46,17 +47,17 @@ export function ReportingPlan({plan,setup,record,role,onChange,navigate}:Props){
    <button onClick={()=>change({type:'request'})} disabled={!!currentPlan(plan,setup)}>Record sample plan review request</button>
    <h3>Review history</h3>{plan.history.length===0?<p>No request recorded.</p>:<ul>{plan.history.map(h=><li key={h.revision+':'+h.profileRevision}>Plan r{h.revision} / profile r{h.profileRevision} — {h===currentPlan(plan,setup)?'Current request':'Historical request'} · {h.facts.control} · {h.facts.framework} · materiality FY{h.facts.materialityYear}</li>)}</ul>}
   </section>}
-  {section==='Materiality'&&<section className="panel"><h2>Materiality screening</h2>
-   <div className="setup-option"><div className="setup-heading"><h3>FY{plan.facts.materialityYear} review</h3><Status tone="warning">{count}/12 proposed dispositions</Status></div>
-   <p>Review each reporting period and whenever significant changes occur. Answer the questions using fictional information. Suggestions are not materiality determinations.</p>
-   <p className="field-hint">Starting the next year keeps the current year's answers and proposals as read-only history and opens a fresh questionnaire. The rest of the demo (inventory, boundaries and reporting) remains FY2026.</p>
+  {section==='Materiality'&&<section className="panel"><h2>Materiality assessment</h2>
+   <div className="setup-option"><div className="setup-heading"><h3>FY{plan.facts.materialityYear} review</h3><Status tone="warning">{count}/12 proposed screening outcomes</Status></div>
+   <p>{confirmed}/12 sample outcomes confirmed by reviewer. Actual materiality and reporting requirements remain unresolved.</p>{confirmed>0&&<ul>{topics.flatMap(t=>lenses.flatMap(l=>{const a=activeAssessment(plan.facts.screenings[key(t,l)],setup.revision);return a?.status==='confirmed'?[<li key={key(t,l)}>{t} / {l}: sample {a.fields.outcome} — planning reference only</li>]:[];}))}</ul>}<p>Review each reporting period and whenever significant changes occur. Answer the questions using fictional information. Suggestions are not materiality determinations.</p>
+   <p className="field-hint">Starting the next year keeps the current year's answers, assessments and review decisions as read-only history and opens a fresh questionnaire. The rest of the demo (inventory, boundaries and reporting) remains FY2026.</p>
    <button className="secondary" onClick={()=>change({type:'next-materiality-year'})}>Start FY{plan.facts.materialityYear+1} materiality review</button>
-   {plan.facts.materialityHistory.length>0&&<details><summary>Previous annual reviews ({plan.facts.materialityHistory.length})</summary>{plan.facts.materialityHistory.map(h=><details key={h.year}><summary>FY{h.year} · archived draft · plan r{h.planRevision} / profile r{h.profileRevision}</summary><ul>{topics.flatMap(t=>lenses.map(l=>{const prior=h.screenings[key(t,l)];return <li key={key(t,l)}><strong>{t} / {l}</strong> — {prior.disposition}; {prior.evidence==='sample'?'sample note':'evidence missing'}<ul>{questions[t][l].map((q,i)=><li key={q}>{q} <strong>{answerLabel(prior.answers[i])}</strong></li>)}</ul></li>}))}</ul></details>)}</details>}
+   {plan.facts.materialityHistory.length>0&&<details><summary>Previous annual reviews ({plan.facts.materialityHistory.length})</summary>{plan.facts.materialityHistory.map(h=><details key={h.year}><summary>FY{h.year} · archived draft · plan r{h.planRevision} / profile r{h.profileRevision}</summary><ul>{topics.flatMap(t=>lenses.map(l=>{const prior=h.screenings[key(t,l)];return <li key={key(t,l)}><strong>{t} / {l}</strong> — {outcomeLabel(prior.disposition)}; {prior.evidence==='sample'?'sample note':'evidence missing'}<ul>{questions[t][l].map((q,i)=><li key={q}>{q} <strong>{answerLabel(prior.answers[i])}</strong></li>)}</ul>{prior.assessment&&<><p>Archived detailed assessment draft</p><AssessmentSummary fields={prior.assessment.fields}/><AssessmentHistory events={prior.assessment.history}/></>}</li>}))}</ul></details>)}</details>}
    </div>
-   <p>Assess both perspectives separately. Choose a topic to answer its specific questions; a positive answer suggests looking further, while uncertainty stays open.</p>
+   <p>1. Screen topics → 2. Complete detailed assessment → 3. Request independent sample review. Confirmed sample outcomes inform planning only; nothing is automatically excluded.</p><p>Assess both perspectives separately. Choose a topic to answer its specific questions; a positive answer suggests looking further, while uncertainty stays open.</p>
    <label htmlFor="topic">Topic</label><select id="topic" value={topic} onChange={e=>setTopic(e.target.value as Topic)}>{topics.map(t=><option key={t} value={t}>{t} ({lenses.filter(l=>plan.facts.screenings[key(t,l)].disposition!=='unresolved').length}/2 proposed)</option>)}</select>
-   <div className="plan-columns">{lenses.map(l=><LensCard key={l} lens={l} topic={topic} screening={plan.facts.screenings[key(topic,l)]} prior={plan.facts.materialityHistory[plan.facts.materialityHistory.length-1]?.screenings[key(topic,l)]} priorYear={plan.facts.materialityHistory[plan.facts.materialityHistory.length-1]?.year} change={change}/>)}</div>
-   <p><Status tone="warning">Consultation missing</Status> Stakeholder impacts, severity, likelihood, finance horizon and reviewer input remain unverified. Even a proposed screened-out climate topic cannot remove inventory requests or obligations.</p>
+   <div className="plan-columns">{lenses.map(l=><LensCard key={l} lens={l} topic={topic} screening={plan.facts.screenings[key(topic,l)]} profileRevision={setup.revision} prior={plan.facts.materialityHistory[plan.facts.materialityHistory.length-1]?.screenings[key(topic,l)]} priorYear={plan.facts.materialityHistory[plan.facts.materialityHistory.length-1]?.year} change={change}/>)}</div>
+   <p><Status tone="warning">Consultation missing</Status> Actual stakeholder impacts, severity, likelihood, finance horizon and practitioner input remain unverified. Even a proposed screened-out climate topic cannot remove inventory requests or obligations.</p>
   </section>}
   {section==='Boundary & sources'&&<section className="panel"><h2>Boundary & source register</h2><dl className="setup-facts"><div><dt>Entity</dt><dd>{company}</dd></div><div><dt>Site</dt><dd>Singapore office (sample)</dd></div><div><dt>Boundary revision</dt><dd>Plan r{plan.revision} · draft</dd></div><div><dt>Cycle</dt><dd>FY2026</dd></div></dl>
    <label htmlFor="control">Control evidence</label><select id="control" value={plan.facts.control} onChange={e=>change({type:'control',value:e.target.value as PlanFacts['control']})}><option value="unknown">Unknown — further evidence needed</option><option value="sample operational control">Sample operational control proposal</option></select>
@@ -74,14 +75,54 @@ export function ReportingPlan({plan,setup,record,role,onChange,navigate}:Props){
  </div>;
 }
 const answerLabel=(answer:Answer)=>({'unanswered':'Not answered','unknown':'Not sure','yes':'Yes','no':'No'}[answer]);
-function LensCard({lens,topic,screening,prior,priorYear,change}:{lens:Lens;topic:Topic;screening:Screening;prior?:Screening;priorYear?:number;change:(a:Parameters<typeof planTransition>[3])=>void}){
+function LensCard({lens,topic,screening,prior,priorYear,change,profileRevision}:{lens:Lens;topic:Topic;screening:Screening;profileRevision:number;prior?:Screening;priorYear?:number;change:(a:Parameters<typeof planTransition>[3])=>void}){
  const id=lens.toLowerCase(), recommended=suggestion(screening);
  return <div className="setup-option"><h3>{lens==='Impact'?'Impact on people and environment':'Financial risks and opportunities'}</h3>
  <p>{lens==='Impact'?'Consider effects on people and the environment.':'Consider possible effects on costs, revenue, financing and business continuity.'}</p>
  {questions[topic][lens].map((q,i)=><div key={q}><label htmlFor={id+'-answer-'+i}>{q}</label>{prior&&<p className="field-hint">FY{priorYear} answer: {answerLabel(prior.answers[i])} (reference only)</p>}<select id={id+'-answer-'+i} value={screening.answers[i]} onChange={e=>change({type:'answer',topic,lens,index:i as 0|1,value:e.target.value as Answer})}><option value="unanswered">Choose an answer</option><option value="yes">Yes</option><option value="no">No</option><option value="unknown">Not sure</option></select></div>)}
- {prior&&<p className="field-hint">Previous proposal: {prior.disposition}; not carried forward as a decision.</p>}
+ {prior&&<p className="field-hint">Previous proposal: {outcomeLabel(prior.disposition)}; not carried forward as a decision.</p>}
  <p><strong>Suggestion: </strong>{recommended==='further assessment'?'Investigate further — at least one answer is Yes.':recommended==='review low relevance'?'Review possible low relevance — both answers are No; confirm with evidence.':'More information needed — a response is missing or uncertain.'}</p>
- <label htmlFor={id+'-evidence'}>{lens} evidence</label><select id={id+'-evidence'} value={screening.evidence} onChange={e=>change({type:'evidence',topic,lens,value:e.target.value as Screening['evidence']})}><option value="missing">Missing — unresolved</option><option value="sample">Sample preliminary note</option></select>
- <label htmlFor={id+'-disposition'}>{lens} disposition</label><select id={id+'-disposition'} value={screening.disposition} onChange={e=>change({type:'disposition',topic,lens,value:e.target.value as Disposition})}><option value="unresolved">Unresolved</option><option value="further assessment" disabled={!canPropose(screening,'further assessment')}>Identify for further assessment</option><option value="propose screened out" disabled={!canPropose(screening,'propose screened out')}>Propose screened out (review needed)</option></select>
- <p>{screening.evidence==='missing'?'No evidence; no decision. Changing an answer resets the evidence and proposal.':screening.disposition==='propose screened out'?'Sample rationale: preliminary note suggests low relevance; evidence incomplete and review required.':'Sample rationale: preliminary note warrants review; no determination.'}</p><Status tone="warning">{screening.disposition}</Status></div>;
+ <label htmlFor={id+'-evidence'}>{lens} supporting evidence</label><select id={id+'-evidence'} value={screening.evidence} onChange={e=>change({type:'evidence',topic,lens,value:e.target.value as Screening['evidence']})}><option value="missing">Missing — unresolved</option><option value="sample">Sample preliminary note</option></select>
+ <label htmlFor={id+'-disposition'}>{lens} proposed screening outcome</label><select id={id+'-disposition'} value={screening.disposition} onChange={e=>change({type:'disposition',topic,lens,value:e.target.value as Disposition})}><option value="unresolved">Unresolved</option><option value="further assessment" disabled={!canPropose(screening,'further assessment')}>Identify for further assessment</option><option value="propose screened out" disabled={!canPropose(screening,'propose screened out')}>Propose as low relevance (review needed)</option></select>
+ <p>{screening.evidence==='missing'?'No evidence; no decision. Changing an answer resets the evidence and proposal.':screening.disposition==='propose screened out'?'Sample rationale: preliminary note suggests low relevance; evidence incomplete and review required.':'Sample rationale: preliminary note warrants review; no determination.'}</p><Status tone="warning">{outcomeLabel(screening.disposition)}</Status><DetailedAssessment lens={lens} topic={topic} screening={screening} profileRevision={profileRevision} change={change}/></div>;
+}
+
+function AssessmentSummary({fields}:{fields:AssessmentFields}){
+ return <dl className="setup-facts"><div><dt>Significance</dt><dd>{fields.significance||'Not assessed'}</dd></div><div><dt>Likelihood</dt><dd>{fields.likelihood||'Not assessed'}</dd></div><div><dt>Context</dt><dd>{fields.context||'Missing'}</dd></div><div><dt>Consultation</dt><dd>{fields.consultation||'Missing'}</dd></div><div><dt>Rationale and evidence</dt><dd>{fields.rationale||'Missing'}</dd></div><div><dt>Proposed outcome</dt><dd>{fields.outcome||'Unresolved'}</dd></div></dl>;
+}
+function AssessmentHistory({events}:{events:AssessmentEvent[]}){
+ return events.length>0?<details><summary>Assessment history ({events.length})</summary>{events.map((e,i)=><details key={i}><summary>Sample {e.status} · submitted plan r{e.planRevision} / profile r{e.profileRevision}</summary><AssessmentSummary fields={e.fields}/>{e.note&&<p>Reviewer rationale: {e.note}</p>}</details>)}</details>:null;
+}
+function DetailedAssessment({lens,topic,screening,profileRevision,change}:{lens:Lens;topic:Topic;screening:Screening;profileRevision:number;change:(a:Parameters<typeof planTransition>[3])=>void}){
+ const a=screening.assessment??emptyAssessment(),active=activeAssessment(screening,profileRevision),id=lens.toLowerCase()+'-detail',impact=lens==='Impact';
+ const field=(field:keyof AssessmentFields,value:string)=>change({type:'assessment',topic,lens,field,value});
+ const select=(f:keyof AssessmentFields,label:string,options:string[]) => <div><label htmlFor={id+'-'+f}>{lens} {label}</label><select id={id+'-'+f} value={a.fields[f]} onChange={e=>field(f,e.target.value)}><option value="">Choose an answer</option>{options.map(x=><option key={x}>{x}</option>)}</select></div>;
+ const note=(f:keyof AssessmentFields,label:string,placeholder:string)=><div><label htmlFor={id+'-'+f}>{lens} {label}</label><textarea id={id+'-'+f} rows={3} maxLength={500} value={a.fields[f]} placeholder={placeholder} onChange={e=>field(f,e.target.value)}/></div>;
+ return <details><summary>Detailed {lens.toLowerCase()} assessment{active?' · sample '+active.status:''}</summary>
+ {screening.disposition==='unresolved'?<p>Record supporting evidence and a screening outcome first.</p>:<>
+ <p>Use fictional notes only. These are prompts for judgment, not an approved scoring method.</p>
+ {select('significance',impact?'severity or scale':'financial significance',['low','moderate','high'])}
+ {select('likelihood','likelihood',['unlikely','possible','likely','actual'])}
+ {note('context',impact?'affected people, scope and reversibility':'time horizon, risk or opportunity',impact?'Example: affected workers, scale, ability to remedy':'Example: short, medium or long term; costs or revenue')}
+ {note('consultation',impact?'stakeholder consultation':'finance consultation','Example: fictional people consulted and findings')}
+ {note('rationale','evidence and rationale','Example: sample records and why they support the proposed outcome')}
+ {select('outcome','proposed assessment outcome',['material','not material'])}
+ {active&&<p><Status tone="warning">Sample {active.status}</Status>{active.note?' '+active.note:''}</p>}
+ {!active&&a.active&&<p>Profile changed; previous review is historical. Revalidate the notes before requesting review.</p>}
+ <button className="secondary" disabled={!assessmentReady(screening)||active?.status==='submitted'||active?.status==='confirmed'} onClick={()=>change({type:'submit-assessment',topic,lens})}>Request {lens.toLowerCase()} assessment review</button>
+ <p className="field-hint">All answers and notes required. Changing any input reopens review; no confirmed result changes inventory or disclosure obligations.</p>
+ </>}
+ <AssessmentHistory events={a.history}/></details>;
+}
+export function MaterialityReview({plan,setup,role,access,onChange}:{plan:Plan;setup:Setup;role:Role;access:string;onChange:(p:Plan)=>void}){
+ const [error,setError]=useState('');
+ if(role!=='Reviewer'||access!=='Assigned')return <section className="panel"><h2>Materiality review</h2><p>Assigned independent reviewer only. No assessments available for this access scenario.</p></section>;
+ const items=topics.flatMap(topic=>lenses.map(lens=>({topic,lens,screening:plan.facts.screenings[key(topic,lens)]}))).filter(x=>activeAssessment(x.screening,setup.revision)?.status==='submitted');
+ return <section className="panel"><h2>Materiality review · FY{plan.facts.materialityYear}</h2><p>Review fictional submissions independently. A sample confirmation does not establish regulatory materiality, approval of a framework or permission to omit reporting.</p>
+ {items.length===0?<p>No current assessment awaiting review.</p>:items.map(({topic,lens,screening})=>{const event=activeAssessment(screening,setup.revision)!;return <ReviewAssessmentCard key={key(topic,lens)+event.planRevision} {...{topic,lens,screening,event}} decide={(decision,note)=>{try{onChange(planTransition(plan,setup,role,{type:'review-assessment',topic,lens,decision,note,submittedRevision:event.planRevision,access}));setError('');}catch(e){setError((e as Error).message);}}}/>;})}
+ <p role="alert" className="feedback error">{error}</p></section>;
+}
+function ReviewAssessmentCard({topic,lens,screening,event,decide}:{topic:Topic;lens:Lens;screening:Screening;event:AssessmentEvent;decide:(d:'confirmed'|'returned',note:string)=>void}){
+ const [note,setNote]=useState(''),id='review-'+key(topic,lens);
+ return <div className="setup-option"><h3>{topic} / {lens}</h3><p>{outcomeLabel(screening.disposition)} · sample supporting evidence · plan r{event.planRevision} / profile r{event.profileRevision}</p><ul>{questions[topic][lens].map((q,i)=><li key={q}>{q} — {answerLabel(screening.answers[i])}</li>)}</ul><AssessmentSummary fields={event.fields}/><label htmlFor={id}>Reviewer rationale — {topic} / {lens}</label><textarea id={id} rows={3} maxLength={500} value={note} onChange={e=>setNote(e.target.value)}/><div className="actions"><button disabled={!note.trim()} onClick={()=>decide('confirmed',note)}>Confirm sample outcome</button><button className="secondary" disabled={!note.trim()} onClick={()=>decide('returned',note)}>Return for changes</button></div></div>;
 }

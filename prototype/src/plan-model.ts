@@ -9,7 +9,20 @@ export type Topic=typeof topics[number];
 export type Lens=typeof lenses[number];
 export type Disposition='unresolved'|'further assessment'|'propose screened out';
 export type Answer='unanswered'|'yes'|'no'|'unknown';
-export type Screening={answers:[Answer,Answer];evidence:'missing'|'sample';disposition:Disposition};
+export type AssessmentFields={significance:string;likelihood:string;context:string;consultation:string;rationale:string;outcome:''|'material'|'not material'};
+export type AssessmentEvent={profileRevision:number;planRevision:number;fields:AssessmentFields;status:'submitted'|'confirmed'|'returned';note:string};
+export type Assessment={fields:AssessmentFields;history:AssessmentEvent[];active?:AssessmentEvent};
+export type Screening={answers:[Answer,Answer];evidence:'missing'|'sample';disposition:Disposition;assessment?:Assessment};
+export const emptyAssessment=():Assessment=>({fields:{significance:'',likelihood:'',context:'',consultation:'',rationale:'',outcome:''},history:[]});
+export const assessmentReady=(s:Screening):boolean=>{
+ const f=s.assessment?.fields;
+ return s.evidence==='sample'&&s.disposition!=='unresolved'&&s.answers.every(a=>a==='yes'||a==='no')&&!!f&&
+ ['low','moderate','high'].includes(f.significance)&&['unlikely','possible','likely','actual'].includes(f.likelihood)&&
+ !!f.context.trim()&&!!f.consultation.trim()&&!!f.rationale.trim()&&['material','not material'].includes(f.outcome);
+};
+export const activeAssessment=(s:Screening,profileRevision:number)=>s.assessment?.active?.profileRevision===profileRevision?s.assessment.active:undefined;
+export const outcomeLabel=(d:Disposition)=>d==='further assessment'?'Further assessment':d==='propose screened out'?'Propose as low relevance':'Unresolved';
+const invalidate=(s:Screening):Screening=>s.assessment?{...s,assessment:{...emptyAssessment(),history:s.assessment.history}}:s;
 export const questions:Record<Topic,Record<Lens,readonly [string,string]>>={
  Climate:{Impact:['Do your operations use electricity, fuel or refrigerants that may contribute to emissions?','Could your products, transport or suppliers contribute to climate impacts?'],Financial:['Could energy or carbon costs materially affect your expenses?','Could extreme weather or the transition to lower-carbon activities affect your business?']},
  Water:{Impact:['Do your operations or suppliers use substantial water?','Could water withdrawals or discharges affect ecosystems or communities?'],Financial:['Could water scarcity or disruption affect operations?','Could water prices, treatment costs or new requirements affect finances?']},
@@ -39,20 +52,24 @@ type Action=
  | {type:'next-materiality-year'}
  | {type:'evidence';topic:Topic;lens:Lens;value:Screening['evidence']}
  | {type:'disposition';topic:Topic;lens:Lens;value:Disposition}
+ | {type:'assessment';topic:Topic;lens:Lens;field:keyof AssessmentFields;value:string}
+ | {type:'submit-assessment';topic:Topic;lens:Lens}
+ | {type:'review-assessment';topic:Topic;lens:Lens;decision:'confirmed'|'returned';note:string;submittedRevision:number;access:string}
  | {type:'request'};
 export function planTransition(plan:Plan,setup:Setup,role:Role,action:Action):Plan {
- if(role!=='Coordinator')throw Error('Only the coordinator demo persona can change the reporting plan.');
+ if(action.type==='review-assessment'){if(role!=='Reviewer'||action.access!=='Assigned')throw Error('Assigned independent reviewer only.');}
+ else if(role!=='Coordinator')throw Error('Only the coordinator demo persona can change the reporting plan.');
  const f=plan.facts;
  const update=(facts:PlanFacts):Plan=>JSON.stringify(facts)===JSON.stringify(f)?plan:{...plan,revision:plan.revision+1,facts};
  switch(action.type){
-  case 'framework':return update({...f,framework:action.value});
-  case 'control':return update({...f,control:action.value});
+  case 'framework':return action.value===f.framework?plan:update({...f,framework:action.value,screenings:Object.fromEntries(Object.entries(f.screenings).map(([k,s])=>[k,invalidate(s)]))});
+  case 'control':return action.value===f.control?plan:update({...f,control:action.value,screenings:Object.fromEntries(Object.entries(f.screenings).map(([k,s])=>[k,invalidate(s)]))});
   case 'answer': {
    const k=key(action.topic,action.lens),old=f.screenings[k];
    if(old.answers[action.index]===action.value)return plan;
    const answers:[Answer,Answer]=[...old.answers];
    answers[action.index]=action.value;
-   return update({...f,screenings:{...f.screenings,[k]:{...old,answers,evidence:'missing',disposition:'unresolved'}}});
+   return update({...f,screenings:{...f.screenings,[k]:{...invalidate(old),answers,evidence:'missing',disposition:'unresolved'}}});
   }
   case 'next-materiality-year': {
    const archived:MaterialityArchive={year:f.materialityYear,planRevision:plan.revision,profileRevision:setup.revision,screenings:structuredClone(f.screenings)};
@@ -60,12 +77,32 @@ export function planTransition(plan:Plan,setup:Setup,role:Role,action:Action):Pl
   }
   case 'evidence': {
    const k=key(action.topic,action.lens),old=f.screenings[k];
-   return update({...f,screenings:{...f.screenings,[k]:{...old,evidence:action.value,disposition:old.evidence===action.value?old.disposition:'unresolved'}}});
+   return old.evidence===action.value?plan:update({...f,screenings:{...f.screenings,[k]:{...invalidate(old),evidence:action.value,disposition:'unresolved'}}});
   }
   case 'disposition': {
    const k=key(action.topic,action.lens),old=f.screenings[k];
    if(!canPropose(old,action.value))throw Error(old.evidence==='missing'?'Missing evidence stays unresolved.':'Answer the guided questions before proposing a disposition; positive or uncertain answers cannot be screened out.');
-   return update({...f,screenings:{...f.screenings,[k]:{...old,disposition:action.value}}});
+   return old.disposition===action.value?plan:update({...f,screenings:{...f.screenings,[k]:{...invalidate(old),disposition:action.value}}});
+  }
+  case 'assessment': {
+   const k=key(action.topic,action.lens),old=f.screenings[k],a=old.assessment??emptyAssessment();
+   if(old.disposition==='unresolved'||old.evidence==='missing')throw Error('Complete preliminary screening first.');
+   if(a.fields[action.field]===action.value)return plan;
+   return update({...f,screenings:{...f.screenings,[k]:{...old,assessment:{fields:{...a.fields,[action.field]:action.value},history:a.history}}}});
+  }
+  case 'submit-assessment': {
+   const k=key(action.topic,action.lens),old=f.screenings[k],a=old.assessment;
+   if(!a||!assessmentReady(old))throw Error('Complete both answers, detailed assessment and supporting notes before requesting review.');
+   const active=activeAssessment(old,setup.revision);
+   if(active?.status==='submitted'||active?.status==='confirmed')return plan;
+   const event:AssessmentEvent={profileRevision:setup.revision,planRevision:plan.revision+1,fields:structuredClone(a.fields),status:'submitted',note:''};
+   return update({...f,screenings:{...f.screenings,[k]:{...old,assessment:{...a,active:event,history:[...a.history,event]}}}});
+  }
+  case 'review-assessment': {
+   const k=key(action.topic,action.lens),old=f.screenings[k],a=old.assessment,active=activeAssessment(old,setup.revision);
+   if(!a||active?.status!=='submitted'||active.planRevision!==action.submittedRevision||!action.note.trim())throw Error('Current submitted assessment and reviewer rationale required.');
+   const event:AssessmentEvent={...active,status:action.decision,note:action.note.trim()};
+   return update({...f,screenings:{...f.screenings,[k]:{...old,assessment:{...a,active:event,history:[...a.history,event]}}}});
   }
   case 'request':
    return currentPlan(plan,setup)?plan:{...plan,history:[...plan.history,{revision:plan.revision,profileRevision:setup.revision,facts:structuredClone(f)}]};
@@ -76,8 +113,8 @@ export function gaps(plan:Plan,setup:Setup,record:RecordState):Gap[]{
  const result:Gap[]=[
   {id:'applicability',title:'Reporting obligations',detail:staleRequest(setup)?'Profile changed; request review again.':currentRequest(setup)?'Legal and practitioner review still needed after sample request.':'Confirm profile evidence and request applicability review.',owner:'Coordinator / compliance',next:'onboarding',status:'Unresolved'},
   {id:'boundary',title:'Organisational boundary',detail:plan.facts.control==='unknown'?'Control evidence unknown; boundary unresolved.':'Sample operational control proposal; independent review still required.',owner:'Coordinator / practitioner',next:'plan',status:plan.facts.control==='unknown'?'Unresolved':'Review required'},
-  {id:'screening',title:'Materiality screening decisions',detail:Object.values(plan.facts.screenings).filter(s=>s.disposition==='unresolved').length+' of 12 FY'+plan.facts.materialityYear+' topic/lens dispositions unresolved; all proposals require review.',owner:'Coordinator / reviewer',next:'plan',status:'Unresolved'},
-  {id:'consultation',title:'Stakeholder and finance consultation',detail:'No consultation evidence in sample. Impact and financial lenses need separate review.',owner:'Coordinator / finance reviewer',next:'plan',status:'Missing'},
+  {id:'screening',title:'Materiality screening decisions',detail:Object.values(plan.facts.screenings).filter(s=>s.disposition==='unresolved').length+' of 12 FY'+plan.facts.materialityYear+' topic/lens screening outcomes unresolved; sample assessment review cannot establish actual materiality.',owner:'Coordinator / reviewer',next:'plan',status:'Unresolved'},
+  {id:'consultation',title:'Stakeholder and finance consultation',detail:'Fictional consultation notes only. Actual impact and financial consultation and practitioner review still required.',owner:'Coordinator / finance reviewer',next:'plan',status:'Missing'},
   {id:'unsupported',title:'Purchased thermal energy / process sources',detail:'Applicability not established; method coverage unsupported in this demo. Do not exclude or assume zero.',owner:'Coordinator / practitioner',next:'plan',status:'Unsupported'},
   {id:'scope3',title:'Scope 3 category screening',detail:'All 15 categories require screening; no calculation or exclusion.',owner:'Coordinator',next:'plan',status:'Unresolved'},
   {id:'framework',title:'Disclosure mapping and methods',detail:'Framework edition, definitions, factor approval, market method and disclosure rights require review. No full compliance claim.',owner:'Coordinator / practitioner',next:'plan',status:'Review required'},
