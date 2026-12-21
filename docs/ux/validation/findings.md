@@ -22,3 +22,7 @@ Owner requested thousands separators in both editable SGD amounts. Format valid 
 ## U-05: Guided materiality questions and annual reassessment
 
 Owner accepted guided topic-specific questions and requested annual review support. Prototype distinguishes impact and financial questions, explains suggestions without automatic dispositions, and retains previous-year draft responses read-only while requiring fresh current-year evidence/proposals. Annual rollover is confined to the materiality demo; no full reporting cycle switch or real data. Owner retest pending, #121.
+
+## U-06: Plain-language outcomes and detailed assessment preview
+
+Owner asked what impact and disposition meant and accepted clearer labels, detailed assessment and independent review. Both lens-specific forms require sample consultation, evidence and rationale, explicit proposed outcome, and a current assigned reviewer confirmation or return. Confirmations are demo-only; legal and inventory gaps remain; historical annual reviews keep all snapshots. Owner retest and UX-13 baseline acceptance remain pending.

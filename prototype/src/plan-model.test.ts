@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {initialPlan,planTransition,key,gaps,currentPlan,planStale,suggestion} from './plan-model';
+import {initialPlan,planTransition,key,gaps,currentPlan,planStale,suggestion,activeAssessment,assessmentReady} from './plan-model';
 import {initialSetup} from './onboarding-model';
 import {initialRecord,submit,review} from './model';
 
@@ -75,5 +75,52 @@ describe('UX-06 plan simulation',()=>{
    expect(()=>planTransition(initialPlan(),setup,role,{type:'request'})).toThrow(/Only the coordinator/);
   expect(initialPlan().history).toEqual([]);
   expect(initialPlan().revision).toBe(1);
+ });
+});
+
+describe('detailed sample materiality assessment',()=>{
+ const setup=initialSetup(),record=initialRecord(),topic='Climate',lens='Impact',k=key(topic,lens);
+ const transition=(p:ReturnType<typeof initialPlan>,a:Parameters<typeof planTransition>[3])=>planTransition(p,setup,'Coordinator',a);
+ function draft(){
+  let p=initialPlan();
+  for(const index of [0,1] as const)p=transition(p,{type:'answer',topic,lens,index,value:'yes'});
+  p=transition(p,{type:'evidence',topic,lens,value:'sample'});
+  p=transition(p,{type:'disposition',topic,lens,value:'further assessment'});
+  expect(()=>transition(p,{type:'submit-assessment',topic,lens})).toThrow(/Complete both answers/);
+  for(const [field,value] of Object.entries({significance:'high',likelihood:'actual',context:'sample scale',consultation:'sample consultation',rationale:'sample note',outcome:'material'}) as [keyof import('./plan-model').AssessmentFields,string][])p=transition(p,{type:'assessment',topic,lens,field,value});
+  return p;
+ }
+ it('requires an explicit independent decision on the current revision; retains history and never clears obligations',()=>{
+  const p=draft();
+  expect(assessmentReady(p.facts.screenings[k])).toBe(true);
+  const submitted=transition(p,{type:'submit-assessment',topic,lens});
+  const action={type:'review-assessment',topic,lens,decision:'confirmed',note:'sample independent rationale',submittedRevision:submitted.revision,access:'Assigned'} as const;
+  expect(()=>planTransition(submitted,setup,'Coordinator',action)).toThrow(/Assigned independent/);
+  for(const access of ['Own submission','Other tenant','Revoked','Expired'])expect(()=>planTransition(submitted,setup,'Reviewer',{...action,access})).toThrow();
+  expect(()=>planTransition(submitted,setup,'Reviewer',{...action,note:''})).toThrow();
+  expect(()=>planTransition(submitted,{...setup,revision:2},'Reviewer',action)).toThrow();
+  expect(()=>planTransition(submitted,setup,'Reviewer',{...action,submittedRevision:1})).toThrow();
+  const confirmed=planTransition(submitted,setup,'Reviewer',action);
+  expect(activeAssessment(confirmed.facts.screenings[k],setup.revision)?.status).toBe('confirmed');
+  expect(gaps(confirmed,setup,record).map(g=>g.id)).toEqual(expect.arrayContaining(['applicability','consultation','electricity','scope3']));
+  const edited=transition(confirmed,{type:'assessment',topic,lens,field:'rationale',value:'changed'});
+  expect(activeAssessment(edited.facts.screenings[k],setup.revision)).toBeUndefined();
+  expect(edited.facts.screenings[k].assessment?.history).toHaveLength(2);
+  expect(()=>planTransition(edited,setup,'Reviewer',action)).toThrow();
+  const annual=transition(confirmed,{type:'next-materiality-year'});
+  expect(annual.facts.screenings[k].assessment).toBeUndefined();
+  expect(annual.facts.materialityHistory[0].screenings[k].assessment?.history.at(-1)?.status).toBe('confirmed');
+ });
+ it('returns for changes and invalidates decisions on screening or framework changes',()=>{
+  const submitted=transition(draft(),{type:'submit-assessment',topic,lens});
+  const returned=planTransition(submitted,setup,'Reviewer',{type:'review-assessment',topic,lens,decision:'returned',note:'More detail',submittedRevision:submitted.revision,access:'Assigned'});
+  expect(activeAssessment(returned.facts.screenings[k],setup.revision)?.status).toBe('returned');
+  const edited=transition(returned,{type:'answer',topic,lens,index:0,value:'unknown'});
+  expect(assessmentReady(edited.facts.screenings[k])).toBe(false);
+  expect(edited.facts.screenings[k].assessment?.fields.rationale).toBe('');
+  expect(edited.facts.screenings[k].assessment?.history).toHaveLength(2);
+  expect(edited.facts.screenings[k].assessment?.history[0].answers).toEqual(['yes','yes']);
+  const changed=transition(submitted,{type:'framework',value:'GRI exploration'});
+  expect(activeAssessment(changed.facts.screenings[k],setup.revision)).toBeUndefined();
  });
 });

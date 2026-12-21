@@ -4,7 +4,7 @@ import {roles,screens,canOpen,landing,initialRecord,summary,company,type Role} f
 import {Status,Metric} from './components';
 import {Onboarding} from './onboarding';
 import {initialSetup,currentRequest,staleRequest} from './onboarding-model';
-import {PlanningOverview,ReportingPlan} from './plan';
+import {PlanningOverview,ReportingPlan,MaterialityReview} from './plan';
 import {initialPlan} from './plan-model';
 import {Tasks,Submission,ReviewCollection} from './collection';
 import {Emissions} from './emissions';
@@ -100,7 +100,7 @@ function App(){
      {page==='onboarding'&&<Onboarding state={setup} role={role} onChange={changeSetup} onExit={()=>navigate('overview')}/>}
      {page==='tasks'&&<Tasks record={record} role={role} onChange={changeRecord} navigate={navigate}/>}
      {page==='submit'&&<Submission record={record} role={role} onChange={changeRecord} navigate={navigate} recordFinding={recordFinding}/>}
-     {page==='review'&&<ReviewCollection record={record} role={role} onChange={changeRecord} navigate={navigate} access={reviewAccess} onAccess={setReviewAccess}/>}
+     {page==='review'&&<><ReviewCollection record={record} role={role} onChange={changeRecord} navigate={navigate} access={reviewAccess} onAccess={setReviewAccess}/><MaterialityReview plan={plan} setup={setup} role={role} access={reviewAccess} onChange={changePlan}/></>}
      {page==='emissions'&&emissionsDenied&&<section className="panel"><h2>Evidence unavailable</h2><p>Assignment unavailable.</p><button onClick={()=>navigate(role==='Assurance practitioner'?'audit':'approval')}>Review assignment scenario</button></section>}
      {page==='emissions'&&!emissionsDenied&&<Emissions state={emissions} record={record} role={role} onChange={changeEmissions}/>}
      {page==='approval'&&<Approval state={approval} context={context} role={role} onChange={setApproval} access={role==='Reviewer'?reviewAccess:role==='Management approver'?managementAccess:'Assigned'} onAccess={role==='Reviewer'?setReviewAccess:setManagementAccess} navigate={navigate}/>}
