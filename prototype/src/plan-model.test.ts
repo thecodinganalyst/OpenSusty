@@ -119,6 +119,7 @@ describe('detailed sample materiality assessment',()=>{
   expect(assessmentReady(edited.facts.screenings[k])).toBe(false);
   expect(edited.facts.screenings[k].assessment?.fields.rationale).toBe('');
   expect(edited.facts.screenings[k].assessment?.history).toHaveLength(2);
+  expect(edited.facts.screenings[k].assessment?.history[0].answers).toEqual(['yes','yes']);
   const changed=transition(submitted,{type:'framework',value:'GRI exploration'});
   expect(activeAssessment(changed.facts.screenings[k],setup.revision)).toBeUndefined();
  });

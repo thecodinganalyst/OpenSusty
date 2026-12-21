@@ -10,7 +10,7 @@ export type Lens=typeof lenses[number];
 export type Disposition='unresolved'|'further assessment'|'propose screened out';
 export type Answer='unanswered'|'yes'|'no'|'unknown';
 export type AssessmentFields={significance:string;likelihood:string;context:string;consultation:string;rationale:string;outcome:''|'material'|'not material'};
-export type AssessmentEvent={profileRevision:number;planRevision:number;fields:AssessmentFields;status:'submitted'|'confirmed'|'returned';note:string};
+export type AssessmentEvent={profileRevision:number;planRevision:number;fields:AssessmentFields;answers:[Answer,Answer];evidence:Screening['evidence'];screeningOutcome:Disposition;status:'submitted'|'confirmed'|'returned';note:string};
 export type Assessment={fields:AssessmentFields;history:AssessmentEvent[];active?:AssessmentEvent};
 export type Screening={answers:[Answer,Answer];evidence:'missing'|'sample';disposition:Disposition;assessment?:Assessment};
 export const emptyAssessment=():Assessment=>({fields:{significance:'',likelihood:'',context:'',consultation:'',rationale:'',outcome:''},history:[]});
@@ -95,7 +95,7 @@ export function planTransition(plan:Plan,setup:Setup,role:Role,action:Action):Pl
    if(!a||!assessmentReady(old))throw Error('Complete both answers, detailed assessment and supporting notes before requesting review.');
    const active=activeAssessment(old,setup.revision);
    if(active?.status==='submitted'||active?.status==='confirmed')return plan;
-   const event:AssessmentEvent={profileRevision:setup.revision,planRevision:plan.revision+1,fields:structuredClone(a.fields),status:'submitted',note:''};
+   const event:AssessmentEvent={profileRevision:setup.revision,planRevision:plan.revision+1,fields:structuredClone(a.fields),answers:[...old.answers],evidence:old.evidence,screeningOutcome:old.disposition,status:'submitted',note:''};
    return update({...f,screenings:{...f.screenings,[k]:{...old,assessment:{...a,active:event,history:[...a.history,event]}}}});
   }
   case 'review-assessment': {
