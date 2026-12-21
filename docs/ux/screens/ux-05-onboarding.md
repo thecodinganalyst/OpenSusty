@@ -43,3 +43,7 @@ The [source-checked Singapore research](../../../knowledge/frameworks/singapore-
 - [Unit tests](../../../prototype/src/onboarding-model.test.ts): blocked persona/stage, expired/inaccessible paths, save, unknown/sample facts, immutable revision history, undecided objective.
 - [Browser tests](../../../prototype/tests/onboarding.spec.ts): path failures and success, focus, denied deep link, draft resume, changed facts and reset, narrow 320px layout.
 - Existing contributor/reviewer/coverage/role tests remain required. Specific real authentication, statutory dates, practitioner review, actual accessibility testing and production release acceptance remain open (UX-13, #91 and implementation backlog).
+
+### Financial amount readability (U-04)
+
+Revenue and assets display comma-separated thousands when not focused; focus exposes the ungrouped digits for predictable editing/caret behavior. Preserve decimal precision, missing/invalid/zero distinctions, and existing draft revision on display-only formatting. No objective is automatically selected based on either amount; regulatory applicability stays unresolved. Mobile browser regression retests both fields, revision and undecided status.

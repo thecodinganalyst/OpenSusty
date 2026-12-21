@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {initialSetup,setupTransition,applicability,currentRequest,staleRequest,validSampleAmount} from './onboarding-model';
+import {initialSetup,setupTransition,applicability,currentRequest,staleRequest,validSampleAmount,displaySampleAmount} from './onboarding-model';
 
 const open=()=>setupTransition(setupTransition(setupTransition(initialSetup(),'Coordinator',{type:'sign-in',valid:true}),'Coordinator',{type:'invite',valid:true}),'Coordinator',{type:'workspace',permitted:true});
 const voluntary=()=>setupTransition(open(),'Coordinator',{type:'objective',value:'voluntary',selected:true});
@@ -9,6 +9,15 @@ describe('UX-05 mock onboarding',()=>{
   for(const v of ['','-1','Infinity','1e9','12,00','12.345'])expect(validSampleAmount(v)).toBe(false);
   const state=setupTransition(open(),'Coordinator',{type:'fact',field:'revenue',value:'-1'});
   expect(()=>setupTransition(state,'Coordinator',{type:'profile-next'})).toThrow('valid sample amounts');
+ });
+ it('formats valid sample amounts without changing decimal precision or invalid/unknown values',()=>{
+  for(const [input,display] of [['1200000','1,200,000'],['1234567890123.05','1,234,567,890,123.05'],['1,200,000.50','1,200,000.50'],['0','0'],['0.01','0.01'],['12,00','12,00'],['-1','-1'],['','']] as const)expect(displaySampleAmount(input)).toBe(display);
+  expect(displaySampleAmount(null)).toBe('');
+  expect(displaySampleAmount('1,200,000.50',true)).toBe('1200000.50');
+  const profile=setupTransition(open(),'Coordinator',{type:'fact',field:'revenue',value:'1000000000'});
+  expect(displaySampleAmount(profile.facts.revenue)).toBe('1,000,000,000');
+  expect(profile.facts.objectives).toEqual([]);
+  expect(applicability(profile)).toBe('UNRESOLVED');
  });
  it('does not allow a non-coordinator or stage bypass',()=>{
   expect(()=>setupTransition(initialSetup(),'Platform admin',{type:'sign-in',valid:true})).toThrow();
