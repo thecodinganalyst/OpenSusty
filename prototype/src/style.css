@@ -182,3 +182,7 @@ select[aria-invalid=true] { border:2px solid var(--danger-text); }
 .setup-option textarea { display:block; width:100%; max-width:540px; box-sizing:border-box; font:inherit; color:inherit; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-control); padding:var(--s2); resize:vertical; }
 .setup-option details { margin-top:var(--s3); }
 .setup-option summary { cursor:pointer; font-weight:600; overflow-wrap:anywhere; }
+
+.planning .setup-option { min-width:0; overflow-wrap:anywhere; }
+.planning .setup-option select { max-width:100%; min-width:0; }
+.planning .setup-option button { max-width:100%; margin-top:var(--s2); }

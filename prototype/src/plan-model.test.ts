@@ -9,11 +9,12 @@ describe('UX-06 plan simulation',()=>{
   let p=initialPlan();
   expect(()=>planTransition(p,setup,'Coordinator',{type:'disposition',topic:'Climate',lens:'Impact',value:'propose screened out'})).toThrow(/Missing evidence/);
   for(const index of [0,1] as const)p=planTransition(p,setup,'Coordinator',{type:'answer',topic:'Climate',lens:'Impact',index,value:'no'});
-  p=planTransition(p,setup,'Coordinator',{type:'evidence',topic:'Climate',lens:'Impact',value:'sample'});
+  p=planTransition(p,setup,'Coordinator',{type:'evidence-note',topic:'Climate',lens:'Impact',value:'Sample rationale'});
+  p=planTransition(p,setup,'Coordinator',{type:'link-evidence',topic:'Climate',lens:'Impact',id:'E-1',linked:true});
   p=planTransition(p,setup,'Coordinator',{type:'disposition',topic:'Climate',lens:'Impact',value:'propose screened out'});
   expect(p.facts.screenings[key('Climate','Financial')].disposition).toBe('unresolved');
   expect(gaps(p,setup,record).map(g=>g.id)).toContain('electricity');
-  p=planTransition(p,setup,'Coordinator',{type:'evidence',topic:'Climate',lens:'Impact',value:'missing'});
+  p=planTransition(p,setup,'Coordinator',{type:'link-evidence',topic:'Climate',lens:'Impact',id:'E-1',linked:false});
   expect(p.facts.screenings[key('Climate','Impact')].disposition).toBe('unresolved');
  });
  it('suggests further assessment without auto-deciding and resets evidence when answers change',()=>{
@@ -22,25 +23,27 @@ describe('UX-06 plan simulation',()=>{
   p=planTransition(p,setup,'Coordinator',{type:'answer',topic:'Water',lens:'Financial',index:0,value:'yes'});
   expect(suggestion(p.facts.screenings[k])).toBe('further assessment');
   expect(p.facts.screenings[k].disposition).toBe('unresolved');
-  p=planTransition(p,setup,'Coordinator',{type:'evidence',topic:'Water',lens:'Financial',value:'sample'});
+  p=planTransition(p,setup,'Coordinator',{type:'evidence-note',topic:'Water',lens:'Financial',value:'Sample rationale'});
+  p=planTransition(p,setup,'Coordinator',{type:'link-evidence',topic:'Water',lens:'Financial',id:'E-1',linked:true});
   expect(()=>planTransition(p,setup,'Coordinator',{type:'disposition',topic:'Water',lens:'Financial',value:'propose screened out'})).toThrow();
   p=planTransition(p,setup,'Coordinator',{type:'disposition',topic:'Water',lens:'Financial',value:'further assessment'});
   p=planTransition(p,setup,'Coordinator',{type:'answer',topic:'Water',lens:'Financial',index:0,value:'unknown'});
-  expect(p.facts.screenings[k]).toEqual({answers:['unknown','unanswered'],evidence:'missing',disposition:'unresolved'});
+  expect(p.facts.screenings[k]).toEqual({answers:['unknown','unanswered'],evidence:'missing',evidenceNote:'',references:[],disposition:'unresolved'});
   expect(suggestion(p.facts.screenings[k])).toBe('unresolved');
  });
  it('archives each annual review, opens fresh evidence and leaves prior snapshots unchanged',()=>{
   const k=key('Climate','Impact');
   let p=initialPlan();
   p=planTransition(p,setup,'Coordinator',{type:'answer',topic:'Climate',lens:'Impact',index:0,value:'yes'});
-  p=planTransition(p,setup,'Coordinator',{type:'evidence',topic:'Climate',lens:'Impact',value:'sample'});
+  p=planTransition(p,setup,'Coordinator',{type:'evidence-note',topic:'Climate',lens:'Impact',value:'Sample rationale'});
+  p=planTransition(p,setup,'Coordinator',{type:'link-evidence',topic:'Climate',lens:'Impact',id:'E-1',linked:true});
   p=planTransition(p,setup,'Coordinator',{type:'disposition',topic:'Climate',lens:'Impact',value:'further assessment'});
   p=planTransition(p,setup,'Coordinator',{type:'request'});
   const old=p;
   p=planTransition(p,setup,'Coordinator',{type:'next-materiality-year'});
   expect(p.facts.materialityYear).toBe(2027);
   expect(p.facts.materialityHistory[0].screenings[k].disposition).toBe('further assessment');
-  expect(p.facts.screenings[k]).toEqual({answers:['unanswered','unanswered'],evidence:'missing',disposition:'unresolved'});
+  expect(p.facts.screenings[k]).toEqual({answers:['unanswered','unanswered'],evidence:'missing',evidenceNote:'',references:[],disposition:'unresolved'});
   expect(planStale(p,setup)).toBe(true);
   expect(old.history[0].facts.materialityYear).toBe(2026);
   p=planTransition(p,setup,'Coordinator',{type:'answer',topic:'Climate',lens:'Impact',index:0,value:'no'});
@@ -84,7 +87,8 @@ describe('detailed sample materiality assessment',()=>{
  function draft(){
   let p=initialPlan();
   for(const index of [0,1] as const)p=transition(p,{type:'answer',topic,lens,index,value:'yes'});
-  p=transition(p,{type:'evidence',topic,lens,value:'sample'});
+  p=transition(p,{type:'evidence-note',topic,lens,value:'Sample support'});
+  p=transition(p,{type:'link-evidence',topic,lens,id:'E-1',linked:true});
   p=transition(p,{type:'disposition',topic,lens,value:'further assessment'});
   expect(()=>transition(p,{type:'submit-assessment',topic,lens})).toThrow(/Complete both answers/);
   for(const [field,value] of Object.entries({significance:'high',likelihood:'actual',context:'sample scale',consultation:'sample consultation',rationale:'sample note',outcome:'material'}) as [keyof import('./plan-model').AssessmentFields,string][])p=transition(p,{type:'assessment',topic,lens,field,value});
@@ -107,6 +111,10 @@ describe('detailed sample materiality assessment',()=>{
   expect(activeAssessment(edited.facts.screenings[k],setup.revision)).toBeUndefined();
   expect(edited.facts.screenings[k].assessment?.history).toHaveLength(2);
   expect(()=>planTransition(edited,setup,'Reviewer',action)).toThrow();
+  const evidenceChanged=transition(confirmed,{type:'evidence-note',topic,lens,value:'Updated supporting note'});
+  expect(activeAssessment(evidenceChanged.facts.screenings[k],setup.revision)).toBeUndefined();
+  expect(evidenceChanged.facts.screenings[k].assessment?.history[0].evidenceNote).toBe('Sample support');
+  expect(evidenceChanged.facts.screenings[k].assessment?.history[0].references[0].id).toBe('E-1');
   const annual=transition(confirmed,{type:'next-materiality-year'});
   expect(annual.facts.screenings[k].assessment).toBeUndefined();
   expect(annual.facts.materialityHistory[0].screenings[k].assessment?.history.at(-1)?.status).toBe('confirmed');
@@ -122,5 +130,40 @@ describe('detailed sample materiality assessment',()=>{
   expect(edited.facts.screenings[k].assessment?.history[0].answers).toEqual(['yes','yes']);
   const changed=transition(submitted,{type:'framework',value:'GRI exploration'});
   expect(activeAssessment(changed.facts.screenings[k],setup.revision)).toBeUndefined();
+ });
+});
+
+describe('U-07 evidence catalogue and investigation',()=>{
+ const setup=initialSetup(),topic='Climate',lens='Impact',k=key(topic,lens);
+ const go=(p:ReturnType<typeof initialPlan>,a:Parameters<typeof planTransition>[3])=>planTransition(p,setup,'Coordinator',a);
+ it('allows investigation with missing or uncertain evidence but never low relevance or submission',()=>{
+  let p=go(initialPlan(),{type:'answer',topic,lens,index:0,value:'unknown'});
+  p=go(p,{type:'disposition',topic,lens,value:'further assessment'});
+  p=go(p,{type:'assessment',topic,lens,field:'context',value:'Investigate cloud usage'});
+  expect(p.facts.screenings[k].assessment?.fields.context).toBe('Investigate cloud usage');
+  expect(assessmentReady(p.facts.screenings[k])).toBe(false);
+  expect(()=>go(p,{type:'submit-assessment',topic,lens})).toThrow();
+  expect(()=>go(p,{type:'disposition',topic,lens,value:'propose screened out'})).toThrow();
+  expect(gaps(p,setup,initialRecord()).find(g=>g.id==='screening')?.detail).toContain('12 lack preliminary support');
+ });
+ it('reuses distinct sample metadata, requires notes, and stores original snapshots',()=>{
+  let p=initialPlan();
+  for(const index of [0,1] as const)p=go(p,{type:'answer',topic,lens,index,value:'no'});
+  p=go(p,{type:'add-evidence',topic,lens,category:'Internal assessments',title:'Sample review memo'});
+  expect(p.facts.screenings[k].evidence).toBe('missing');
+  expect(()=>go(p,{type:'disposition',topic,lens,value:'propose screened out'})).toThrow();
+  p=go(p,{type:'evidence-note',topic,lens,value:'Fictional explanation'});
+  p=go(p,{type:'disposition',topic,lens,value:'propose screened out'});
+  p=go(p,{type:'link-evidence',topic,lens:'Financial',id:'E-4',linked:true});
+  expect(p.facts.evidenceCatalogue).toHaveLength(4);
+  expect(p.facts.screenings[key(topic,'Financial')].references[0]).toEqual(p.facts.screenings[k].references[0]);
+  expect(p.facts.screenings[key(topic,'Financial')].evidence).toBe('missing');
+  p=go(p,{type:'next-materiality-year'});
+  expect(p.facts.screenings[k].references).toEqual([]);
+  expect(p.facts.materialityHistory[0].screenings[k].evidenceNote).toBe('Fictional explanation');
+  expect(p.facts.materialityHistory[0].screenings[k].references[0].title).toBe('Sample review memo');
+  p=go(p,{type:'link-evidence',topic,lens,id:'E-4',linked:true});
+  expect(p.facts.screenings[k].evidence).toBe('missing');
+  expect(()=>go(p,{type:'link-evidence',topic,lens,id:'unknown',linked:true})).toThrow();
  });
 });

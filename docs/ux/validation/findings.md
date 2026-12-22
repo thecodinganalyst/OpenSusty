@@ -26,3 +26,7 @@ Owner accepted guided topic-specific questions and requested annual review suppo
 ## U-06: Plain-language outcomes and detailed assessment preview
 
 Owner asked what impact and disposition meant and accepted clearer labels, detailed assessment and independent review. Both lens-specific forms require sample consultation, evidence and rationale, explicit proposed outcome, and a current assigned reviewer confirmation or return. Confirmations are demo-only; legal and inventory gaps remain; historical annual reviews keep all snapshots. Owner retest and UX-13 baseline acceptance remain pending.
+
+## U-07: Supporting evidence selector was unclear
+
+Owner screenshot showed a placeholder dropdown with “Sample preliminary note” / “Missing — unresolved.” Replace with explanation, selectable reusable evidence metadata and fictional category/title creation. Show preliminary support status, reuse links in detailed assessment, permit investigation without evidence, block low relevance and sample decision submission until minimum evidence gates are met. Retest on mobile using sample metadata, missing evidence and annual archive. Owner retest pending.
