@@ -9,10 +9,18 @@ export type Topic=typeof topics[number];
 export type Lens=typeof lenses[number];
 export type Disposition='unresolved'|'further assessment'|'propose screened out';
 export type Answer='unanswered'|'yes'|'no'|'unknown';
+export const evidenceTypes=['Operational records','Existing reports','Supplier information','Internal assessments','Stakeholder consultation','Professional judgement','Other'] as const;
+export type EvidenceType=typeof evidenceTypes[number];
+export type EvidenceReference={id:string;type:EvidenceType;title:string;year:number};
+export const initialEvidence=():EvidenceReference[]=>[
+ {id:'E-1',type:'Operational records',title:'Sample electricity bill metadata',year:2026},
+ {id:'E-2',type:'Internal assessments',title:'Sample operational risk register',year:2026},
+ {id:'E-3',type:'Supplier information',title:'Sample supplier questionnaire',year:2026}
+];
 export type AssessmentFields={significance:string;likelihood:string;context:string;consultation:string;rationale:string;outcome:''|'material'|'not material'};
-export type AssessmentEvent={profileRevision:number;planRevision:number;fields:AssessmentFields;answers:[Answer,Answer];evidence:Screening['evidence'];screeningOutcome:Disposition;status:'submitted'|'confirmed'|'returned';note:string};
+export type AssessmentEvent={profileRevision:number;planRevision:number;fields:AssessmentFields;answers:[Answer,Answer];evidence:Screening['evidence'];evidenceNote:string;references:EvidenceReference[];screeningOutcome:Disposition;status:'submitted'|'confirmed'|'returned';note:string};
 export type Assessment={fields:AssessmentFields;history:AssessmentEvent[];active?:AssessmentEvent};
-export type Screening={answers:[Answer,Answer];evidence:'missing'|'sample';disposition:Disposition;assessment?:Assessment};
+export type Screening={answers:[Answer,Answer];evidence:'missing'|'sample';evidenceNote:string;references:EvidenceReference[];disposition:Disposition;assessment?:Assessment};
 export const emptyAssessment=():Assessment=>({fields:{significance:'',likelihood:'',context:'',consultation:'',rationale:'',outcome:''},history:[]});
 export const assessmentReady=(s:Screening):boolean=>{
  const f=s.assessment?.fields;
@@ -31,18 +39,17 @@ export const questions:Record<Topic,Record<Lens,readonly [string,string]>>={
  Safety:{Impact:['Could your work expose employees, contractors or others to safety hazards?','Have incidents or potential health hazards been identified?'],Financial:['Could safety incidents interrupt operations or increase costs?','Could safety performance affect insurance, contracts or business relationships?']},
  'Supply chain':{Impact:['Could supplier activities affect people or the environment?','Are there potential labour or environmental concerns elsewhere in your value chain?'],Financial:['Could supplier disruptions or rising input costs affect your business?','Could customer sustainability requirements or supplier risks affect access to markets?']},
 };
-export const blankScreenings=():Record<string,Screening>=>Object.fromEntries(topics.flatMap(t=>lenses.map(l=>[key(t,l),{answers:['unanswered','unanswered'],evidence:'missing',disposition:'unresolved'}])));
+export const blankScreenings=():Record<string,Screening>=>Object.fromEntries(topics.flatMap(t=>lenses.map(l=>[key(t,l),{answers:['unanswered','unanswered'],evidence:'missing',evidenceNote:'',references:[],disposition:'unresolved'}])));
 export const suggestion=(s:Screening):'further assessment'|'review low relevance'|'unresolved'=>
  s.answers.includes('yes')?'further assessment':s.answers.every(a=>a==='no')?'review low relevance':'unresolved';
-export const canPropose=(s:Screening,d:Disposition):boolean=>d==='unresolved'||(s.evidence==='sample'&&
- (d==='further assessment'?suggestion(s)!=='unresolved':suggestion(s)==='review low relevance'));
+export const canPropose=(s:Screening,d:Disposition):boolean=>d==='unresolved'||(d==='further assessment'?s.answers.some(a=>a!=='unanswered'):s.evidence==='sample'&&suggestion(s)==='review low relevance');
 export type MaterialityArchive={year:number;planRevision:number;profileRevision:number;screenings:Record<string,Screening>};
-export type PlanFacts={framework:'undecided'|'climate appendix'|'GRI exploration'|'ISSB exploration';control:'unknown'|'sample operational control';screenings:Record<string,Screening>;materialityYear:number;materialityHistory:MaterialityArchive[]};
+export type PlanFacts={framework:'undecided'|'climate appendix'|'GRI exploration'|'ISSB exploration';control:'unknown'|'sample operational control';screenings:Record<string,Screening>;materialityYear:number;materialityHistory:MaterialityArchive[];evidenceCatalogue:EvidenceReference[]};
 export type PlanSnapshot={revision:number;facts:PlanFacts;profileRevision:number};
 export type Plan={revision:number;facts:PlanFacts;history:PlanSnapshot[]};
 export const key=(topic:Topic,lens:Lens)=>topic+':'+lens;
 export const initialPlan=():Plan=>({revision:1,facts:{framework:'climate appendix',control:'unknown',
- screenings:blankScreenings(),materialityYear:2026,materialityHistory:[]},history:[]});
+ screenings:blankScreenings(),materialityYear:2026,materialityHistory:[],evidenceCatalogue:initialEvidence()},history:[]});
 export const currentPlan=(plan:Plan,setup:Setup)=>plan.history.find(h=>h.revision===plan.revision&&h.profileRevision===setup.revision);
 export const planStale=(plan:Plan,setup:Setup)=>plan.history.length>0&&!currentPlan(plan,setup);
 type Action=
@@ -50,7 +57,9 @@ type Action=
  | {type:'control';value:PlanFacts['control']}
  | {type:'answer';topic:Topic;lens:Lens;index:0|1;value:Answer}
  | {type:'next-materiality-year'}
- | {type:'evidence';topic:Topic;lens:Lens;value:Screening['evidence']}
+ | {type:'evidence-note';topic:Topic;lens:Lens;value:string}
+ | {type:'link-evidence';topic:Topic;lens:Lens;id:string;linked:boolean}
+ | {type:'add-evidence';topic:Topic;lens:Lens;category:EvidenceType;title:string}
  | {type:'disposition';topic:Topic;lens:Lens;value:Disposition}
  | {type:'assessment';topic:Topic;lens:Lens;field:keyof AssessmentFields;value:string}
  | {type:'submit-assessment';topic:Topic;lens:Lens}
@@ -61,6 +70,12 @@ export function planTransition(plan:Plan,setup:Setup,role:Role,action:Action):Pl
  else if(role!=='Coordinator')throw Error('Only the coordinator demo persona can change the reporting plan.');
  const f=plan.facts;
  const update=(facts:PlanFacts):Plan=>JSON.stringify(facts)===JSON.stringify(f)?plan:{...plan,revision:plan.revision+1,facts};
+ const evidenceUpdate=(old:Screening,note:string,refs:EvidenceReference[]):Screening=>{
+  const evidence=note.trim()&&refs.length?'sample':'missing';
+  const next:Screening={...old,evidence,evidenceNote:note,references:refs,...(old.assessment?{assessment:{fields:old.assessment.fields,history:old.assessment.history}}:{})};
+  if(next.disposition==='propose screened out'||!canPropose(next,next.disposition))next.disposition='unresolved';
+  return next;
+ };
  switch(action.type){
   case 'framework':return action.value===f.framework?plan:update({...f,framework:action.value,screenings:Object.fromEntries(Object.entries(f.screenings).map(([k,s])=>[k,invalidate(s)]))});
   case 'control':return action.value===f.control?plan:update({...f,control:action.value,screenings:Object.fromEntries(Object.entries(f.screenings).map(([k,s])=>[k,invalidate(s)]))});
@@ -69,33 +84,48 @@ export function planTransition(plan:Plan,setup:Setup,role:Role,action:Action):Pl
    if(old.answers[action.index]===action.value)return plan;
    const answers:[Answer,Answer]=[...old.answers];
    answers[action.index]=action.value;
-   return update({...f,screenings:{...f.screenings,[k]:{...invalidate(old),answers,evidence:'missing',disposition:'unresolved'}}});
+   return update({...f,screenings:{...f.screenings,[k]:{...invalidate(old),answers,evidence:'missing',evidenceNote:'',references:[],disposition:'unresolved'}}});
   }
   case 'next-materiality-year': {
    const archived:MaterialityArchive={year:f.materialityYear,planRevision:plan.revision,profileRevision:setup.revision,screenings:structuredClone(f.screenings)};
    return update({...f,materialityYear:f.materialityYear+1,materialityHistory:[...f.materialityHistory,archived],screenings:blankScreenings()});
   }
-  case 'evidence': {
+  case 'evidence-note': {
    const k=key(action.topic,action.lens),old=f.screenings[k];
-   return old.evidence===action.value?plan:update({...f,screenings:{...f.screenings,[k]:{...invalidate(old),evidence:action.value,disposition:'unresolved'}}});
+   if(old.evidenceNote===action.value)return plan;
+   return update({...f,screenings:{...f.screenings,[k]:evidenceUpdate(old,action.value.slice(0,500),old.references)}});
+  }
+  case 'link-evidence': {
+   const k=key(action.topic,action.lens),old=f.screenings[k],ref=f.evidenceCatalogue.find(r=>r.id===action.id);
+   if(!ref)throw Error('Reference is not in the sample evidence catalogue.');
+   if(old.references.some(r=>r.id===ref.id)===action.linked)return plan;
+   const refs=action.linked?[...old.references,ref]:old.references.filter(r=>r.id!==ref.id);
+   return update({...f,screenings:{...f.screenings,[k]:evidenceUpdate(old,old.evidenceNote,refs)}});
+  }
+  case 'add-evidence': {
+   const k=key(action.topic,action.lens),old=f.screenings[k],title=action.title.trim();
+   if(!title||title.length>120||!evidenceTypes.includes(action.category))throw Error('Provide a fictional reference title and category.');
+   const ref:EvidenceReference=f.evidenceCatalogue.find(r=>r.title===title&&r.type===action.category&&r.year===f.materialityYear)??{id:'E-'+(f.evidenceCatalogue.length+1),title,type:action.category,year:f.materialityYear};
+   if(old.references.some(r=>r.id===ref.id))return plan;
+   return update({...f,evidenceCatalogue:f.evidenceCatalogue.some(r=>r.id===ref.id)?f.evidenceCatalogue:[...f.evidenceCatalogue,ref],screenings:{...f.screenings,[k]:evidenceUpdate(old,old.evidenceNote,[...old.references,ref])}});
   }
   case 'disposition': {
    const k=key(action.topic,action.lens),old=f.screenings[k];
-   if(!canPropose(old,action.value))throw Error(old.evidence==='missing'?'Missing evidence stays unresolved.':'Answer the guided questions before proposing a disposition; positive or uncertain answers cannot be screened out.');
+   if(!canPropose(old,action.value))throw Error(old.evidence==='missing'&&action.value==='propose screened out'?'Missing evidence: add a supporting explanation and reference before proposing low relevance.':'Answer the guided questions before proposing an outcome; positive or uncertain answers cannot be screened out.');
    return old.disposition===action.value?plan:update({...f,screenings:{...f.screenings,[k]:{...invalidate(old),disposition:action.value}}});
   }
   case 'assessment': {
    const k=key(action.topic,action.lens),old=f.screenings[k],a=old.assessment??emptyAssessment();
-   if(old.disposition==='unresolved'||old.evidence==='missing')throw Error('Complete preliminary screening first.');
+   if(old.disposition==='unresolved')throw Error('Complete preliminary screening first.');
    if(a.fields[action.field]===action.value)return plan;
    return update({...f,screenings:{...f.screenings,[k]:{...old,assessment:{fields:{...a.fields,[action.field]:action.value},history:a.history}}}});
   }
   case 'submit-assessment': {
    const k=key(action.topic,action.lens),old=f.screenings[k],a=old.assessment;
-   if(!a||!assessmentReady(old))throw Error('Complete both answers, detailed assessment and supporting notes before requesting review.');
+   if(!a||!assessmentReady(old))throw Error('Complete both answers, detailed assessment, supporting explanation and evidence references before requesting review.');
    const active=activeAssessment(old,setup.revision);
    if(active?.status==='submitted'||active?.status==='confirmed')return plan;
-   const event:AssessmentEvent={profileRevision:setup.revision,planRevision:plan.revision+1,fields:structuredClone(a.fields),answers:[...old.answers],evidence:old.evidence,screeningOutcome:old.disposition,status:'submitted',note:''};
+   const event:AssessmentEvent={profileRevision:setup.revision,planRevision:plan.revision+1,fields:structuredClone(a.fields),answers:[...old.answers],evidence:old.evidence,evidenceNote:old.evidenceNote,references:structuredClone(old.references),screeningOutcome:old.disposition,status:'submitted',note:''};
    return update({...f,screenings:{...f.screenings,[k]:{...old,assessment:{...a,active:event,history:[...a.history,event]}}}});
   }
   case 'review-assessment': {
@@ -113,7 +143,7 @@ export function gaps(plan:Plan,setup:Setup,record:RecordState):Gap[]{
  const result:Gap[]=[
   {id:'applicability',title:'Reporting obligations',detail:staleRequest(setup)?'Profile changed; request review again.':currentRequest(setup)?'Legal and practitioner review still needed after sample request.':'Confirm profile evidence and request applicability review.',owner:'Coordinator / compliance',next:'onboarding',status:'Unresolved'},
   {id:'boundary',title:'Organisational boundary',detail:plan.facts.control==='unknown'?'Control evidence unknown; boundary unresolved.':'Sample operational control proposal; independent review still required.',owner:'Coordinator / practitioner',next:'plan',status:plan.facts.control==='unknown'?'Unresolved':'Review required'},
-  {id:'screening',title:'Materiality screening decisions',detail:Object.values(plan.facts.screenings).filter(s=>s.disposition==='unresolved').length+' of 12 FY'+plan.facts.materialityYear+' topic/lens screening outcomes unresolved; sample assessment review cannot establish actual materiality.',owner:'Coordinator / reviewer',next:'plan',status:'Unresolved'},
+  {id:'screening',title:'Materiality screening decisions',detail:Object.values(plan.facts.screenings).filter(s=>s.disposition==='unresolved').length+' of 12 FY'+plan.facts.materialityYear+' topic/lens screening outcomes unresolved; '+Object.values(plan.facts.screenings).filter(s=>s.evidence==='missing').length+' lack preliminary support. Sample assessment review cannot establish actual materiality.',owner:'Coordinator / reviewer',next:'plan',status:'Unresolved'},
   {id:'consultation',title:'Stakeholder and finance consultation',detail:'Fictional consultation notes only. Actual impact and financial consultation and practitioner review still required.',owner:'Coordinator / finance reviewer',next:'plan',status:'Missing'},
   {id:'unsupported',title:'Purchased thermal energy / process sources',detail:'Applicability not established; method coverage unsupported in this demo. Do not exclude or assume zero.',owner:'Coordinator / practitioner',next:'plan',status:'Unsupported'},
   {id:'scope3',title:'Scope 3 category screening',detail:'All 15 categories require screening; no calculation or exclusion.',owner:'Coordinator',next:'plan',status:'Unresolved'},
