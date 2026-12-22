@@ -16,3 +16,6 @@ Unknown control is unresolved, not zero. Avoid overlapping source allocations an
 Boundary version, operation decisions, source inventory, exclusion and gap register, base-year policy. Acceptance: every operation and source has a disposition and traceable evidence; reviewer confirms consolidation method.
 
 Reference: [GHG Protocol Corporate Standard](https://ghgprotocol.org/corporate-standard), chapters 3–5. See [RES-03 source review and 22 desk scenarios](../../knowledge/frameworks/ghg-protocol/boundary-research.md). Source-checked selected 2004 clauses, supporting appendices and 2015 guidance; proposed future editions are not rule inputs. Candidate BR-BND-001–005 only, no production rules approved. GHG-02–04/17 / F05 / #59; GAP-03 / #91 remain open.
+
+
+U-08 prototype design: reusable synthetic legal entities and facilities; separate annual boundary proposal and activity screening, candidate scopes/units and proposed collection tasks, original snapshot retention and review reopening. No change to the methodology, allocation, effective-date or independent approval requirements above. No real data, calculation, approved exclusions or production scope increase.

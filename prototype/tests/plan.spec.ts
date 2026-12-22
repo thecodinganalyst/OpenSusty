@@ -162,3 +162,36 @@ test('investigate without evidence, then add and reuse a fictional reference',as
  await expect(page.getByText(/prior-period reference; revalidate relevance/)).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
 });
+
+test('configure facilities, identify sources, create proposed tasks and start next boundary year',async({page})=>{
+ await page.goto('/#plan');
+ await page.setViewportSize({width:375,height:850});
+ await page.getByRole('button',{name:'Boundary & sources',exact:true}).click();
+ await page.getByText('Manage legal entities and facilities',{exact:true}).click();
+ await page.getByLabel('Entity name',{exact:true}).fill('Sample subsidiary');
+ await page.getByRole('button',{name:'Save entity',exact:true}).click();
+ await page.getByLabel('Facility legal entity').selectOption('E2');
+ await page.getByLabel('Facility name',{exact:true}).fill('Sample warehouse');
+ await page.getByRole('button',{name:'Save facility',exact:true}).click();
+ await page.getByText('Manage legal entities and facilities',{exact:true}).click();
+ await page.getByLabel('Control evidence').selectOption('sample operational control');
+ await page.getByLabel('Boundary approach rationale').fill('Fictional control basis');
+ await page.getByLabel('Propose inclusion — Sample warehouse').check();
+ await page.getByLabel('Facility to screen').selectOption('F2');
+ await page.getByLabel('Does this facility consume purchased electricity?').selectOption('yes');
+ await page.getByLabel('Data owner — Purchased electricity').fill('Facilities team');
+ await page.getByRole('button',{name:'Record boundary and source proposal'}).click();
+ await expect(page.getByText('Current sample proposal — review required',{exact:true})).toBeVisible();
+ await expect(page.getByText('Proposed collection',{exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Data collection',exact:true}).click();
+ await expect(page.getByText('Proposed collection',{exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Reporting plan',exact:true}).click();
+ await page.getByRole('button',{name:'Boundary & sources',exact:true}).click();
+ await page.getByRole('button',{name:'Start FY2027 boundary review'}).click();
+ await expect(page.getByLabel('Propose inclusion — Sample warehouse')).not.toBeChecked();
+ await expect(page.getByText('No current proposed tasks.',{exact:true})).toBeVisible();
+ await page.getByText('Past boundary years (1)',{exact:true}).click();
+ await page.getByText('FY2026 · archived working draft',{exact:true}).click();
+ await expect(page.getByText(/Purchased electricity — yes; Facilities team/).and(page.locator(':visible'))).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+});

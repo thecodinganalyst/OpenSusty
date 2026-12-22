@@ -186,3 +186,10 @@ select[aria-invalid=true] { border:2px solid var(--danger-text); }
 .planning .setup-option { min-width:0; overflow-wrap:anywhere; }
 .planning .setup-option select { max-width:100%; min-width:0; }
 .planning .setup-option button { max-width:100%; margin-top:var(--s2); }
+
+.boundary-register { min-width:0; overflow-wrap:anywhere; }
+.boundary-register label { margin-top:var(--s3); }
+.boundary-register input, .boundary-register select, .boundary-register textarea { box-sizing:border-box; max-width:100%; min-width:0; }
+.boundary-register textarea { display:block; width:100%; font:inherit; color:inherit; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-control); padding:var(--s2); }
+.boundary-register button { max-width:100%; margin-top:var(--s2); }
+.boundary-register summary { cursor:pointer; font-weight:600; }

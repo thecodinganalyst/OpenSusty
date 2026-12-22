@@ -1,3 +1,4 @@
+import {initialBoundary,boundaryTransition,boundaryCurrent,boundaryGaps,type BoundaryState,type BoundaryAction,type BoundaryContext} from './boundary-model';
 import type {Role,RecordState} from './model';
 import {summary} from './model';
 import type {Setup} from './onboarding-model';
@@ -44,15 +45,17 @@ export const suggestion=(s:Screening):'further assessment'|'review low relevance
  s.answers.includes('yes')?'further assessment':s.answers.every(a=>a==='no')?'review low relevance':'unresolved';
 export const canPropose=(s:Screening,d:Disposition):boolean=>d==='unresolved'||(d==='further assessment'?s.answers.some(a=>a!=='unanswered'):s.evidence==='sample'&&suggestion(s)==='review low relevance');
 export type MaterialityArchive={year:number;planRevision:number;profileRevision:number;screenings:Record<string,Screening>};
-export type PlanFacts={framework:'undecided'|'climate appendix'|'GRI exploration'|'ISSB exploration';control:'unknown'|'sample operational control';screenings:Record<string,Screening>;materialityYear:number;materialityHistory:MaterialityArchive[];evidenceCatalogue:EvidenceReference[]};
+export type PlanFacts={framework:'undecided'|'climate appendix'|'GRI exploration'|'ISSB exploration';control:'unknown'|'sample operational control'|'sample financial control'|'sample equity share';screenings:Record<string,Screening>;materialityYear:number;materialityHistory:MaterialityArchive[];evidenceCatalogue:EvidenceReference[];boundary:BoundaryState};
 export type PlanSnapshot={revision:number;facts:PlanFacts;profileRevision:number};
 export type Plan={revision:number;facts:PlanFacts;history:PlanSnapshot[]};
 export const key=(topic:Topic,lens:Lens)=>topic+':'+lens;
 export const initialPlan=():Plan=>({revision:1,facts:{framework:'climate appendix',control:'unknown',
- screenings:blankScreenings(),materialityYear:2026,materialityHistory:[],evidenceCatalogue:initialEvidence()},history:[]});
+ screenings:blankScreenings(),materialityYear:2026,materialityHistory:[],evidenceCatalogue:initialEvidence(),boundary:initialBoundary()},history:[]});
 export const currentPlan=(plan:Plan,setup:Setup)=>plan.history.find(h=>h.revision===plan.revision&&h.profileRevision===setup.revision);
 export const planStale=(plan:Plan,setup:Setup)=>plan.history.length>0&&!currentPlan(plan,setup);
+export const boundaryContext=(plan:Plan,setup:Setup):BoundaryContext=>({profileRevision:setup.revision,control:plan.facts.control,framework:plan.facts.framework});
 type Action=
+ | {type:'boundary';action:BoundaryAction}
  | {type:'framework';value:PlanFacts['framework']}
  | {type:'control';value:PlanFacts['control']}
  | {type:'answer';topic:Topic;lens:Lens;index:0|1;value:Answer}
@@ -77,8 +80,9 @@ export function planTransition(plan:Plan,setup:Setup,role:Role,action:Action):Pl
   return next;
  };
  switch(action.type){
-  case 'framework':return action.value===f.framework?plan:update({...f,framework:action.value,screenings:Object.fromEntries(Object.entries(f.screenings).map(([k,s])=>[k,invalidate(s)]))});
-  case 'control':return action.value===f.control?plan:update({...f,control:action.value,screenings:Object.fromEntries(Object.entries(f.screenings).map(([k,s])=>[k,invalidate(s)]))});
+  case 'boundary': {const boundary=boundaryTransition(f.boundary,action.action,boundaryContext(plan,setup));if(boundary===f.boundary)return plan;return update({...f,boundary,control:action.action.type==='next-year'?'unknown':f.control,screenings:action.action.type==='snapshot'?f.screenings:Object.fromEntries(Object.entries(f.screenings).map(([k,s])=>[k,invalidate(s)]))});}
+  case 'framework':return action.value===f.framework?plan:update({...f,framework:action.value,boundary:{...f.boundary,revision:f.boundary.revision+1},screenings:Object.fromEntries(Object.entries(f.screenings).map(([k,s])=>[k,invalidate(s)]))});
+  case 'control':return action.value===f.control?plan:update({...f,control:action.value,boundary:{...f.boundary,revision:f.boundary.revision+1},screenings:Object.fromEntries(Object.entries(f.screenings).map(([k,s])=>[k,invalidate(s)]))});
   case 'answer': {
    const k=key(action.topic,action.lens),old=f.screenings[k];
    if(old.answers[action.index]===action.value)return plan;
@@ -142,7 +146,7 @@ export type Gap={id:string;title:string;detail:string;owner:string;next:'onboard
 export function gaps(plan:Plan,setup:Setup,record:RecordState):Gap[]{
  const result:Gap[]=[
   {id:'applicability',title:'Reporting obligations',detail:staleRequest(setup)?'Profile changed; request review again.':currentRequest(setup)?'Legal and practitioner review still needed after sample request.':'Confirm profile evidence and request applicability review.',owner:'Coordinator / compliance',next:'onboarding',status:'Unresolved'},
-  {id:'boundary',title:'Organisational boundary',detail:plan.facts.control==='unknown'?'Control evidence unknown; boundary unresolved.':'Sample operational control proposal; independent review still required.',owner:'Coordinator / practitioner',next:'plan',status:plan.facts.control==='unknown'?'Unresolved':'Review required'},
+  {id:'boundary',title:'Organisational boundary',detail:plan.facts.control==='unknown'?'Control evidence unknown; boundary unresolved.':(boundaryCurrent(plan.facts.boundary,boundaryContext(plan,setup))?'Current sample boundary snapshot; independent review still required.':'Boundary proposal not current; capture a new snapshot.')+' '+boundaryGaps(plan.facts.boundary).length+' included-facility activities unresolved.',owner:'Coordinator / practitioner',next:'plan',status:plan.facts.control==='unknown'?'Unresolved':'Review required'},
   {id:'screening',title:'Materiality screening decisions',detail:Object.values(plan.facts.screenings).filter(s=>s.disposition==='unresolved').length+' of 12 FY'+plan.facts.materialityYear+' topic/lens screening outcomes unresolved; '+Object.values(plan.facts.screenings).filter(s=>s.evidence==='missing').length+' lack preliminary support. Sample assessment review cannot establish actual materiality.',owner:'Coordinator / reviewer',next:'plan',status:'Unresolved'},
   {id:'consultation',title:'Stakeholder and finance consultation',detail:'Fictional consultation notes only. Actual impact and financial consultation and practitioner review still required.',owner:'Coordinator / finance reviewer',next:'plan',status:'Missing'},
   {id:'unsupported',title:'Purchased thermal energy / process sources',detail:'Applicability not established; method coverage unsupported in this demo. Do not exclude or assume zero.',owner:'Coordinator / practitioner',next:'plan',status:'Unsupported'},
