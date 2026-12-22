@@ -5,7 +5,9 @@ import {Status,Metric} from './components';
 import {Onboarding} from './onboarding';
 import {initialSetup,currentRequest,staleRequest} from './onboarding-model';
 import {PlanningOverview,ReportingPlan,MaterialityReview} from './plan';
-import {initialPlan} from './plan-model';
+import {initialPlan,boundaryContext,planTransition} from './plan-model';
+import {OrganisationRegister,ProposedTasks} from './boundary';
+import type {BoundaryAction} from './boundary-model';
 import {Tasks,Submission,ReviewCollection} from './collection';
 import {Emissions} from './emissions';
 import {initialEmissions} from './emissions-model';
@@ -24,6 +26,7 @@ function App(){
  const [record,setRecord]=useState(initialRecord);
  const [setup,setSetup]=useState(initialSetup);
  const [plan,setPlan]=useState(initialPlan);
+ const [boundaryError,setBoundaryError]=useState('');
  const [emissions,setEmissions]=useState(()=>initialEmissions(initialRecord()));
  const [approval,setApproval]=useState(initialApproval);
  const [reviewAccess,setReviewAccess]=useState<Access>('Assigned');
@@ -44,6 +47,7 @@ function App(){
  };
  const changeEmissions=(next:typeof emissions)=>{setEmissions(next);setApproval(prev=>reconcile(prev,{...context,emissions:next}));};
  const changePlan=(next:typeof plan)=>{setPlan(next);setApproval(prev=>reconcile(prev,{...context,planRevision:next.revision}));};
+ const changeBoundary=(action:BoundaryAction)=>{try{changePlan(planTransition(plan,setup,role,{type:'boundary',action}));setBoundaryError('');}catch(e){setBoundaryError((e as Error).message);}};
  const changeSetup=(next:typeof setup)=>{setSetup(next);setApproval(prev=>reconcile(prev,{...context,profileRevision:next.revision}));};
  const emissionsDenied=(role==='Assurance practitioner'&&auditAccess!=='Assigned')||(role==='Reviewer'&&!mayRead(reviewAccess))||(role==='Management approver'&&!mayRead(managementAccess));
  const recordFinding=record.status==='CHANGES_REQUESTED'?[...approval.events].reverse().find(e=>e.object==='December electricity r'+record.revision)?.detail:undefined;
@@ -61,7 +65,7 @@ function App(){
  const changeRole=(next:Role)=>{
   setRole(next);navigate(landing(next),false);
  };
- const reset=()=>{setAdmin(initialAdmin());setSetup(initialSetup());setPlan(initialPlan());setRecord(initialRecord());setEmissions(initialEmissions(initialRecord()));setApproval(initialApproval());setReports(initialReports());setPublisherAccess('Assigned');setViewerAccess('Assigned');setReviewAccess('Assigned');setManagementAccess('Assigned');setAuditAccess('Assigned');setRole('Coordinator');navigate('overview');};
+ const reset=()=>{setAdmin(initialAdmin());setSetup(initialSetup());setPlan(initialPlan());setBoundaryError('');setRecord(initialRecord());setEmissions(initialEmissions(initialRecord()));setApproval(initialApproval());setReports(initialReports());setPublisherAccess('Assigned');setViewerAccess('Assigned');setReviewAccess('Assigned');setManagementAccess('Assigned');setAuditAccess('Assigned');setRole('Coordinator');navigate('overview');};
  const screen=screens.find(s=>s.id===page);
  const label=stats.partial?'Partial period':'12 months approved • illustrative';
 
@@ -97,8 +101,8 @@ function App(){
      </>}
      {page==='overview'&&<PlanningOverview plan={plan} setup={setup} record={record} navigate={navigate}/>}
      {page==='plan'&&<ReportingPlan plan={plan} setup={setup} record={record} role={role} onChange={changePlan} navigate={navigate}/>}
-     {page==='onboarding'&&<Onboarding state={setup} role={role} onChange={changeSetup} onExit={()=>navigate('overview')}/>}
-     {page==='tasks'&&<Tasks record={record} role={role} onChange={changeRecord} navigate={navigate}/>}
+     {page==='onboarding'&&<><Onboarding state={setup} role={role} onChange={changeSetup} onExit={()=>navigate('overview')}/>{['profile','applicability','summary'].includes(setup.step)&&<><OrganisationRegister state={plan.facts.boundary} change={changeBoundary}/>{boundaryError&&<p role="alert">{boundaryError}</p>}</>}</>}
+     {page==='tasks'&&<><Tasks record={record} role={role} onChange={changeRecord} navigate={navigate}/>{role==='Coordinator'&&<ProposedTasks state={plan.facts.boundary} context={boundaryContext(plan,setup)}/>}</>}
      {page==='submit'&&<Submission record={record} role={role} onChange={changeRecord} navigate={navigate} recordFinding={recordFinding}/>}
      {page==='review'&&<><ReviewCollection record={record} role={role} onChange={changeRecord} navigate={navigate} access={reviewAccess} onAccess={setReviewAccess}/><MaterialityReview plan={plan} setup={setup} role={role} access={reviewAccess} onChange={changePlan}/></>}
      {page==='emissions'&&emissionsDenied&&<section className="panel"><h2>Evidence unavailable</h2><p>Assignment unavailable.</p><button onClick={()=>navigate(role==='Assurance practitioner'?'audit':'approval')}>Review assignment scenario</button></section>}

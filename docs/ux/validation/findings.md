@@ -30,3 +30,7 @@ Owner asked what impact and disposition meant and accepted clearer labels, detai
 ## U-07: Supporting evidence selector was unclear
 
 Owner screenshot showed a placeholder dropdown with “Sample preliminary note” / “Missing — unresolved.” Replace with explanation, selectable reusable evidence metadata and fictional category/title creation. Show preliminary support status, reuse links in detailed assessment, permit investigation without evidence, block low relevance and sample decision submission until minimum evidence gates are met. Retest on mobile using sample metadata, missing evidence and annual archive. Owner retest pending.
+
+## U-08: Boundary and source register needed a guided configuration journey
+
+Owner accepted separating reusable entity/facility metadata from yearly boundary review. Add/edit structure, choose inclusion/control/rationale, guided yes/no/unknown source identification, editable candidate data owner and frequency, explicit proposal snapshot and derived collection suggestions, annual reset with history. Actual calculation fixture remains independent; incomplete and unsupported sources cannot be excluded. Owner retest pending.
