@@ -1,10 +1,21 @@
 import {describe,it,expect} from 'vitest';
-import {initialBoundary,boundaryTransition,boundaryCurrent,proposedTasks,sourceAt,type BoundaryAction} from './boundary-model';
+import {initialBoundary,boundaryTransition,boundaryCurrent,proposedTasks,sourceAt,type BoundaryAction,type Entity,type Facility} from './boundary-model';
 import {initialPlan,planTransition,boundaryContext} from './plan-model';
 import {initialSetup} from './onboarding-model';
 const ctx={profileRevision:1,control:'sample operational control',framework:'climate appendix'};
 const go=(s:ReturnType<typeof initialBoundary>,a:BoundaryAction)=>boundaryTransition(s,a,ctx);
 describe('boundary proposal',()=>{
+ it('accepts unknown and listed metadata, rejects arbitrary classifications and retains historic values',()=>{
+  const s=initialBoundary();
+  const e=s.facts.entities[0],f=s.facts.facilities[0];
+  expect(()=>go(s,{type:'entity',id:e.id,entity:{...e,ownership:'anything' as Entity['ownership']}})).toThrow(/listed ownership/);
+  expect(()=>go(s,{type:'entity',id:e.id,entity:{...e,control:'anything' as Entity['control']}})).toThrow(/listed ownership/);
+  expect(()=>go(s,{type:'facility',id:f.id,facility:{...f,kind:'anything' as Facility['kind']}})).toThrow(/listed facility/);
+  expect(()=>go(s,{type:'facility',id:f.id,facility:{...f,arrangement:'anything' as Facility['arrangement']}})).toThrow(/listed facility/);
+  const updated=go(s,{type:'entity',id:e.id,entity:{...e,ownership:'Minority owned (under 50%)',control:'Operational control only'}});
+  expect(updated.facts.entities[0]).toMatchObject({ownership:'Minority owned (under 50%)',control:'Operational control only'});
+  expect(s.facts.entities[0].ownership).toBe('Unknown');
+ });
  it('requires explicit inclusion and rationale; derives only affirmative candidate tasks from current snapshot',()=>{
   let s=initialBoundary();
   expect(()=>go(s,{type:'snapshot'})).toThrow();
@@ -23,8 +34,8 @@ describe('boundary proposal',()=>{
   expect(proposedTasks(edited,ctx)).toEqual([]);
  });
  it('reuses configuration with fresh annual decisions; edits reopen affected inclusions and preserve history',()=>{
-  let s=go(initialBoundary(),{type:'entity',entity:{name:'Subsidiary',jurisdiction:'Singapore',ownership:'100%',control:'Unknown'}});
-  s=go(s,{type:'facility',facility:{entityId:'E2',name:'Warehouse',location:'Tuas',kind:'Warehouse',arrangement:'Rented'}});
+  let s=go(initialBoundary(),{type:'entity',entity:{name:'Subsidiary',jurisdiction:'Singapore',ownership:'Wholly owned (100%)',control:'Unknown'}});
+  s=go(s,{type:'facility',facility:{entityId:'E2',name:'Warehouse',location:'Tuas',kind:'Warehouse / distribution centre',arrangement:'Rented / leased'}});
   s=go(s,{type:'include',id:'F2',included:true});
   s=go(s,{type:'source',facility:'F2',source:'fuel',patch:{answer:'yes',owner:'Operations'}});
   s=go(s,{type:'rationale',value:'Sample evidence'});
@@ -35,7 +46,7 @@ describe('boundary proposal',()=>{
   expect(sourceAt(next.facts,'F2','fuel')).toMatchObject({answer:'unknown',owner:'Operations'});
   expect(next.history[0].facts.included).toEqual(['F2']);
   expect(proposedTasks(next,ctx)).toEqual([]);
-  const changed=go(s,{type:'facility',id:'F2',facility:{entityId:'E2',name:'New warehouse',location:'Tuas',kind:'Warehouse',arrangement:'Owned'}});
+  const changed=go(s,{type:'facility',id:'F2',facility:{entityId:'E2',name:'New warehouse',location:'Tuas',kind:'Warehouse / distribution centre',arrangement:'Owned'}});
   expect(changed.facts.included).toEqual([]);
   expect(sourceAt(changed.facts,'F2','fuel').answer).toBe('unknown');
   expect(changed.reviewHistory[0].facts.facilities[1].name).toBe('Warehouse');

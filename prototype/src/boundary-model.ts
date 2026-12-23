@@ -12,8 +12,17 @@ export const sourceTypes=[
  {id:'other',label:'Other activity',question:'Are there other activities or emissions sources not listed?',scope:'To assess',unit:'To assess',supported:false},
 ] as const;
 export type SourceType=typeof sourceTypes[number]['id'];
-export type Entity={id:string;name:string;jurisdiction:string;ownership:string;control:string};
-export type Facility={id:string;entityId:string;name:string;location:string;kind:string;arrangement:string};
+// Candidate metadata only; none of these options establishes a consolidation decision.
+export const entityOwnershipOptions=['Unknown','Reporting entity itself','Wholly owned (100%)','Majority owned (over 50%, under 100%)','50% owned','Minority owned (under 50%)','No ownership interest','Other / complex'] as const;
+export const entityControlOptions=['Unknown','Both financial and operational control','Financial control only','Operational control only','Joint control','Neither financial nor operational control','Other / complex'] as const;
+export const facilityKindOptions=['Unknown','Office','Warehouse / distribution centre','Factory / manufacturing plant','Retail / service outlet','Data centre','Laboratory','Hospital / healthcare facility','Construction site','Other'] as const;
+export const facilityArrangementOptions=['Unknown','Owned','Rented / leased','Shared / serviced space','Third-party operated','Other / complex'] as const;
+export type EntityOwnership=typeof entityOwnershipOptions[number];
+export type EntityControl=typeof entityControlOptions[number];
+export type FacilityKind=typeof facilityKindOptions[number];
+export type FacilityArrangement=typeof facilityArrangementOptions[number];
+export type Entity={id:string;name:string;jurisdiction:string;ownership:EntityOwnership;control:EntityControl};
+export type Facility={id:string;entityId:string;name:string;location:string;kind:FacilityKind;arrangement:FacilityArrangement};
 export type Source={answer:'unknown'|'yes'|'no';label:string;owner:string;frequency:'Monthly'|'Quarterly'|'Annual';note:string};
 export type BoundaryFacts={entities:Entity[];facilities:Facility[];included:string[];sources:Record<string,Source>;rationale:string};
 export type BoundaryContext={profileRevision:number;control:string;framework:string};
@@ -41,8 +50,9 @@ export function boundaryTransition(s:BoundaryState,a:BoundaryAction,context:Boun
  const resetSources=(ids:string[])=>Object.fromEntries(Object.entries(f.sources).map(([k,v])=>[k,ids.some(id=>k.startsWith(id+':'))?{...v,answer:'unknown' as const,note:''}:v]));
  switch(a.type){
   case 'entity':{
-   const e={...a.entity,name:clean(a.entity.name),jurisdiction:clean(a.entity.jurisdiction),ownership:clean(a.entity.ownership),control:clean(a.entity.control)};
+   const e={...a.entity,name:clean(a.entity.name),jurisdiction:clean(a.entity.jurisdiction)};
    if(!e.name||!e.jurisdiction)throw Error('Enter the fictional entity name and jurisdiction.');
+   if(!entityOwnershipOptions.includes(e.ownership)||!entityControlOptions.includes(e.control))throw Error('Choose a listed ownership and control option.');
    if(a.id&&!f.entities.some(x=>x.id===a.id))throw Error('Unknown entity.');
    if(a.id&&f.entities.some(x=>x.id===a.id&&Object.entries(e).every(([k,v])=>x[k as keyof Entity]===v)))return s;
    const entities=a.id?f.entities.map(x=>x.id===a.id?{...e,id:x.id}:x):[...f.entities,{...e,id:'E'+(f.entities.length+1)}];
@@ -50,8 +60,9 @@ export function boundaryTransition(s:BoundaryState,a:BoundaryAction,context:Boun
    return update({...f,entities,included:f.included.filter(id=>!affected.includes(id)),sources:resetSources(affected)});
   }
   case 'facility':{
-   const v={...a.facility,name:clean(a.facility.name),location:clean(a.facility.location),kind:clean(a.facility.kind),arrangement:clean(a.facility.arrangement)};
-   if(!v.name||!v.location||!v.kind||!f.entities.some(e=>e.id===v.entityId))throw Error('Enter facility, location, type and a valid entity.');
+   const v={...a.facility,name:clean(a.facility.name),location:clean(a.facility.location)};
+   if(!v.name||!v.location||!f.entities.some(e=>e.id===v.entityId))throw Error('Enter facility, location and a valid entity.');
+   if(!facilityKindOptions.includes(v.kind)||!facilityArrangementOptions.includes(v.arrangement))throw Error('Choose a listed facility kind and arrangement.');
    if(a.id&&!f.facilities.some(x=>x.id===a.id))throw Error('Unknown facility.');
    if(a.id&&f.facilities.some(x=>x.id===a.id&&Object.entries(v).every(([k,value])=>x[k as keyof Facility]===value)))return s;
    return update({...f,facilities:a.id?f.facilities.map(x=>x.id===a.id?{...v,id:x.id}:x):[...f.facilities,{...v,id:'F'+(f.facilities.length+1)}],included:f.included.filter(id=>id!==a.id),sources:resetSources(a.id?[a.id]:[])});

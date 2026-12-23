@@ -34,3 +34,7 @@ Owner screenshot showed a placeholder dropdown with â€œSample preliminary noteâ€
 ## U-08: Boundary and source register needed a guided configuration journey
 
 Owner accepted separating reusable entity/facility metadata from yearly boundary review. Add/edit structure, choose inclusion/control/rationale, guided yes/no/unknown source identification, editable candidate data owner and frequency, explicit proposal snapshot and derived collection suggestions, annual reset with history. Actual calculation fixture remains independent; incomplete and unsupported sources cannot be excluded. Owner retest pending.
+
+## U-09: Classification text fields were too open-ended
+
+Owner requested dropdowns for entity ownership and control, facility kind and arrangement. Define shared controlled options, including Unknown and Other, validate them in the boundary transition, and retest add/edit and annual history. Preserve independent control, inclusion, source screening and review decisions. Owner retest pending.
