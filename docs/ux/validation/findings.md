@@ -38,3 +38,7 @@ Owner accepted separating reusable entity/facility metadata from yearly boundary
 ## U-09: Classification text fields were too open-ended
 
 Owner requested dropdowns for entity ownership and control, facility kind and arrangement. Define shared controlled options, including Unknown and Other, validate them in the boundary transition, and retest add/edit and annual history. Preserve independent control, inclusion, source screening and review decisions. Owner retest pending.
+
+## U-10: Equipment presence was confused with confirmed leakage
+
+Owner accepted potential-source screening, separate equipment and refrigerant record status, and a planning-to-collection evidence handoff. Rename the source; no recorded leakage does not establish zero emissions; Scope 1 is conditional on control/boundary. Test office fridge/air-conditioning, no recorded leak, invalid options, stale task invalidation and annual archival/reset. Owner retest pending. No practitioner or production approval implied.

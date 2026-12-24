@@ -1,10 +1,35 @@
 import {describe,it,expect} from 'vitest';
-import {initialBoundary,boundaryTransition,boundaryCurrent,proposedTasks,sourceAt,type BoundaryAction,type Entity,type Facility} from './boundary-model';
+import {initialBoundary,boundaryTransition,boundaryCurrent,proposedTasks,sourceAt,type BoundaryAction,type Entity,type Facility,type RefrigerationScreen} from './boundary-model';
 import {initialPlan,planTransition,boundaryContext} from './plan-model';
 import {initialSetup} from './onboarding-model';
 const ctx={profileRevision:1,control:'sample operational control',framework:'climate appendix'};
 const go=(s:ReturnType<typeof initialBoundary>,a:BoundaryAction)=>boundaryTransition(s,a,ctx);
 describe('boundary proposal',()=>{
+ it('separates equipment presence from known refrigerant events and keeps uncertain records in collection',()=>{
+  let s=go(initialBoundary(),{type:'include',id:'F1',included:true});
+  s=go(s,{type:'rationale',value:'Fictional control basis'});
+  const screen:RefrigerationScreen={equipment:['Office air-conditioning','Refrigerators'],records:'None recorded'};
+  const set=(state:typeof s,patch:Extract<BoundaryAction,{type:'source'}>['patch'])=>go(state,{type:'source',facility:'F1',source:'refrigerants',patch});
+  s=set(s,{answer:'yes'});
+  expect(sourceAt(s.facts,'F1','refrigerants').refrigeration?.records).toBe('Not sure / records unavailable');
+  expect(()=>set(s,{refrigeration:{...screen,records:'zero' as RefrigerationScreen['records']}})).toThrow(/listed equipment/);
+  expect(()=>set(s,{refrigeration:{...screen,equipment:['invalid' as RefrigerationScreen['equipment'][number]]}})).toThrow(/listed equipment/);
+  s=set(s,{refrigeration:screen});
+  s=go(s,{type:'snapshot'});
+  expect(proposedTasks(s,ctx)).toMatchObject([{label:'Refrigeration and air-conditioning (fugitive emissions)',scope:'Scope 1 candidate — verify control',kind:'Proposed collection',refrigeration:'Office air-conditioning, Refrigerators · None recorded'}]);
+  const changed=set(s,{refrigeration:{...screen,records:'Yes — reported leak or top-up'}});
+  expect(proposedTasks(changed,ctx)).toEqual([]);
+  expect(s.reviewHistory[0].facts.sources['F1:refrigerants'].refrigeration).toEqual(screen);
+  const no=set(s,{answer:'no'});
+  expect(sourceAt(no.facts,'F1','refrigerants').refrigeration).toBeUndefined();
+  expect(proposedTasks(go(no,{type:'snapshot'}),ctx)).toEqual([]);
+  const restored=set(no,{answer:'yes'});
+  expect(sourceAt(restored.facts,'F1','refrigerants').refrigeration).toEqual({equipment:[],records:'Not sure / records unavailable'});
+  const next=go(s,{type:'next-year'});
+  expect(sourceAt(next.facts,'F1','refrigerants')).toMatchObject({answer:'unknown',refrigeration:undefined});
+  expect(next.history[0].facts.sources['F1:refrigerants'].refrigeration).toEqual(screen);
+  expect(proposedTasks(next,ctx)).toEqual([]);
+ });
  it('accepts unknown and listed metadata, rejects arbitrary classifications and retains historic values',()=>{
   const s=initialBoundary();
   const e=s.facts.entities[0],f=s.facts.facilities[0];

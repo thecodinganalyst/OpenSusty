@@ -207,3 +207,36 @@ test('configure facilities, identify sources, create proposed tasks and start ne
  await expect(page.getByText(/Purchased electricity — yes; Facilities team/).and(page.locator(':visible'))).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
 });
+
+test('screen office refrigeration without treating no recorded leaks as zero emissions',async({page})=>{
+ await page.goto('/#plan');
+ await page.setViewportSize({width:375,height:850});
+ await page.getByRole('button',{name:'Boundary & sources',exact:true}).click();
+ await page.getByLabel('Control evidence').selectOption('sample operational control');
+ await page.getByLabel('Boundary approach rationale').fill('Fictional control basis');
+ await page.getByLabel('Propose inclusion — Singapore office (sample)').check();
+ const presence=page.getByLabel('Are refrigeration or air-conditioning systems present?',{exact:true});
+ await presence.selectOption('yes');
+ await page.getByLabel('Office air-conditioning',{exact:true}).check();
+ await page.getByLabel('Refrigerators',{exact:true}).check();
+ const records=page.getByLabel('Were refrigerant leaks or top-ups recorded during this reporting year?');
+ await expect(records).toHaveValue('Not sure / records unavailable');
+ await records.selectOption('None recorded');
+ await expect(page.getByText(/does not prove zero emissions/)).toBeVisible();
+ await page.getByRole('button',{name:'Record boundary and source proposal'}).click();
+ await expect(page.getByText('Preliminary screening: Office air-conditioning, Refrigerators · None recorded',{exact:true})).toBeVisible();
+ await expect(page.getByText('Service and repair records, including refrigerant added (kg)',{exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Data collection',exact:true}).click();
+ await expect(page.getByText('Preliminary screening: Office air-conditioning, Refrigerators · None recorded',{exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Reporting plan',exact:true}).click();
+ await page.getByRole('button',{name:'Boundary & sources',exact:true}).click();
+ await page.getByRole('button',{name:'Start FY2027 boundary review'}).click();
+ await expect(presence).toHaveValue('unknown');
+ await presence.selectOption('yes');
+ await expect(page.getByLabel('Refrigerators',{exact:true})).not.toBeChecked();
+ await expect(records).toHaveValue('Not sure / records unavailable');
+ await page.getByText('Past boundary years (1)',{exact:true}).click();
+ await page.getByText('FY2026 · archived working draft',{exact:true}).click();
+ await expect(page.getByText('Office air-conditioning, Refrigerators · None recorded (preliminary)',{exact:true}).and(page.locator(':visible'))).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+});
