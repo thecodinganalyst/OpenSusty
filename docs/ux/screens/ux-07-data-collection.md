@@ -24,3 +24,7 @@ Demo clock fixed 20 Jan 2027; sample deadlines Jan 15 and Jan 31. Overdue separa
 | DC-20–23 | Overdue derived and P1 reminder suppression; cancellation noted above; unsupported disclosure gap maintained in UX-06. |
 
 Tests: collection-model.test.ts validates role, overdue, draft, quantity/method, pending and restricted evidence, revision and batch guards; collection.spec.ts exercises assignment/reassignment, draft resume, pending evidence, returned input, atomic import and narrow layout. Existing UX-04–06 regressions apply. Local unit/build/audit and exact-head GitHub CI required. UX-13 actual user testing, #91 practitioner, licensing and all production security/quality gates remain untouched.
+
+### U-10: Potential source collection handoff
+
+The shared proposed-task view shows refrigerant equipment and preliminary record status from the current boundary snapshot. Suggested evidence: equipment type/count, refrigerant type and charge, control/servicing responsibility, service/repair and refrigerant additions, installation/disposal/recovery records. No recorded leakage still requires assessment. This preview neither assigns a request nor enters a quantity or computes emissions; existing sample request/calculation/review fixtures remain independent. Actual quantities, method choice, boundary/evidence review and practitioner approval remain gated.

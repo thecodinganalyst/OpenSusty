@@ -3,7 +3,7 @@ export const sourceTypes=[
  {id:'electricity',label:'Purchased electricity',question:'Does this facility consume purchased electricity?',scope:'Scope 2',unit:'kWh',supported:true},
  {id:'fuel',label:'Stationary fuel combustion',question:'Does this facility burn fuel in generators, boilers or other equipment?',scope:'Scope 1',unit:'L / fuel-specific unit',supported:true},
  {id:'vehicles',label:'Controlled fuel vehicles',question:'Does this facility operate fuel-powered vehicles or equipment?',scope:'Scope 1',unit:'L / fuel-specific unit',supported:true},
- {id:'refrigerants',label:'Refrigerant leakage',question:'Are refrigeration or air-conditioning systems present?',scope:'Scope 1',unit:'kg refrigerant',supported:true},
+ {id:'refrigerants',label:'Refrigeration and air-conditioning (fugitive emissions)',question:'Are refrigeration or air-conditioning systems present?',scope:'Scope 1 candidate — verify control',unit:'kg refrigerant',supported:true},
  {id:'thermal',label:'Purchased heat, steam or cooling',question:'Does this facility buy heat, steam or cooling?',scope:'Scope 2',unit:'Energy unit to verify',supported:false},
  {id:'process',label:'Industrial process emissions',question:'Could industrial or chemical processes release greenhouse gases?',scope:'Scope 1',unit:'Method to investigate',supported:false},
  {id:'travel',label:'Business travel',question:'Do employees travel for business using third-party transport?',scope:'Scope 3',unit:'Distance / travel records',supported:false},
@@ -23,7 +23,12 @@ export type FacilityKind=typeof facilityKindOptions[number];
 export type FacilityArrangement=typeof facilityArrangementOptions[number];
 export type Entity={id:string;name:string;jurisdiction:string;ownership:EntityOwnership;control:EntityControl};
 export type Facility={id:string;entityId:string;name:string;location:string;kind:FacilityKind;arrangement:FacilityArrangement};
-export type Source={answer:'unknown'|'yes'|'no';label:string;owner:string;frequency:'Monthly'|'Quarterly'|'Annual';note:string};
+export const refrigerationEquipmentOptions=['Office air-conditioning','Refrigerators','Freezers','Central cooling systems','Industrial refrigeration','Other'] as const;
+export const refrigerantRecordOptions=['Not sure / records unavailable','Yes — reported leak or top-up','None recorded'] as const;
+export type RefrigerationScreen={equipment:(typeof refrigerationEquipmentOptions[number])[];records:typeof refrigerantRecordOptions[number]};
+export const blankRefrigeration=():RefrigerationScreen=>({equipment:[],records:'Not sure / records unavailable'});
+export const refrigerationEvidenceChecklist=['Equipment type, count and refrigerant type','Refrigerant charge/capacity (kg) and equipment control/servicing responsibility','Service and repair records, including refrigerant added (kg)','Installation, disposal and refrigerant recovery records'] as const;
+export type Source={refrigeration?:RefrigerationScreen;answer:'unknown'|'yes'|'no';label:string;owner:string;frequency:'Monthly'|'Quarterly'|'Annual';note:string};
 export type BoundaryFacts={entities:Entity[];facilities:Facility[];included:string[];sources:Record<string,Source>;rationale:string};
 export type BoundaryContext={profileRevision:number;control:string;framework:string};
 export type BoundarySnapshot={year:number;revision:number;context:BoundaryContext;facts:BoundaryFacts};
@@ -41,13 +46,15 @@ export type BoundaryAction=
  | {type:'snapshot'}
  | {type:'next-year'};
 export const boundaryCurrent=(s:BoundaryState,context:BoundaryContext)=>s.review?.revision===s.revision&&JSON.stringify(s.review.context)===JSON.stringify(context);
+export const refrigerationSummary=(v:Source)=>{const r=v.refrigeration??blankRefrigeration();return (r.equipment.join(', ')||'Equipment types not yet identified')+' · '+r.records;};
+const resetSource=(v:Source):Source=>({...v,answer:'unknown',note:'',refrigeration:undefined});
 export const boundaryGaps=(s:BoundaryState)=>s.facts.facilities.filter(f=>s.facts.included.includes(f.id)).flatMap(f=>sourceTypes.filter(t=>sourceAt(s.facts,f.id,t.id).answer==='unknown').map(t=>f.name+' / '+t.label));
 export const boundarySnapshot=(s:BoundaryState,context:BoundaryContext):BoundarySnapshot=>({year:s.year,revision:s.revision,context:{...context},facts:structuredClone(s.facts)});
 export function boundaryTransition(s:BoundaryState,a:BoundaryAction,context:BoundaryContext):BoundaryState{
  const f=s.facts;
  const update=(facts:BoundaryFacts)=>JSON.stringify(facts)===JSON.stringify(f)?s:{...s,revision:s.revision+1,facts};
  const clean=(x:string)=>x.trim().slice(0,120);
- const resetSources=(ids:string[])=>Object.fromEntries(Object.entries(f.sources).map(([k,v])=>[k,ids.some(id=>k.startsWith(id+':'))?{...v,answer:'unknown' as const,note:''}:v]));
+ const resetSources=(ids:string[])=>Object.fromEntries(Object.entries(f.sources).map(([k,v])=>[k,ids.some(id=>k.startsWith(id+':'))?resetSource(v):v]));
  switch(a.type){
   case 'entity':{
    const e={...a.entity,name:clean(a.entity.name),jurisdiction:clean(a.entity.jurisdiction)};
@@ -74,7 +81,11 @@ export function boundaryTransition(s:BoundaryState,a:BoundaryAction,context:Boun
    if(!f.facilities.some(x=>x.id===a.facility)||!sourceTypes.some(x=>x.id===a.source))throw Error('Unknown source.');
    const old=sourceAt(f,a.facility,a.source),next={...old,...a.patch};
    if(!['unknown','yes','no'].includes(next.answer)||!['Monthly','Quarterly','Annual'].includes(next.frequency))throw Error('Enter a valid source proposal.');
-   return update({...f,sources:{...f.sources,[sourceKey(a.facility,a.source)]:{...next,label:next.label.slice(0,120),owner:next.owner.slice(0,120),note:next.note.slice(0,500)}}});
+   if(a.source!=='refrigerants'&&next.refrigeration)throw Error('Refrigeration screening applies only to refrigerant equipment.');
+   if(next.refrigeration&&(!Array.isArray(next.refrigeration.equipment)||!next.refrigeration.equipment.every(e=>refrigerationEquipmentOptions.includes(e))||!refrigerantRecordOptions.includes(next.refrigeration.records)))throw Error('Choose listed equipment and record status.');
+   // Non-affirmative answers must not retain hidden annual evidence; no answer proves zero emissions.
+   const refrigeration=a.source==='refrigerants'&&next.answer==='yes'?{...(next.refrigeration??blankRefrigeration()),equipment:[...new Set((next.refrigeration??blankRefrigeration()).equipment)]}:undefined;
+   return update({...f,sources:{...f.sources,[sourceKey(a.facility,a.source)]:{...next,refrigeration,label:next.label.slice(0,120),owner:next.owner.slice(0,120),note:next.note.slice(0,500)}}});
   }
   case 'rationale':return update({...f,rationale:a.value.slice(0,500)});
   case 'snapshot':{
@@ -85,7 +96,7 @@ export function boundaryTransition(s:BoundaryState,a:BoundaryAction,context:Boun
   }
   case 'next-year':{
    const archived=boundarySnapshot(s,context);
-   const sources=Object.fromEntries(Object.entries(f.sources).map(([k,v])=>[k,{...v,answer:'unknown' as const,note:''}]));
+   const sources=Object.fromEntries(Object.entries(f.sources).map(([k,v])=>[k,resetSource(v)]));
    return {...s,year:s.year+1,revision:s.revision+1,history:[...s.history,archived],review:undefined,facts:{...f,included:[],rationale:'',sources}};
   }
  }
@@ -95,6 +106,6 @@ export function proposedTasks(s:BoundaryState,context:BoundaryContext){
  const snap=s.review;
  return snap.facts.facilities.filter(f=>snap.facts.included.includes(f.id)).flatMap(f=>sourceTypes.flatMap(t=>{
   const v=sourceAt(snap.facts,f.id,t.id);
-  return v.answer==='yes'?[{id:sourceKey(f.id,t.id),facility:f.name,label:v.label.trim()||t.label,scope:t.scope,unit:t.unit,owner:v.owner||'Unassigned',frequency:v.frequency,kind:t.supported?'Proposed collection':'Investigate method / evidence'}]:[];
+  return v.answer==='yes'?[{id:sourceKey(f.id,t.id),facility:f.name,label:v.label.trim()||t.label,scope:t.scope,unit:t.unit,owner:v.owner||'Unassigned',frequency:v.frequency,kind:t.supported?'Proposed collection':'Investigate method / evidence',refrigeration:t.id==='refrigerants'?refrigerationSummary(v):undefined}]:[];
  }));
 }
