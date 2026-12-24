@@ -1,0 +1,24 @@
+# UX-13: owner walkthrough and requirements reconciliation
+
+Status: open for observation. This is a test protocol, not product-owner acceptance. No new production features are authorized by this draft.
+
+## Setup
+
+Use the [public v0.9 preview](https://www.thecodinganalyst.com/OpenSusty/). Start with Reset demo, enter no real data, and record preview version, browser/device and participant role. On an unassisted pass, read the prompt without naming the target button or revealing the expected result. Record first click, completion (unassisted / assisted / not completed), mistaken interpretation, focus/layout issues and the smallest useful fix. Reset between independent attempts.
+
+## Tasks
+
+| Task prompt | Observe and record | Traceability |
+|---|---|---|
+| Coordinator: “A manager asks if this year's electricity number is ready to share. What can you tell them and what would you do next?” | Notices the missing December period, does not treat missing as zero, distinguishes partial electricity from whole inventory, locates the next actor. | F02–F07; PB-01–06; GAP-05/12 |
+| Reviewer or publisher: “The source bill was corrected. Show what changed, why it changed, and whether the old release changed.” | Locates pinned evidence/revision and distinguishes new approval/release from immutable earlier output. Use a facilitator-prepared synthetic correction if needed; record assistance. | F08, F14–F18; PB-06/08/09; GAP-12 |
+| Tenant administrator: “The same person has access through two providers. Remove their workforce access without removing their partner access. What access remains?” | Finds provider grants, identifies scope correctly, distinguishes admin access from access to underlying evidence. On a separate attempt, inspect last-admin denial and recovery path. | F01; IAM-05/24/27/30/33; GAP-13 |
+
+Use at least one keyboard path and, where practical, a phone-sized screen. Afterward, link findings to existing issues where possible. Prioritize misleading reporting readiness, loss of revision evidence, unauthorized disclosure and inability to complete essential tasks above polish. Record issues and retest results; create new backlog items only for distinct findings. Compare affected IDs with [UX-12 traceability](../prototype-integration.md). Preserve scope and do not substitute these simulations for production acceptance.
+
+## Evidence and decision
+
+- Automated prerequisite: UX-11 [PR #144](https://github.com/thecodinganalyst/OpenSusty/pull/144) and UX-12 [PR #145](https://github.com/thecodinganalyst/OpenSusty/pull/145) passed exact-head checks and merged. Technical browser smoke on public v0.9 confirmed tenant-admin landing, last-admin denial and reset. This was not a participant session.
+- Owner tasks, outcomes and follow-up: pending.
+- Target-user walkthroughs: not yet observed; track actual availability and outcomes separately in #90. Practitioner validation #91, research #3 and source/licensing review remain independent.
+- Baseline decision: pending. After reviewing findings, the product owner explicitly accepts the prototype baseline or requests changes. Record separately whether production feature work may resume. Keep #121 open until the decision and reconciliation are recorded.
