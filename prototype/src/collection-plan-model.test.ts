@@ -1,0 +1,36 @@
+import {describe,it,expect} from 'vitest';
+import {initialPlan,planTransition} from './plan-model';
+import {initialSetup} from './onboarding-model';
+import {initialCollectionPlan,generateRequests,currentBatch,requestTransition,type RequestConfig} from './collection-plan-model';
+describe('generated evidence request handoff',()=>{
+ it('generates period-specific requests once, guards roles and revisions, keeps history',()=>{
+  const setup=initialSetup();
+  let plan=initialPlan();
+  const step=(a:Parameters<typeof planTransition>[3])=>plan=planTransition(plan,setup,'Coordinator',a);
+  step({type:'control',value:'sample operational control'});
+  step({type:'boundary',action:{type:'include',id:'F1',included:true}});
+  step({type:'boundary',action:{type:'rationale',value:'Fictional control'}});
+  step({type:'boundary',action:{type:'source',facility:'F1',source:'electricity',patch:{answer:'yes'}}});
+  step({type:'boundary',action:{type:'snapshot'}});
+  const config:Record<string,RequestConfig>={'F1:electricity':{frequency:'Quarterly',assignee:'Facilities contributor',days:15}};
+  const initial=initialCollectionPlan();
+  expect(()=>generateRequests(initial,plan,setup,'Contributor',config)).toThrow();
+  expect(()=>generateRequests(initial,plan,setup,'Coordinator',{})).toThrow(/Assign every/);
+  let s=generateRequests(initial,plan,setup,'Coordinator',config);
+  const batch=currentBatch(s,plan,setup)!;
+  expect(batch.requests.map(r=>[r.period,r.due])).toEqual([['2026 Q1','2026-04-15'],['2026 Q2','2026-07-15'],['2026 Q3','2026-10-15'],['2026 Q4','2027-01-15']]);
+  expect(generateRequests(s,plan,setup,'Coordinator',config)).toBe(s);
+  const id=batch.requests[0].id;
+  expect(()=>requestTransition(s,plan,setup,'Coordinator',id,'submit','Note')).toThrow();
+  s=requestTransition(s,plan,setup,'Contributor',id,'submit','Fictional bill');
+  expect(()=>requestTransition(s,plan,setup,'Reviewer',id,'review','Note','Other tenant')).toThrow();
+  s=requestTransition(s,plan,setup,'Reviewer',id,'return','Clarify');
+  s=requestTransition(s,plan,setup,'Contributor',id,'submit','Revised sample');
+  s=requestTransition(s,plan,setup,'Reviewer',id,'review','Reviewed evidence');
+  expect(currentBatch(s,plan,setup)?.requests[0].history.map(x=>x.status)).toEqual(['submitted','returned','submitted','reviewed']);
+  step({type:'control',value:'sample financial control'});
+  expect(currentBatch(s,plan,setup)).toBeUndefined();
+  expect(()=>requestTransition(s,plan,setup,'Reviewer',id,'review','Note')).toThrow();
+  expect(s.batches[0].requests[0].status).toBe('reviewed');
+ });
+});

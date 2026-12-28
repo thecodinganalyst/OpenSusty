@@ -25,8 +25,8 @@ function FactsSummary({state}:{state:Setup}){
   <div><dt>Reporting objective</dt><dd>{objectives.filter(([id])=>state.facts.objectives.includes(id)).map(([,label])=>label).join('; ')||'Not decided'}{state.facts.otherObjective&&<span> ({state.facts.otherObjective})</span>}</dd></div>
  </dl>;
 }
-export function Onboarding({state,role,onChange,onExit}:{
- state:Setup;role:Role;onChange:(next:Setup)=>void;onExit:()=>void;
+export function Onboarding({state,role,onChange,onExit,onPlan}:{
+ state:Setup;role:Role;onChange:(next:Setup)=>void;onExit:()=>void;onPlan:()=>void;
 }){
  const [error,setError]=useState('');
  const [message,setMessage]=useState('');
@@ -86,7 +86,7 @@ export function Onboarding({state,role,onChange,onExit}:{
     <p>Your reporting reasons have been recorded for this walkthrough. This does not confirm exemption, a statutory obligation or compliance.</p>
     <FactsSummary state={state}/>
     <div className="setup-option"><h3>Review history</h3><ul>{state.requests.map(r=><li key={r.revision}>Revision {r.revision} — {r.revision===state.revision?'Current review request':'Superseded; retained for history'} · Unresolved</li>)}</ul></div>
-    <div className="actions"><button onClick={onExit}>Return to overview</button>{button('Edit profile',{type:'edit'},true)}</div></>;break;
+    <div className="actions"><button onClick={onPlan}>Continue to reporting plan</button><button className="secondary" onClick={onExit}>Return to overview</button>{button('Edit profile',{type:'edit'},true)}</div></>;break;
  }
  return <>
   <p className="sub">Guided first reporting cycle · simulated identity and synthetic facts only</p>
