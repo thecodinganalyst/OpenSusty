@@ -1,6 +1,6 @@
 import {OrganisationRegister,BoundaryPlanner} from './boundary';
 import {sourceTypes,sourceAt,type SourceType} from './boundary-model';
-import {useState,useRef} from 'react';
+import {useState,useRef,useLayoutEffect} from 'react';
 import {categories,blankCategory,type CategoryEntry} from './scope3-model';
 import {currentScope3,scope3Addressed} from './plan-model';
 import {CollectionPlanning} from './collection-plan';
@@ -37,14 +37,16 @@ export function ReportingPlan({plan,setup,record,role,onChange,navigate,collecti
  const confirmed=Object.values(plan.facts.screenings).filter(x=>activeAssessment(x,setup.revision)?.status==='confirmed').length;
  const state=planStale(plan,setup)?'Review reopened':currentPlan(plan,setup)?'Sample review requested':'Draft';
  const heading=useRef<HTMLHeadingElement>(null);
+ const [focusTarget,setFocusTarget]=useState<{id?:string}|null>(null);
+ useLayoutEffect(()=>{if(focusTarget){const target=focusTarget.id?document.getElementById(focusTarget.id):heading.current;(target??heading.current)?.focus();}},[focusTarget]);
  const scope3=currentScope3(plan,setup);
  const [category,setCategory]=useState<number>(1);
  const [site,setSite]=useState('F1');
  const [returnSection,setReturnSection]=useState<Section|null>(null);
  const facts=plan.facts.boundary.facts;
  const index=steps.findIndex(s=>s===section);
- const go=(s:Section)=>{setSection(s);setReturnSection(null);setMessage('');setError('');requestAnimationFrame(()=>heading.current?.focus());};
- const openSource=(facility:string,source?:SourceType)=>{setSite(facility);go('Boundary & sources');setReturnSection(section);requestAnimationFrame(()=>document.getElementById(facility+(source?'-'+source+'-answer':'-include'))?.focus());};
+ const go=(s:Section)=>{setSection(s);setReturnSection(null);setMessage('');setError('');setFocusTarget({});};
+ const openSource=(facility:string,source?:SourceType)=>{setSite(facility);go('Boundary & sources');setReturnSection(section);setFocusTarget({id:facility+(source?'-'+source+'-answer':'-include')});};
  return <div className="planning">
   <p className="sub">FY2026 sample reporting plan · annual materiality review demonstrated separately</p>
   <div className="notice"><div><strong>Plan revision {plan.revision}</strong><p>{state} · Profile revision {setup.revision}. Review is simulated; no regulatory or practitioner decision.</p></div><Status tone="warning">{state}</Status></div>
@@ -89,7 +91,7 @@ export function ReportingPlan({plan,setup,record,role,onChange,navigate,collecti
    </tbody></table></div><p>No final annual inventory. Unknown and unsupported sources remain visible, not zero or excluded. Scope 3 category decisions and full computation are not implemented here.</p>
   </section>}
   {section==='Data requirements'&&<section className="panel"><h2>Data requirements by facility</h2><p>Review the affirmative sources from your current boundary proposal. Each represents potential data or evidence to collect, not a confirmed emission.</p><h3>Thermal energy and process sources</h3><p>Screen purchased heating, steam, cooling and industrial processes at each included facility. Unsupported methods require evidence investigation, not exclusion or zero.</p><ul className="plan-list">{facts.facilities.map(f=><li key={f.id}><strong>{f.name}</strong>{!facts.included.includes(f.id)?<><p>Inclusion unresolved — confirm boundary first.</p><button className="secondary" onClick={()=>openSource(f.id)}>Review inclusion — {f.name}</button></>:sourceTypes.filter(t=>t.id==='thermal'||t.id==='process').map(t=>{const v=sourceAt(facts,f.id,t.id);return <div key={t.id}><p>{t.label} · {v.answer==='unknown'?'Not assessed':v.answer==='yes'?'Potential source — method unsupported':'Proposed no — review required'}</p><button className="secondary" onClick={()=>openSource(f.id,t.id)}>Review {t.label} — {f.name}</button></div>;})}</li>)}</ul>{candidates(plan,setup).length===0?<p>No current proposed sources. Screen facilities and record a boundary proposal.</p>:<ul className="plan-list">{candidates(plan,setup).map(t=><li key={t.id}><strong>{t.facility} — {t.label}</strong><p>{t.scope} · {t.unit} · {t.kind} · {t.frequency} · {t.owner}</p></li>)}</ul>}<button className="secondary" onClick={()=>go('Boundary & sources')}>Review facility sources</button></section>}
-  {section==='Collection plan'&&<CollectionPlanning state={collection} plan={plan} setup={setup} role={role} onChange={onCollectionChange} navigate={navigate}/>}
+  {section==='Collection plan'&&<CollectionPlanning state={collection} plan={plan} setup={setup} role={role} onChange={onCollectionChange} navigate={navigate} onBoundary={()=>go('Boundary & sources')}/>}
   {section==='Review plan'&&<section className="panel"><h2>Review reporting plan</h2><ul className="plan-list"><li>Objectives: {plan.facts.framework}</li><li>Materiality: {count}/12 proposed outcomes; {confirmed}/12 sample confirmations</li><li>Boundary: {plan.facts.boundary.facts.included.length} proposed facilities · FY{plan.facts.boundary.year}</li><li>Collection: {currentBatch(collection,plan,setup)?.requests.length??0} current sample requests</li><li>{pending.length} unresolved gaps — independent review required.</li></ul><button className="secondary" onClick={()=>go('Gap register')}>Review outstanding gaps</button><button disabled={!!currentPlan(plan,setup)} onClick={()=>change({type:'request'})}>Record sample plan review request</button><p>No approval or completeness claim. Preliminary collection may proceed while gaps are investigated.</p><button onClick={()=>navigate('tasks')}>Continue to data collection</button></section>}
   {section==='Scope 3 screening'&&<section className="panel boundary-register"><h2>Scope 3 category screening · FY{plan.facts.boundary.year}</h2><p>{scope3Addressed(plan,setup)}/15 categories have preliminary responses, evidence notes and priorities. No response is an approved exclusion. Review boundary, duplicate coverage and evidence with a practitioner.</p>
  {plan.facts.scope3&&!scope3&&<p><Status tone="warning">Boundary or profile changed — start fresh screening</Status> Earlier responses remain historical.</p>}
