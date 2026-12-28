@@ -1,12 +1,16 @@
 import {OrganisationRegister,BoundaryPlanner} from './boundary';
-import {useState} from 'react';
+import {useState,useRef} from 'react';
+import {CollectionPlanning} from './collection-plan';
+import {candidates,currentBatch,type CollectionPlan} from './collection-plan-model';
 import {Status} from './components';
 import {topics,lenses,key,gaps,planTransition,boundaryContext,currentPlan,planStale,questions,suggestion,canPropose,activeAssessment,emptyAssessment,assessmentReady,outcomeLabel,evidenceTypes,type EvidenceType,type EvidenceReference,type AssessmentFields,type AssessmentEvent,type Answer,type Plan,type PlanFacts,type Screening,type Disposition,type Lens,type Topic} from './plan-model';
 import {company,summary,type Role,type RecordState} from './model';
 import type {Setup} from './onboarding-model';
 
 type Props={plan:Plan;setup:Setup;record:RecordState;role:Role;onChange:(p:Plan)=>void;navigate:(id:string)=>void};
-const sections=['Checklist','Materiality','Boundary & sources','Gap register'] as const;
+const steps=['Checklist','Materiality','Boundary & sources','Data requirements','Collection plan','Review plan'] as const;
+const sections=[...steps,'Gap register','Scope 3 screening','Disclosure requirements'] as const;
+const stepNames=['Objectives & applicability','Materiality assessment','Boundary & sources','Data requirements','Collection plan','Review plan'];
 type Section=typeof sections[number];
 
 export function PlanningOverview({plan,setup,record,navigate}:Pick<Props,'plan'|'setup'|'record'|'navigate'>){
@@ -16,7 +20,7 @@ export function PlanningOverview({plan,setup,record,navigate}:Pick<Props,'plan'|
  <ul className="plan-list">{pending.slice(0,3).map(g=><li key={g.id}><strong>{g.title}</strong><Status tone="warning">{g.status}</Status><p>{g.detail}</p><button className="secondary" onClick={()=>navigate(g.next==='plan'?'plan':g.next)}>Open {g.next==='plan'?'reporting plan':g.next==='tasks'?'data requests':'organisation setup'}</button></li>)}</ul>
  </section>;
 }
-export function ReportingPlan({plan,setup,record,role,onChange,navigate}:Props){
+export function ReportingPlan({plan,setup,record,role,onChange,navigate,collection,onCollectionChange}:Props&{collection:CollectionPlan;onCollectionChange:(s:CollectionPlan)=>void}){
  const [section,setSection]=useState<Section>('Checklist');
  const [message,setMessage]=useState('');
  const [error,setError]=useState('');
@@ -29,12 +33,16 @@ export function ReportingPlan({plan,setup,record,role,onChange,navigate}:Props){
  const count=Object.values(plan.facts.screenings).filter(x=>x.disposition!=='unresolved').length;
  const confirmed=Object.values(plan.facts.screenings).filter(x=>activeAssessment(x,setup.revision)?.status==='confirmed').length;
  const state=planStale(plan,setup)?'Review reopened':currentPlan(plan,setup)?'Sample review requested':'Draft';
- const go=(s:Section)=>{setSection(s);setMessage('');setError('');};
+ const heading=useRef<HTMLHeadingElement>(null);
+ const index=steps.findIndex(s=>s===section);
+ const go=(s:Section)=>{setSection(s);setMessage('');setError('');requestAnimationFrame(()=>heading.current?.focus());};
  return <div className="planning">
   <p className="sub">FY2026 sample reporting plan · annual materiality review demonstrated separately</p>
   <div className="notice"><div><strong>Plan revision {plan.revision}</strong><p>{state} · Profile revision {setup.revision}. Review is simulated; no regulatory or practitioner decision.</p></div><Status tone="warning">{state}</Status></div>
+  <h2 ref={heading} tabIndex={-1}>{index>=0?'Step '+(index+1)+' of '+steps.length+' — '+stepNames[index]:'Planning support — '+section}</h2>
+  <p className="field-hint">Follow Next to plan progressively. You can revisit any step, even with unresolved gaps. Drafts remain in this demo session; advancing does not approve a decision.</p>
   <div className="plan-nav" role="group" aria-label="Reporting plan sections">{sections.map(s=><button key={s} className={s===section?'':'secondary'} aria-pressed={s===section} onClick={()=>go(s)}>{s}</button>)}</div>
-  {section==='Checklist'&&<section className="panel"><h2>Plan checklist</h2>
+  {section==='Checklist'&&<section className="panel"><h2>Plan checklist</h2><p>Start with organisation setup, then choose reporting objectives. Work through the steps in order, or revisit an earlier step.</p>
    <label htmlFor="framework">Reporting objective / framework exploration</label>
    <select id="framework" value={plan.facts.framework} onChange={e=>change({type:'framework',value:e.target.value as PlanFacts['framework']})}><option value="undecided">Undecided</option><option value="climate appendix">Voluntary climate appendix</option><option value="GRI exploration">Explore GRI impact reporting</option><option value="ISSB exploration">Explore ISSB climate reporting</option></select>
    <p>Edition, applicability and licensing unresolved. Selecting an objective does not remove requirements.</p>
@@ -42,7 +50,7 @@ export function ReportingPlan({plan,setup,record,role,onChange,navigate}:Props){
     <li><strong>Organisation and applicability</strong><Status tone="warning">Unresolved</Status><p>Coordinator / compliance review</p><button className="secondary" onClick={()=>navigate('onboarding')}>Review organisation setup</button></li>
     <li><strong>Materiality assessment · FY{plan.facts.materialityYear}</strong><Status tone="warning">{count}/12 proposed screening outcomes</Status><p>Coordinator and assigned reviewer · actual consultation missing</p><button className="secondary" onClick={()=>go('Materiality')}>Screen topics</button></li>
     <li><strong>Boundary and source register</strong><Status tone="warning">{plan.facts.control==='unknown'?'Control unknown':'Proposed only'}</Status><p>Coordinator / practitioner · FY{plan.facts.boundary.year} · source completeness unconfirmed</p><button className="secondary" onClick={()=>go('Boundary & sources')}>Review sources</button></li>
-    <li><strong>Data definitions and responsibilities</strong><Status tone="warning">Review required</Status><p>Diesel L, electricity kWh · sample definition v1; mapping unapproved. {record.assignee} · December request due {record.due} (sample).</p><button className="secondary" onClick={()=>navigate('tasks')}>View data requests</button></li>
+    <li><strong>Data definitions and responsibilities</strong><Status tone="warning">Review required</Status><p>Diesel L, electricity kWh · sample definition v1; mapping unapproved. {record.assignee} · December request due {record.due} (sample).</p><button className="secondary" onClick={()=>go('Collection plan')}>Set up data requests</button></li>
     <li><strong>Outstanding gaps</strong><Status tone="warning">{pending.length} open</Status><button className="secondary" onClick={()=>go('Gap register')}>View gaps</button></li>
    </ul>
    <button onClick={()=>change({type:'request'})} disabled={!!currentPlan(plan,setup)}>Record sample plan review request</button>
@@ -71,7 +79,13 @@ export function ReportingPlan({plan,setup,record,role,onChange,navigate}:Props){
    <tr><td>Value chain</td><td>Scope 3</td><td><Status tone="warning">15 categories unscreened</Status></td></tr>
    </tbody></table></div><p>No final annual inventory. Unknown and unsupported sources remain visible, not zero or excluded. Scope 3 category decisions and full computation are not implemented here.</p>
   </section>}
-  {section==='Gap register'&&<section className="panel"><h2>Gap register</h2><p>{pending.length} open gaps · no complete inventory or disclosure claim.</p><ul className="plan-list">{pending.map(g=><li key={g.id}><strong>{g.title}</strong><Status tone={g.status==='Unsupported'?'danger':'warning'}>{g.status}</Status><p>{g.detail}</p><p>Next owner: {g.owner}</p>{g.next==='plan'?<button className="secondary" onClick={()=>go(g.id==='boundary'||g.id==='unsupported'||g.id==='scope3'?'Boundary & sources':g.id==='consultation'||g.id==='screening'?'Materiality':'Checklist')}>Review gap</button>:<button className="secondary" onClick={()=>navigate(g.next)}> {g.next==='tasks'?'View data requests':'Review organisation setup'}</button>}</li>)}</ul></section>}
+  {section==='Data requirements'&&<section className="panel"><h2>Data requirements by facility</h2><p>Review the affirmative sources from your current boundary proposal. Each represents potential data or evidence to collect, not a confirmed emission.</p><p><strong>Thermal energy and process sources:</strong> screen purchased heating, steam, cooling and industrial processes at each included facility. Unsupported methods require evidence investigation, not exclusion or zero.</p>{candidates(plan,setup).length===0?<p>No current proposed sources. Screen facilities and record a boundary proposal.</p>:<ul className="plan-list">{candidates(plan,setup).map(t=><li key={t.id}><strong>{t.facility} — {t.label}</strong><p>{t.scope} · {t.unit} · {t.kind} · {t.frequency} · {t.owner}</p></li>)}</ul>}<button className="secondary" onClick={()=>go('Boundary & sources')}>Review facility sources</button></section>}
+  {section==='Collection plan'&&<CollectionPlanning state={collection} plan={plan} setup={setup} role={role} onChange={onCollectionChange} navigate={navigate}/>}
+  {section==='Review plan'&&<section className="panel"><h2>Review reporting plan</h2><ul className="plan-list"><li>Objectives: {plan.facts.framework}</li><li>Materiality: {count}/12 proposed outcomes; {confirmed}/12 sample confirmations</li><li>Boundary: {plan.facts.boundary.facts.included.length} proposed facilities · FY{plan.facts.boundary.year}</li><li>Collection: {currentBatch(collection,plan,setup)?.requests.length??0} current sample requests</li><li>{pending.length} unresolved gaps — independent review required.</li></ul><button className="secondary" onClick={()=>go('Gap register')}>Review outstanding gaps</button><button disabled={!!currentPlan(plan,setup)} onClick={()=>change({type:'request'})}>Record sample plan review request</button><p>No approval or completeness claim. Preliminary collection may proceed while gaps are investigated.</p><button onClick={()=>navigate('tasks')}>Continue to data collection</button></section>}
+  {section==='Scope 3 screening'&&<section className="panel"><h2>Scope 3 category screening</h2><p>All 15 categories remain unresolved. The existing facility prompts are preliminary evidence only, not a full category assessment. Dedicated category decisions and methodological review remain outstanding.</p><button className="secondary" onClick={()=>go('Boundary & sources')}>Review potential value-chain sources</button></section>}
+  {section==='Disclosure requirements'&&<section className="panel"><h2>Disclosure requirements</h2><p>Exploring: {plan.facts.framework}. Confirm edition, applicability, definitions, factor and method approval, and disclosure rights with a practitioner. No approved mapping or compliance finding.</p><button className="secondary" onClick={()=>go('Checklist')}>Review reporting objective</button><button className="secondary" onClick={()=>navigate('disclosures')}>Open illustrative disclosures</button></section>}
+  {section==='Gap register'&&<section className="panel"><h2>Gap register</h2><p>{pending.length} open gaps · no complete inventory or disclosure claim.</p><ul className="plan-list">{pending.map(g=><li key={g.id}><strong>{g.title}</strong><Status tone={g.status==='Unsupported'?'danger':'warning'}>{g.status}</Status><p>{g.detail}</p><p>Next owner: {g.owner}</p>{g.next==='plan'?<button className="secondary" onClick={()=>go(g.id==='scope3'?'Scope 3 screening':g.id==='framework'?'Disclosure requirements':g.id==='unsupported'?'Data requirements':g.id==='boundary'?'Boundary & sources':g.id==='consultation'||g.id==='screening'?'Materiality':'Review plan')}>Review gap</button>:<button className="secondary" onClick={()=>navigate(g.next)}> {g.next==='tasks'?'View data requests':'Review organisation setup'}</button>}</li>)}</ul></section>}
+  {index>=0&&<div className="actions"><button className="secondary" disabled={index===0} onClick={()=>go(steps[index-1])}>Previous</button><button className="secondary" onClick={()=>setMessage('Draft retained for this demo session. Refresh or reset clears it.')}>Save draft</button>{index<steps.length-1&&<button onClick={()=>go(steps[index+1])}>Next</button>}</div>}
   <p role="status" className="feedback">{message}</p><p role="alert" className="feedback error">{error}</p>
  </div>;
 }

@@ -46,3 +46,7 @@ Owner accepted potential-source screening, separate equipment and refrigerant re
 ## U-11: Facility save appeared unavailable
 
 Owner reported inability to add facilities. Live prototype reproduced disabled save after entering a facility name with no parent chosen; selecting the legal entity enabled save and added a fictional site. Improve default when unambiguous, direct per-entity creation, focus and missing-field guidance. Test multiple sites, explicit parent for multiple entities, invalid parent rejection, Unknown classifications and no automatic inclusion. Owner retest pending.
+
+## U-12: First-time reporter could not follow the workflow
+
+Owner approved end-to-end redesign. First increment adds guided six-step plan, onboarding and overview handoff, revision-bound request generation and contributor/reviewer evidence workflow; distinguish gap destinations and explicit residual gaps. Remaining UX: split facility/source wizard, precise remediation deep links, full Scope 3 category decisions, disclosure mapping, generated evidence quantities and calculation integration, production cycle model. Owner retest pending; no practitioner/production approval.

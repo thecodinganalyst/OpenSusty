@@ -284,3 +284,38 @@ test('add multiple facilities with clear required fields and an explicit legal e
  await expect(page.getByLabel('Facility arrangement',{exact:true})).toHaveValue('Unknown');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
 });
+
+test('guided reporting plan generates requests and hands off to contributor and reviewer',async({page})=>{
+ await page.goto('/#plan');
+ await page.setViewportSize({width:375,height:850});
+ await expect(page.getByRole('heading',{name:'Step 1 of 6 — Objectives & applicability'})).toBeVisible();
+ await page.getByRole('button',{name:'Next',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Step 2 of 6 — Materiality assessment'})).toBeVisible();
+ await page.getByRole('button',{name:'Next',exact:true}).click();
+ await page.getByLabel('Control evidence').selectOption('sample operational control');
+ await page.getByLabel('Boundary approach rationale').fill('Fictional control');
+ await page.getByLabel('Propose inclusion — Singapore office (sample)').check();
+ await page.getByLabel('Does this facility consume purchased electricity?').selectOption('yes');
+ await page.getByRole('button',{name:'Record boundary and source proposal'}).click();
+ await page.getByRole('button',{name:'Next',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Data requirements by facility'})).toBeVisible();
+ await page.getByRole('button',{name:'Next',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Confirm and generate sample requests'})).toBeDisabled();
+ await page.getByLabel('Frequency — Purchased electricity',{exact:true}).selectOption('Annual');
+ await page.getByLabel('Contributor — Purchased electricity',{exact:true}).selectOption('Facilities contributor');
+ await page.getByRole('button',{name:'Confirm and generate sample requests'}).click();
+ await expect(page.getByText('1 sample requests generated',{exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Next',exact:true}).click();
+ await page.getByRole('button',{name:'Continue to data collection'}).click();
+ await expect(page.getByRole('heading',{name:'Generated reporting requests'})).toBeVisible();
+ await page.getByLabel('Preview as').selectOption('Contributor');
+ await page.getByLabel('Fictional evidence note — FY2026').fill('Sample power bill');
+ await page.getByRole('button',{name:'Submit sample evidence'}).click();
+ await page.getByLabel('Preview as').selectOption('Reviewer');
+ await page.getByLabel('Reviewer rationale — FY2026').fill('Sample review');
+ await page.getByRole('button',{name:'Confirm sample evidence review'}).click();
+ await page.getByLabel('Preview as').selectOption('Coordinator');
+ await page.getByRole('button',{name:'Data collection',exact:true}).click();
+ await expect(page.getByText('Evidence reviewed — sample only',{exact:true})).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+});

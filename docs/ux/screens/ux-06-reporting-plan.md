@@ -63,3 +63,7 @@ All activity prompts identify potential sources, never confirmed amounts. Refrig
 ### U-11: Facility creation and parent entity guidance
 
 Facility creation is supported in both shared organisation register entry points. A single legal entity is preselected; with multiple entities users explicitly pick a parent or use that entity's Add facility action to open the form and focus the name. Required parent, name and location are explained before saving. Kind and arrangement can remain Unknown. Multiple facilities per entity are supported; saving a site never includes it automatically in the annual boundary. F05/PB-04/GHG-02–04/17; prototype only.
+
+### U-12: Guided reporting lifecycle (first increment)
+
+Guide coordinator from onboarding summary to six sequential steps: objectives/applicability, materiality, boundary/source screening, data requirements, collection plan, review. Next/Previous and session draft guidance; direct navigation remains available. Overview shows lifecycle. Gap routes distinguish Scope 3, disclosure requirements and thermal/process data requirements, but actual 15-category decisions, individual unresolved-item deep links and detailed mapping remain follow-up. No completion claim for unresolved legal, method, evidence or practitioner gates; the boundary/source step remains combined. F02/F04–07/F13, PB-03/04/06, GHG-02–04/17/18, DC-01–08. UX-13 owner acceptance pending.

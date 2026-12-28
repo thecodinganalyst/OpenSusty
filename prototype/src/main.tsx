@@ -7,6 +7,8 @@ import {initialSetup,currentRequest,staleRequest} from './onboarding-model';
 import {PlanningOverview,ReportingPlan,MaterialityReview} from './plan';
 import {initialPlan,boundaryContext,planTransition} from './plan-model';
 import {OrganisationRegister,ProposedTasks} from './boundary';
+import {GeneratedRequests} from './collection-plan';
+import {initialCollectionPlan} from './collection-plan-model';
 import type {BoundaryAction} from './boundary-model';
 import {Tasks,Submission,ReviewCollection} from './collection';
 import {Emissions} from './emissions';
@@ -26,6 +28,7 @@ function App(){
  const [record,setRecord]=useState(initialRecord);
  const [setup,setSetup]=useState(initialSetup);
  const [plan,setPlan]=useState(initialPlan);
+ const [collectionPlan,setCollectionPlan]=useState(initialCollectionPlan);
  const [boundaryError,setBoundaryError]=useState('');
  const [emissions,setEmissions]=useState(()=>initialEmissions(initialRecord()));
  const [approval,setApproval]=useState(initialApproval);
@@ -65,7 +68,7 @@ function App(){
  const changeRole=(next:Role)=>{
   setRole(next);navigate(landing(next),false);
  };
- const reset=()=>{setAdmin(initialAdmin());setSetup(initialSetup());setPlan(initialPlan());setBoundaryError('');setRecord(initialRecord());setEmissions(initialEmissions(initialRecord()));setApproval(initialApproval());setReports(initialReports());setPublisherAccess('Assigned');setViewerAccess('Assigned');setReviewAccess('Assigned');setManagementAccess('Assigned');setAuditAccess('Assigned');setRole('Coordinator');navigate('overview');};
+ const reset=()=>{setAdmin(initialAdmin());setSetup(initialSetup());setPlan(initialPlan());setCollectionPlan(initialCollectionPlan());setBoundaryError('');setRecord(initialRecord());setEmissions(initialEmissions(initialRecord()));setApproval(initialApproval());setReports(initialReports());setPublisherAccess('Assigned');setViewerAccess('Assigned');setReviewAccess('Assigned');setManagementAccess('Assigned');setAuditAccess('Assigned');setRole('Coordinator');navigate('overview');};
  const screen=screens.find(s=>s.id===page);
  const label=stats.partial?'Partial period':'12 months approved • illustrative';
 
@@ -89,6 +92,11 @@ function App(){
      <h1>{screen.title}</h1>
      {page==='overview'&&<>
       <p className="sub">Your sustainability reporting workspace</p>
+      <section className="panel"><h2>Your reporting journey</h2><ol className="plan-list">
+      <li><strong>1. Organisation setup</strong><p>{currentRequest(setup)?'Sample applicability review requested':'Complete profile and reporting objectives first.'}</p><button className="secondary" onClick={()=>navigate('onboarding')}>Open setup</button></li>
+      <li><strong>2. Reporting plan</strong><p>Follow the six guided planning steps and propose a collection plan.</p><button className="secondary" onClick={()=>navigate('plan')}>Open guided plan</button></li>
+      <li><strong>3. Data collection</strong><p>Generated evidence requests are separate from the existing sample electricity workflow.</p><button className="secondary" onClick={()=>navigate('tasks')}>Open collection</button></li>
+      <li><strong>4. Emissions, review and disclosure</strong><p>Continue with the illustrative calculation and review workflows; no complete inventory or compliance claim.</p><button className="secondary" onClick={()=>navigate('emissions')}>Open emissions</button></li></ol></section>
       <section className="notice"><div><strong>{record.status==='SUBMITTED'?'December electricity awaiting review':record.status==='CHANGES_REQUESTED'?'December electricity needs correction':stats.partial?'Complete December electricity collection':'December electricity approved'}</strong><p>{stats.partial?'Annual electricity coverage is incomplete. Missing data is not zero.':'All sample electricity periods have approved records; regulatory and boundary questions remain.'}</p></div><button onClick={()=>navigate('tasks')}>View data requests</button></section>
       <div className="metrics">
        <Metric label="Electricity coverage" value={`${stats.months}/12`} detail={label} progress={stats.months/12*100}/>
@@ -100,11 +108,11 @@ function App(){
       <section className="panel"><h2>Reporting obligations</h2><Status tone="warning">Unresolved</Status><p>{staleRequest(setup)?'Profile facts changed; review reopened.':currentRequest(setup)?'Sample review request recorded.':setup.facts.revenue===null&&setup.facts.assets===null?'Revenue and asset evidence is missing.':'Sample profile facts recorded; review required.'} No exemption or compliance conclusion.</p><div className="actions"><button onClick={()=>navigate('onboarding')}>{setup.step==='sign-in'?'Start organisation setup':'Resume organisation setup'}</button><button className="secondary" onClick={()=>navigate('plan')}>Review reporting plan</button></div></section>
      </>}
      {page==='overview'&&<PlanningOverview plan={plan} setup={setup} record={record} navigate={navigate}/>}
-     {page==='plan'&&<ReportingPlan plan={plan} setup={setup} record={record} role={role} onChange={changePlan} navigate={navigate}/>}
-     {page==='onboarding'&&<><Onboarding state={setup} role={role} onChange={changeSetup} onExit={()=>navigate('overview')}/>{['profile','applicability','summary'].includes(setup.step)&&<><OrganisationRegister state={plan.facts.boundary} change={changeBoundary}/>{boundaryError&&<p role="alert">{boundaryError}</p>}</>}</>}
-     {page==='tasks'&&<><Tasks record={record} role={role} onChange={changeRecord} navigate={navigate}/>{role==='Coordinator'&&<ProposedTasks state={plan.facts.boundary} context={boundaryContext(plan,setup)}/>}</>}
+     {page==='plan'&&<ReportingPlan plan={plan} setup={setup} record={record} role={role} onChange={changePlan} navigate={navigate} collection={collectionPlan} onCollectionChange={setCollectionPlan}/>}
+     {page==='onboarding'&&<><Onboarding state={setup} role={role} onChange={changeSetup} onExit={()=>navigate('overview')} onPlan={()=>navigate('plan')}/>{['profile','applicability','summary'].includes(setup.step)&&<><OrganisationRegister state={plan.facts.boundary} change={changeBoundary}/>{boundaryError&&<p role="alert">{boundaryError}</p>}</>}</>}
+     {page==='tasks'&&<><GeneratedRequests state={collectionPlan} plan={plan} setup={setup} role={role} onChange={setCollectionPlan}/><Tasks record={record} role={role} onChange={changeRecord} navigate={navigate}/>{role==='Coordinator'&&<ProposedTasks state={plan.facts.boundary} context={boundaryContext(plan,setup)}/>}</>}
      {page==='submit'&&<Submission record={record} role={role} onChange={changeRecord} navigate={navigate} recordFinding={recordFinding}/>}
-     {page==='review'&&<><ReviewCollection record={record} role={role} onChange={changeRecord} navigate={navigate} access={reviewAccess} onAccess={setReviewAccess}/><MaterialityReview plan={plan} setup={setup} role={role} access={reviewAccess} onChange={changePlan}/></>}
+     {page==='review'&&<><GeneratedRequests state={collectionPlan} plan={plan} setup={setup} role={role} onChange={setCollectionPlan} access={reviewAccess}/><ReviewCollection record={record} role={role} onChange={changeRecord} navigate={navigate} access={reviewAccess} onAccess={setReviewAccess}/><MaterialityReview plan={plan} setup={setup} role={role} access={reviewAccess} onChange={changePlan}/></>}
      {page==='emissions'&&emissionsDenied&&<section className="panel"><h2>Evidence unavailable</h2><p>Assignment unavailable.</p><button onClick={()=>navigate(role==='Assurance practitioner'?'audit':'approval')}>Review assignment scenario</button></section>}
      {page==='emissions'&&!emissionsDenied&&<Emissions state={emissions} record={record} role={role} onChange={changeEmissions}/>}
      {page==='approval'&&<Approval state={approval} context={context} role={role} onChange={setApproval} access={role==='Reviewer'?reviewAccess:role==='Management approver'?managementAccess:'Assigned'} onAccess={role==='Reviewer'?setReviewAccess:setManagementAccess} navigate={navigate}/>}
