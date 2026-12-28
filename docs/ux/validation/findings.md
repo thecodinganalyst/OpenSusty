@@ -42,3 +42,7 @@ Owner requested dropdowns for entity ownership and control, facility kind and ar
 ## U-10: Equipment presence was confused with confirmed leakage
 
 Owner accepted potential-source screening, separate equipment and refrigerant record status, and a planning-to-collection evidence handoff. Rename the source; no recorded leakage does not establish zero emissions; Scope 1 is conditional on control/boundary. Test office fridge/air-conditioning, no recorded leak, invalid options, stale task invalidation and annual archival/reset. Owner retest pending. No practitioner or production approval implied.
+
+## U-11: Facility save appeared unavailable
+
+Owner reported inability to add facilities. Live prototype reproduced disabled save after entering a facility name with no parent chosen; selecting the legal entity enabled save and added a fictional site. Improve default when unambiguous, direct per-entity creation, focus and missing-field guidance. Test multiple sites, explicit parent for multiple entities, invalid parent rejection, Unknown classifications and no automatic inclusion. Owner retest pending.

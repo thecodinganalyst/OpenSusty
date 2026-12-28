@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useRef,useState} from 'react';
 import {Status} from './components';
 import {refrigerationEquipmentOptions,refrigerantRecordOptions,refrigerationSummary,refrigerationEvidenceChecklist,blankRefrigeration,entityOwnershipOptions,entityControlOptions,facilityKindOptions,facilityArrangementOptions,sourceTypes,sourceAt,boundaryCurrent,boundaryGaps,proposedTasks,type BoundaryAction,type BoundaryState,type BoundaryContext,type BoundarySnapshot,type Entity,type Facility,type Source} from './boundary-model';
 type Props={state:BoundaryState;change:(a:BoundaryAction)=>void};
@@ -6,24 +6,31 @@ const blankEntity:Omit<Entity,'id'>={name:'',jurisdiction:'Singapore',ownership:
 const blankFacility:Omit<Facility,'id'>={entityId:'',name:'',location:'Singapore',kind:'Unknown',arrangement:'Unknown'};
 export function OrganisationRegister({state,change}:Props){
  const [entityId,setEntityId]=useState(''),[entity,setEntity]=useState(blankEntity),[facilityId,setFacilityId]=useState(''),[facility,setFacility]=useState(blankFacility);
+ const facilityForm=useRef<HTMLDetailsElement>(null),facilityName=useRef<HTMLInputElement>(null);
+ // A single entity is unambiguous. With multiple entities require an explicit parent or use its Add facility action.
+ const parentId=facility.entityId||(state.facts.entities.length===1?state.facts.entities[0].id:'');
+ const missing=[...(!state.facts.entities.some(e=>e.id===parentId)?['legal entity']:[]),...(!facility.name.trim()?['facility name']:[]),...(!facility.location.trim()?['location']:[])];
+ const showFacilityForm=()=>{if(facilityForm.current)facilityForm.current.open=true;facilityName.current?.focus();};
+ const startFacility=(id:string)=>{setFacilityId('');setFacility({...blankFacility,entityId:id});showFacilityForm();};
  const editEntity=(id:string)=>{setEntityId(id);const e=state.facts.entities.find(x=>x.id===id);setEntity(e?{name:e.name,jurisdiction:e.jurisdiction,ownership:e.ownership,control:e.control}:{...blankEntity});};
  const editFacility=(id:string)=>{setFacilityId(id);const f=state.facts.facilities.find(x=>x.id===id);setFacility(f?{entityId:f.entityId,name:f.name,location:f.location,kind:f.kind,arrangement:f.arrangement}:{...blankFacility});};
  return <section className="panel boundary-register"><h2>Organisation structure</h2><p>Maintain fictional legal entities and facilities here. The reporting plan reuses this register; adding or editing a record does not automatically include it in the inventory.</p>
- <h3>Legal entities</h3><ul className="plan-list">{state.facts.entities.map(e=><li key={e.id}><strong>{e.name}</strong><p>{e.jurisdiction} · Ownership: {e.ownership} · Control: {e.control}</p><button className="secondary" onClick={()=>editEntity(e.id)}>Edit entity {e.id}</button></li>)}</ul>
+ <h3>Legal entities</h3><ul className="plan-list">{state.facts.entities.map(e=><li key={e.id}><strong>{e.name}</strong><p>{e.jurisdiction} · Ownership: {e.ownership} · Control: {e.control}</p><button className="secondary" onClick={()=>editEntity(e.id)}>Edit entity {e.id}</button> <button className="secondary" onClick={()=>startFacility(e.id)}>Add facility for {e.name}</button></li>)}</ul>
  <details open><summary>{entityId?'Edit legal entity':'Add legal entity'}</summary>
  {(['name','jurisdiction'] as const).map(k=><div key={k}><label htmlFor={'entity-'+k}>Entity {k}</label><input id={'entity-'+k} maxLength={120} value={entity[k]} onChange={e=>setEntity({...entity,[k]:e.target.value})}/></div>)}
  <label htmlFor="entity-ownership">Entity ownership</label><select id="entity-ownership" value={entity.ownership} onChange={e=>setEntity({...entity,ownership:e.target.value as Entity['ownership']})}>{entityOwnershipOptions.map(v=><option key={v}>{v}</option>)}</select>
  <label htmlFor="entity-control">Entity control</label><select id="entity-control" value={entity.control} onChange={e=>setEntity({...entity,control:e.target.value as Entity['control']})}>{entityControlOptions.map(v=><option key={v}>{v}</option>)}</select>
  <p className="field-hint">Ownership and control are separate facts. These selections are preliminary; exact ownership percentages and documented control evidence still require review.</p>
  <button disabled={!entity.name.trim()||!entity.jurisdiction.trim()} onClick={()=>{change({type:'entity',entity,id:entityId||undefined});editEntity('');}}>Save entity</button>{entityId&&<button className="secondary" onClick={()=>editEntity('')}>Cancel entity edit</button>}</details>
- <h3>Facilities</h3><ul className="plan-list">{state.facts.facilities.map(f=><li key={f.id}><strong>{f.name}</strong><p>{state.facts.entities.find(e=>e.id===f.entityId)?.name} · {f.location} · {f.kind} · {f.arrangement}</p><button className="secondary" onClick={()=>editFacility(f.id)}>Edit facility {f.id}</button></li>)}</ul>
- <details open><summary>{facilityId?'Edit facility':'Add facility'}</summary>
- <label htmlFor="facility-entity">Facility legal entity</label><select id="facility-entity" value={facility.entityId} onChange={e=>setFacility({...facility,entityId:e.target.value})}><option value="">Choose entity</option>{state.facts.entities.map(e=><option key={e.id} value={e.id}>{e.name}</option>)}</select>
- {(['name','location'] as const).map(k=><div key={k}><label htmlFor={'facility-'+k}>Facility {k}</label><input id={'facility-'+k} maxLength={120} value={facility[k]} onChange={e=>setFacility({...facility,[k]:e.target.value})}/></div>)}
+ <h3>Facilities</h3><p>Each facility belongs to a legal entity. Add as many sites as needed, then select which to include in each annual reporting boundary.</p><ul className="plan-list">{state.facts.facilities.map(f=><li key={f.id}><strong>{f.name}</strong><p>{state.facts.entities.find(e=>e.id===f.entityId)?.name} · {f.location} · {f.kind} · {f.arrangement}</p><button className="secondary" onClick={()=>{editFacility(f.id);showFacilityForm();}}>Edit facility {f.id}</button></li>)}</ul>
+ <details open ref={facilityForm}><summary>{facilityId?'Edit facility':'Add facility'}</summary>
+ <label htmlFor="facility-entity">Facility legal entity</label><select id="facility-entity" value={parentId} required aria-describedby="facility-required" onChange={e=>setFacility({...facility,entityId:e.target.value})}><option value="" disabled>Choose legal entity</option>{state.facts.entities.map(e=><option key={e.id} value={e.id}>{e.name}</option>)}</select>
+ {(['name','location'] as const).map(k=><div key={k}><label htmlFor={'facility-'+k}>Facility {k}</label><input id={'facility-'+k} maxLength={120} required aria-describedby="facility-required" ref={k==='name'?facilityName:undefined} value={facility[k]} onChange={e=>setFacility({...facility,[k]:e.target.value})}/></div>)}
  <label htmlFor="facility-kind">Facility kind</label><select id="facility-kind" value={facility.kind} onChange={e=>setFacility({...facility,kind:e.target.value as Facility['kind']})}>{facilityKindOptions.map(v=><option key={v}>{v}</option>)}</select>
  <label htmlFor="facility-arrangement">Facility arrangement</label><select id="facility-arrangement" value={facility.arrangement} onChange={e=>setFacility({...facility,arrangement:e.target.value as Facility['arrangement']})}>{facilityArrangementOptions.map(v=><option key={v}>{v}</option>)}</select>
  <p className="field-hint">Select Unknown if unsure. Facility arrangement alone does not determine emission scope or inclusion.</p>
- <button disabled={!facility.entityId||!facility.name.trim()||!facility.location.trim()||!facility.kind.trim()} onClick={()=>{change({type:'facility',facility,id:facilityId||undefined});editFacility('');}}>Save facility</button>{facilityId&&<button className="secondary" onClick={()=>editFacility('')}>Cancel facility edit</button>}</details>
+ <p id="facility-required" className="field-hint" aria-live="polite">{missing.length?'Required before saving: '+missing.join(', ')+'.':'Ready to save. Facility kind and arrangement can remain Unknown.'}</p>
+ <button disabled={missing.length>0} onClick={()=>{change({type:'facility',facility:{...facility,entityId:parentId},id:facilityId||undefined});editFacility('');}}>Save facility</button>{facilityId&&<button className="secondary" onClick={()=>editFacility('')}>Cancel facility edit</button>}</details>
  </section>;
 }
 function SnapshotSummary({snapshot}:{snapshot:BoundarySnapshot}){
