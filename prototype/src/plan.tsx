@@ -1,6 +1,6 @@
 import {OrganisationRegister,BoundaryPlanner} from './boundary';
 import {sourceTypes,sourceAt,type SourceType} from './boundary-model';
-import {useState,useRef} from 'react';
+import {useState,useRef,useLayoutEffect} from 'react';
 import {categories,blankCategory,type CategoryEntry} from './scope3-model';
 import {currentScope3,scope3Addressed} from './plan-model';
 import {CollectionPlanning} from './collection-plan';
@@ -37,14 +37,16 @@ export function ReportingPlan({plan,setup,record,role,onChange,navigate,collecti
  const confirmed=Object.values(plan.facts.screenings).filter(x=>activeAssessment(x,setup.revision)?.status==='confirmed').length;
  const state=planStale(plan,setup)?'Review reopened':currentPlan(plan,setup)?'Sample review requested':'Draft';
  const heading=useRef<HTMLHeadingElement>(null);
+ const [focusTarget,setFocusTarget]=useState<{id?:string}|null>(null);
+ useLayoutEffect(()=>{if(focusTarget){const target=focusTarget.id?document.getElementById(focusTarget.id):heading.current;(target??heading.current)?.focus();}},[focusTarget]);
  const scope3=currentScope3(plan,setup);
  const [category,setCategory]=useState<number>(1);
  const [site,setSite]=useState('F1');
  const [returnSection,setReturnSection]=useState<Section|null>(null);
  const facts=plan.facts.boundary.facts;
  const index=steps.findIndex(s=>s===section);
- const go=(s:Section)=>{setSection(s);setReturnSection(null);setMessage('');setError('');requestAnimationFrame(()=>heading.current?.focus());};
- const openSource=(facility:string,source?:SourceType)=>{setSite(facility);go('Boundary & sources');setReturnSection(section);requestAnimationFrame(()=>document.getElementById(facility+(source?'-'+source+'-answer':'-include'))?.focus());};
+ const go=(s:Section)=>{setSection(s);setReturnSection(null);setMessage('');setError('');setFocusTarget({});};
+ const openSource=(facility:string,source?:SourceType)=>{setSite(facility);go('Boundary & sources');setReturnSection(section);setFocusTarget({id:facility+(source?'-'+source+'-answer':'-include')});};
  return <div className="planning">
   <p className="sub">FY2026 sample reporting plan · annual materiality review demonstrated separately</p>
   <div className="notice"><div><strong>Plan revision {plan.revision}</strong><p>{state} · Profile revision {setup.revision}. Review is simulated; no regulatory or practitioner decision.</p></div><Status tone="warning">{state}</Status></div>
