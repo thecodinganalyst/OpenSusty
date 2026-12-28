@@ -5,6 +5,17 @@ import {initialSetup} from './onboarding-model';
 const ctx={profileRevision:1,control:'sample operational control',framework:'climate appendix'};
 const go=(s:ReturnType<typeof initialBoundary>,a:BoundaryAction)=>boundaryTransition(s,a,ctx);
 describe('boundary proposal',()=>{
+ it('requires an existing legal entity for every facility and allows multiple per entity without inclusion',()=>{
+  const initial=initialBoundary();
+  const facility:Omit<Facility,'id'>={entityId:'E1',name:'Second office',location:'Singapore',kind:'Unknown',arrangement:'Unknown'};
+  expect(()=>go(initial,{type:'facility',facility:{...facility,entityId:''}})).toThrow(/valid entity/);
+  expect(()=>go(initial,{type:'facility',facility:{...facility,entityId:'E99'}})).toThrow(/valid entity/);
+  const s=go(initial,{type:'facility',facility});
+  const next=go(s,{type:'facility',facility:{...facility,name:'Third office'}});
+  expect(next.facts.facilities.map(f=>[f.id,f.entityId])).toEqual([['F1','E1'],['F2','E1'],['F3','E1']]);
+  expect(next.facts.included).toEqual([]);
+ });
+
  it('separates equipment presence from known refrigerant events and keeps uncertain records in collection',()=>{
   let s=go(initialBoundary(),{type:'include',id:'F1',included:true});
   s=go(s,{type:'rationale',value:'Fictional control basis'});
