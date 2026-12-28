@@ -167,3 +167,18 @@ describe('U-07 evidence catalogue and investigation',()=>{
   expect(()=>go(p,{type:'link-evidence',topic,lens,id:'unknown',linked:true})).toThrow();
  });
 });
+
+describe('Scope 3 candidate register',()=>{
+ it('retains historical responses and never treats them as approved exclusions',()=>{
+  const setup=initialSetup();
+  let p=initialPlan();
+  p=planTransition(p,setup,'Coordinator',{type:'scope3',id:1,patch:{answer:'propose not applicable',priority:'lower priority',note:'Fictional explanation'}});
+  expect(p.facts.scope3?.entries[1]?.answer).toBe('propose not applicable');
+  expect(()=>planTransition(p,setup,'Reviewer',{type:'scope3',id:2,patch:{answer:'potentially applicable'}})).toThrow();
+  p=planTransition(p,setup,'Coordinator',{type:'boundary',action:{type:'next-year'}});
+  p=planTransition(p,setup,'Coordinator',{type:'scope3',id:1,patch:{answer:'potentially applicable'}});
+  expect(p.facts.scope3?.year).toBe(2027);
+  expect(p.facts.scope3?.entries[1]?.note).toBe('');
+  expect(p.facts.scope3History?.[0].entries[1]?.note).toBe('Fictional explanation');
+ });
+});

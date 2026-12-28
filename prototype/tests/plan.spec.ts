@@ -319,3 +319,27 @@ test('guided reporting plan generates requests and hands off to contributor and 
  await expect(page.getByText('Evidence reviewed — sample only',{exact:true})).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
 });
+
+test('gap opens dedicated Scope 3 screening and preserves stale category evidence',async({page})=>{
+ await page.goto('/#plan');
+ await page.setViewportSize({width:375,height:850});
+ await page.getByRole('button',{name:'Gap register',exact:true}).click();
+ await page.getByRole('listitem').filter({hasText:'Scope 3 category screening'}).getByRole('button',{name:'Review gap'}).click();
+ await expect(page.getByRole('heading',{name:'Scope 3 category screening · FY2026'})).toBeVisible();
+ const category=page.getByLabel('Category to screen');
+ await expect(category.locator('option')).toHaveCount(15);
+ await page.getByLabel('Potential applicability').selectOption('potentially applicable');
+ await page.getByLabel('Evidence collection priority').selectOption('collect evidence');
+ await page.getByLabel('Evidence, rationale and overlap check').fill('Fictional purchase records; check logistics overlap');
+ await expect(page.getByText(/1\/15 categories have preliminary responses/)).toBeVisible();
+ await page.getByRole('button',{name:'Next category'}).click();
+ await expect(category).toHaveValue('2');
+ await page.getByRole('button',{name:'Boundary & sources',exact:true}).click();
+ await page.getByRole('button',{name:'Start FY2027 boundary review'}).click();
+ await page.getByRole('button',{name:'Scope 3 screening',exact:true}).click();
+ await expect(page.getByText(/0\/15 categories have preliminary responses/)).toBeVisible();
+ await expect(page.getByText('Boundary or profile changed — start fresh screening',{exact:true})).toBeVisible();
+ await page.getByText(/Historical screening · FY2026/).click();
+ await expect(page.getByText(/Fictional purchase records; check logistics overlap/)).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+});

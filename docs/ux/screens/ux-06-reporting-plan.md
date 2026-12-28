@@ -67,3 +67,7 @@ Facility creation is supported in both shared organisation register entry points
 ### U-12: Guided reporting lifecycle (first increment)
 
 Guide coordinator from onboarding summary to six sequential steps: objectives/applicability, materiality, boundary/source screening, data requirements, collection plan, review. Next/Previous and session draft guidance; direct navigation remains available. Overview shows lifecycle. Gap routes distinguish Scope 3, disclosure requirements and thermal/process data requirements, but actual 15-category decisions, individual unresolved-item deep links and detailed mapping remain follow-up. No completion claim for unresolved legal, method, evidence or practitioner gates; the boundary/source step remains combined. F02/F04–07/F13, PB-03/04/06, GHG-02–04/17/18, DC-01–08. UX-13 owner acceptance pending.
+
+### U-12b: Scope 3 gap remediation
+
+Candidate 15-category screen derived from original RES-09 prompts (no reproduced source tables); user selects a category, records potential applicability, separate collection priority, and fictional evidence/rationale including overlap. Count represents preliminary addressed fields, never approved exclusion. Changes to boundary/profile context make prior screen historical; next entry archives it and begins fresh. Gap routes first unresolved category and first unresolved materiality/consultation topic. Collection and disclosure mappings remain candidate-only; no Scope 3 calculation or numerical method. F13/GHG-18/PB-07-S3/RES-09; practitioner gates remain.

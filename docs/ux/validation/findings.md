@@ -50,3 +50,7 @@ Owner reported inability to add facilities. Live prototype reproduced disabled s
 ## U-12: First-time reporter could not follow the workflow
 
 Owner approved end-to-end redesign. First increment adds guided six-step plan, onboarding and overview handoff, revision-bound request generation and contributor/reviewer evidence workflow; distinguish gap destinations and explicit residual gaps. Remaining UX: split facility/source wizard, precise remediation deep links, full Scope 3 category decisions, disclosure mapping, generated evidence quantities and calculation integration, production cycle model. Owner retest pending; no practitioner/production approval.
+
+### U-12b follow-up
+
+Add functional 15-category preliminary screening and historical context reset; gap opens the first unresolved category or materiality topic. Owner retest pending. Exact facility/source deep links and disclosure mappings remain follow-up; all decisions candidate-only.
