@@ -106,6 +106,6 @@ export function proposedTasks(s:BoundaryState,context:BoundaryContext){
  const snap=s.review;
  return snap.facts.facilities.filter(f=>snap.facts.included.includes(f.id)).flatMap(f=>sourceTypes.flatMap(t=>{
   const v=sourceAt(snap.facts,f.id,t.id);
-  return v.answer==='yes'?[{id:sourceKey(f.id,t.id),facility:f.name,label:v.label.trim()||t.label,scope:t.scope,unit:t.unit,owner:v.owner||'Unassigned',frequency:v.frequency,kind:t.supported?'Proposed collection':'Investigate method / evidence',refrigeration:t.id==='refrigerants'?refrigerationSummary(v):undefined}]:[];
+  return v.answer==='yes'?[{id:sourceKey(f.id,t.id),facility:f.name,facilityId:f.id,entity:snap.facts.entities.find(e=>e.id===f.entityId)?.name??'Unknown entity',sourceType:t.id,label:v.label.trim()||t.label,scope:t.scope,unit:t.unit,owner:v.owner||'Unassigned',frequency:v.frequency,kind:t.supported?'Proposed collection':'Investigate method / evidence',refrigeration:t.id==='refrigerants'?refrigerationSummary(v):undefined}]:[];
  }));
 }
