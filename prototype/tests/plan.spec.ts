@@ -343,3 +343,37 @@ test('gap opens dedicated Scope 3 screening and preserves stale category evidenc
  await expect(page.getByText(/Fictional purchase records; check logistics overlap/)).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
 });
+
+
+test('facility gap opens exact inclusion or source question and retains unsupported method review',async({page})=>{
+ await page.goto('/#plan');
+ await page.setViewportSize({width:375,height:850});
+ await page.getByRole('button',{name:'Boundary & sources',exact:true}).click();
+ await page.getByText('Manage legal entities and facilities',{exact:true}).click();
+ await page.getByLabel('Facility name',{exact:true}).fill('Sample second office');
+ await page.getByRole('button',{name:'Save facility',exact:true}).click();
+ await page.getByRole('button',{name:'Gap register',exact:true}).click();
+ await page.getByText('Review specific facilities and activities',{exact:true}).click();
+ await page.getByRole('button',{name:'Review inclusion — Sample second office',exact:true}).click();
+ const inclusion=page.getByLabel('Propose inclusion — Sample second office');
+ await expect(inclusion).toBeFocused();
+ await inclusion.check();
+ await page.getByRole('button',{name:'Back to gaps',exact:true}).click();
+ await page.getByText('Review specific facilities and activities',{exact:true}).click();
+ await page.getByRole('button',{name:'Review Purchased electricity — Sample second office',exact:true}).click();
+ await expect(page.getByLabel('Facility to screen')).toHaveValue('F2');
+ const electricity=page.getByLabel('Does this facility consume purchased electricity?');
+ await expect(electricity).toBeFocused();
+ await electricity.selectOption('yes');
+ await page.getByRole('button',{name:'Back to gaps',exact:true}).click();
+ await page.getByText('Review specific facilities and activities',{exact:true}).click();
+ await expect(page.getByRole('button',{name:'Review Purchased electricity — Sample second office',exact:true})).toHaveCount(0);
+ await page.getByRole('listitem').filter({hasText:'Purchased thermal energy / process sources'}).getByRole('button',{name:'Review gap'}).click();
+ await page.getByRole('button',{name:'Review Purchased heat, steam or cooling — Sample second office',exact:true}).click();
+ const thermal=page.getByLabel('Does this facility buy heat, steam or cooling?');
+ await expect(thermal).toBeFocused();
+ await thermal.selectOption('yes');
+ await page.getByRole('button',{name:'Data requirements',exact:true}).click();
+ await expect(page.getByText('Purchased heat, steam or cooling · Potential source — method unsupported',{exact:true})).toBeVisible();
+ await expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+});
