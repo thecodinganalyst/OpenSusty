@@ -13,6 +13,7 @@ import type {BoundaryAction} from './boundary-model';
 import {Tasks,Submission,ReviewCollection} from './collection';
 import {Emissions} from './emissions';
 import {initialEmissions} from './emissions-model';
+import {initialCollectedEmissions} from './collected-emissions-model';
 import {Approval,Audit} from './approval';
 import {initialApproval,reconcile,appendEvent,mayRead,type Access,type Finding} from './approval-model';
 import {Disclosures,ReleasedReports,ReleaseAudit} from './report';
@@ -31,6 +32,7 @@ function App(){
  const [collectionPlan,setCollectionPlan]=useState(initialCollectionPlan);
  const [boundaryError,setBoundaryError]=useState('');
  const [emissions,setEmissions]=useState(()=>initialEmissions(initialRecord()));
+ const [collectedEmissions,setCollectedEmissions]=useState(initialCollectedEmissions);
  const [approval,setApproval]=useState(initialApproval);
  const [reviewAccess,setReviewAccess]=useState<Access>('Assigned');
  const [managementAccess,setManagementAccess]=useState<Access>('Assigned');
@@ -68,7 +70,7 @@ function App(){
  const changeRole=(next:Role)=>{
   setRole(next);navigate(landing(next),false);
  };
- const reset=()=>{setAdmin(initialAdmin());setSetup(initialSetup());setPlan(initialPlan());setCollectionPlan(initialCollectionPlan());setBoundaryError('');setRecord(initialRecord());setEmissions(initialEmissions(initialRecord()));setApproval(initialApproval());setReports(initialReports());setPublisherAccess('Assigned');setViewerAccess('Assigned');setReviewAccess('Assigned');setManagementAccess('Assigned');setAuditAccess('Assigned');setRole('Coordinator');navigate('overview');};
+ const reset=()=>{setAdmin(initialAdmin());setSetup(initialSetup());setPlan(initialPlan());setCollectionPlan(initialCollectionPlan());setBoundaryError('');setRecord(initialRecord());setEmissions(initialEmissions(initialRecord()));setCollectedEmissions(initialCollectedEmissions());setApproval(initialApproval());setReports(initialReports());setPublisherAccess('Assigned');setViewerAccess('Assigned');setReviewAccess('Assigned');setManagementAccess('Assigned');setAuditAccess('Assigned');setRole('Coordinator');navigate('overview');};
  const screen=screens.find(s=>s.id===page);
  const label=stats.partial?'Partial period':'12 months approved • illustrative';
 
@@ -110,11 +112,11 @@ function App(){
      {page==='overview'&&<PlanningOverview plan={plan} setup={setup} record={record} navigate={navigate}/>}
      {page==='plan'&&<ReportingPlan plan={plan} setup={setup} record={record} role={role} onChange={changePlan} navigate={navigate} collection={collectionPlan} onCollectionChange={setCollectionPlan}/>}
      {page==='onboarding'&&<><Onboarding state={setup} role={role} onChange={changeSetup} onExit={()=>navigate('overview')} onPlan={()=>navigate('plan')}/>{['profile','applicability','summary'].includes(setup.step)&&<><OrganisationRegister state={plan.facts.boundary} change={changeBoundary}/>{boundaryError&&<p role="alert">{boundaryError}</p>}</>}</>}
-     {page==='tasks'&&<><GeneratedRequests state={collectionPlan} plan={plan} setup={setup} role={role} onChange={setCollectionPlan}/><Tasks record={record} role={role} onChange={changeRecord} navigate={navigate}/>{role==='Coordinator'&&<ProposedTasks state={plan.facts.boundary} context={boundaryContext(plan,setup)}/>}</>}
+     {page==='tasks'&&<><GeneratedRequests state={collectionPlan} plan={plan} setup={setup} role={role} onChange={setCollectionPlan} onEmissions={()=>navigate('emissions')}/><Tasks record={record} role={role} onChange={changeRecord} navigate={navigate}/>{role==='Coordinator'&&<ProposedTasks state={plan.facts.boundary} context={boundaryContext(plan,setup)}/>}</>}
      {page==='submit'&&<Submission record={record} role={role} onChange={changeRecord} navigate={navigate} recordFinding={recordFinding}/>}
      {page==='review'&&<><GeneratedRequests state={collectionPlan} plan={plan} setup={setup} role={role} onChange={setCollectionPlan} access={reviewAccess}/><ReviewCollection record={record} role={role} onChange={changeRecord} navigate={navigate} access={reviewAccess} onAccess={setReviewAccess}/><MaterialityReview plan={plan} setup={setup} role={role} access={reviewAccess} onChange={changePlan}/></>}
      {page==='emissions'&&emissionsDenied&&<section className="panel"><h2>Evidence unavailable</h2><p>Assignment unavailable.</p><button onClick={()=>navigate(role==='Assurance practitioner'?'audit':'approval')}>Review assignment scenario</button></section>}
-     {page==='emissions'&&!emissionsDenied&&<Emissions state={emissions} record={record} role={role} onChange={changeEmissions}/>}
+     {page==='emissions'&&!emissionsDenied&&<Emissions state={emissions} record={record} role={role} onChange={changeEmissions} collected={{state:collectedEmissions,collection:collectionPlan,plan,setup,role,onChange:setCollectedEmissions,onTasks:()=>navigate('tasks')}}/>}
      {page==='approval'&&<Approval state={approval} context={context} role={role} onChange={setApproval} access={role==='Reviewer'?reviewAccess:role==='Management approver'?managementAccess:'Assigned'} onAccess={role==='Reviewer'?setReviewAccess:setManagementAccess} navigate={navigate}/>}
      {page==='audit'&&<><Audit state={approval} role={role} access={auditAccess} onAccess={setAuditAccess}/><ReleaseAudit state={reportState} role={role} access={auditAccess}/></>}
      {page==='disclosures'&&<Disclosures state={reportState} approval={approval} role={role} access={role==='Management approver'?managementAccess:role==='Publisher'?publisherAccess:'Assigned'} onAccess={role==='Management approver'?setManagementAccess:setPublisherAccess} onChange={setReports} navigate={navigate}/>}

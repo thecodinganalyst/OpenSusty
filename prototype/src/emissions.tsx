@@ -1,11 +1,13 @@
 import {useState} from 'react';
+import {CollectedEmissions,type CollectedProps} from './collected-emissions';
+import {currentBatch} from './collection-plan-model';
 import {Metric,Status} from './components';
 import {categories,factors,inputKey,changeSelection,runCalculation,screenCategory,type EmissionsState,type ScreenStatus} from './emissions-model';
 import type {RecordState,Role} from './model';
 
-export function Emissions({state,record,role,onChange}:{state:EmissionsState;record:RecordState;role:Role;onChange:(state:EmissionsState)=>void}){
+export function Emissions({state,record,role,onChange,collected}:{state:EmissionsState;record:RecordState;role:Role;onChange:(state:EmissionsState)=>void;collected:CollectedProps}){
  const [selected,setSelected]=useState<number|null>(null);
- const [tab,setTab]=useState('results');
+ const [tab,setTab]=useState(()=>currentBatch(collected.collection,collected.plan,collected.setup)||collected.state.runs.length?'collected':'results');
  const latest=state.runs.at(-1)!;
  const run=state.runs.find(r=>r.id===selected)??latest;
  const edit=role==='Coordinator';
@@ -15,7 +17,8 @@ export function Emissions({state,record,role,onChange}:{state:EmissionsState;rec
  return <div className="planning">
   <p className="sub">Explore recorded emissions, factor versions and calculation evidence.</p>
   <div className="notice"><div><strong>Illustrative calculations only</strong><p>Fictional values; no approved factor dataset or annual inventory. Scope 2 methods are alternative views, never added together. Production methodology and rights remain unresolved.</p></div><Status tone="warning">Not for reporting</Status></div>
-  <div className="plan-nav" aria-label="Emissions sections">{[['results','Results & calculation'],['factors','Factor catalogue'],['screening','Scope 3 screening']].map(([id,label])=><button key={id} className={tab===id?'':'secondary'} aria-pressed={tab===id} onClick={()=>setTab(id)}>{label}</button>)}</div>
+  <div className="plan-nav" aria-label="Emissions sections">{[['collected','Collected data calculations'],['results','Results & calculation'],['factors','Factor catalogue'],['screening','Scope 3 screening']].map(([id,label])=><button key={id} className={tab===id?'':'secondary'} aria-pressed={tab===id} onClick={()=>setTab(id)}>{label}</button>)}</div>
+  {tab==='collected'&&<CollectedEmissions {...collected}/>}
   {tab==='results'&&<>
    <section className="panel"><h2>Calculation workspace</h2><p>Seeded illustrative boundary v1, separate from the draft reporting plan. {edit?'Select factors, then create a new run.':'Read-only persona: calculation configuration and history are visible.'}</p>
     <label htmlFor="location-factor">Location-based factor version</label><select id="location-factor" value={state.selection.location} disabled={!edit} onChange={e=>update({location:e.target.value})}><option value="">Missing factor</option>{factors.filter(f=>f.method==='location'||f.method==='fuel').map(f=><option key={f.id} value={f.id}>{f.label} · v{f.version}</option>)}</select>
