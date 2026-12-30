@@ -102,6 +102,8 @@ describe('boundary proposal',()=>{
   expect(boundaryCurrent(p.facts.boundary,boundaryContext(p,setup))).toBe(false);
   p=step(p,{type:'next-year'});
   expect(p.facts.control).toBe('unknown');
-  expect(p.facts.materialityYear).toBe(2026);
+  expect(p.facts.boundary.year).toBe(2027);
+  expect(p.facts.materialityYear).toBe(p.facts.boundary.year);
+  expect(p.facts.materialityHistory.map(h=>h.year)).toEqual([2026]);
  });
 });
