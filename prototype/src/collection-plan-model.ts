@@ -36,8 +36,8 @@ export type Batch={key:string;year:number;requests:WorkRequest[];configs:Record<
 export type CollectionPlan={batches:Batch[];draft?:{key:string;entries:Record<string,RequestConfig>}};
 export const initialCollectionPlan=():CollectionPlan=>({batches:[]});
 export const collectionKey=(plan:Plan,setup:Setup)=>[plan.facts.boundary.year,plan.revision,setup.revision].join(':');
-export const candidates=(plan:Plan,setup:Setup)=>proposedTasks(plan.facts.boundary,boundaryContext(plan,setup));
-export const currentBatch=(state:CollectionPlan,plan:Plan,setup:Setup)=>state.batches.find(b=>b.key===collectionKey(plan,setup));
+export const candidates=(plan:Plan,setup:Setup)=>setup.year!==plan.facts.boundary.year?[]:proposedTasks(plan.facts.boundary,boundaryContext(plan,setup));
+export const currentBatch=(state:CollectionPlan,plan:Plan,setup:Setup)=>setup.year!==plan.facts.boundary.year?undefined:state.batches.find(b=>b.key===collectionKey(plan,setup));
 export const defaultConfig=(t:Candidate):RequestConfig=>({frequency:t.frequency,assignee:'Unassigned',days:15,instructions:''});
 export function generateRequests(state:CollectionPlan,plan:Plan,setup:Setup,role:Role,config:Record<string,RequestConfig>):CollectionPlan{
  if(role!=='Coordinator')throw Error('Coordinator only.');

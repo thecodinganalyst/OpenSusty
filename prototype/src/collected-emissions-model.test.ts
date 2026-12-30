@@ -4,11 +4,12 @@ import {initialSetup} from './onboarding-model';
 import {blankActivity,currentBatch,generateRequests,initialCollectionPlan,requestTransition,type ActivityDraft,type RequestConfig} from './collection-plan-model';
 import {initialCollectedEmissions,collectedPreview,runCollectedCalculation,selectCollectedFactor,collectedInputKey} from './collected-emissions-model';
 import type {SourceType} from './boundary-model';
+import {startNextReportingYear} from './reporting-cycle-model';
 
 function scenario(control:PlanFacts['control']='sample operational control',nextYear=false,sources:SourceType[]=['electricity','fuel','refrigerants','thermal','vehicles']){
- const setup=initialSetup();let plan=initialPlan();
+ let setup=initialSetup();let plan=initialPlan();
  const step=(action:Parameters<typeof planTransition>[3])=>plan=planTransition(plan,setup,'Coordinator',action);
- if(nextYear)step({type:'boundary',action:{type:'next-year'}});
+ if(nextYear){const next=startNextReportingYear(plan,setup,'Coordinator',2026);plan=next.plan;setup=next.setup;}
  step({type:'control',value:control});step({type:'boundary',action:{type:'include',id:'F1',included:true}});step({type:'boundary',action:{type:'rationale',value:'Fictional control'}});
  sources.forEach(source=>step({type:'boundary',action:{type:'source',facility:'F1',source,patch:{answer:'yes'}}}));
  step({type:'boundary',action:{type:'snapshot'}});

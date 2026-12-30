@@ -64,6 +64,7 @@ type Action=
  | {type:'framework';value:PlanFacts['framework']}
  | {type:'control';value:PlanFacts['control']}
  | {type:'answer';topic:Topic;lens:Lens;index:0|1;value:Answer}
+ | {type:'next-reporting-year'}
  | {type:'next-materiality-year'}
  | {type:'evidence-note';topic:Topic;lens:Lens;value:string}
  | {type:'link-evidence';topic:Topic;lens:Lens;id:string;linked:boolean}
@@ -78,6 +79,11 @@ export function planTransition(plan:Plan,setup:Setup,role:Role,action:Action):Pl
  else if(role!=='Coordinator')throw Error('Only the coordinator demo persona can change the reporting plan.');
  const f=plan.facts;
  const update=(facts:PlanFacts):Plan=>JSON.stringify(facts)===JSON.stringify(f)?plan:{...plan,revision:plan.revision+1,facts};
+ const advanceYear=():Plan=>{
+  const archived:MaterialityArchive={year:f.boundary.year,planRevision:plan.revision,profileRevision:setup.revision,screenings:structuredClone(f.screenings)};
+  const boundary=boundaryTransition(f.boundary,{type:'next-year'},boundaryContext(plan,setup));
+  return update({...f,boundary,materialityYear:boundary.year,materialityHistory:[...f.materialityHistory,archived],screenings:blankScreenings(),control:'unknown',framework:'undecided',scope3:undefined,scope3History:[...(f.scope3History??[]),...(f.scope3?[structuredClone(f.scope3)]:[])]});
+ };
  const evidenceUpdate=(old:Screening,note:string,refs:EvidenceReference[]):Screening=>{
   const evidence=note.trim()&&refs.length?'sample':'missing';
   const next:Screening={...old,evidence,evidenceNote:note,references:refs,...(old.assessment?{assessment:{fields:old.assessment.fields,history:old.assessment.history}}:{})};
@@ -86,7 +92,7 @@ export function planTransition(plan:Plan,setup:Setup,role:Role,action:Action):Pl
  };
  switch(action.type){
   case 'scope3':{if(!categories.some(([id])=>id===action.id))throw Error('Unknown category.');const existing=currentScope3(plan,setup);const register:Scope3Register=existing??{context:scope3Context(plan,setup),year:f.boundary.year,entries:{}};const old=register.entries[action.id]??blankCategory();const next=categoryUpdate(old,action.patch);return update({...f,scope3:{...register,entries:{...register.entries,[action.id]:next}},scope3History:!existing&&f.scope3?[...(f.scope3History??[]),f.scope3]:(f.scope3History??[])});}
-  case 'boundary': {const boundary=boundaryTransition(f.boundary,action.action,boundaryContext(plan,setup));if(boundary===f.boundary)return plan;return update({...f,boundary,control:action.action.type==='next-year'?'unknown':f.control,screenings:action.action.type==='snapshot'?f.screenings:Object.fromEntries(Object.entries(f.screenings).map(([k,s])=>[k,invalidate(s)]))});}
+  case 'boundary': {if(action.action.type==='next-year')return advanceYear();const boundary=boundaryTransition(f.boundary,action.action,boundaryContext(plan,setup));if(boundary===f.boundary)return plan;return update({...f,boundary,screenings:action.action.type==='snapshot'?f.screenings:Object.fromEntries(Object.entries(f.screenings).map(([k,s])=>[k,invalidate(s)]))});}
   case 'framework':return action.value===f.framework?plan:update({...f,framework:action.value,boundary:{...f.boundary,revision:f.boundary.revision+1},screenings:Object.fromEntries(Object.entries(f.screenings).map(([k,s])=>[k,invalidate(s)]))});
   case 'control':return action.value===f.control?plan:update({...f,control:action.value,boundary:{...f.boundary,revision:f.boundary.revision+1},screenings:Object.fromEntries(Object.entries(f.screenings).map(([k,s])=>[k,invalidate(s)]))});
   case 'answer': {
@@ -96,10 +102,8 @@ export function planTransition(plan:Plan,setup:Setup,role:Role,action:Action):Pl
    answers[action.index]=action.value;
    return update({...f,screenings:{...f.screenings,[k]:{...invalidate(old),answers,evidence:'missing',evidenceNote:'',references:[],disposition:'unresolved'}}});
   }
-  case 'next-materiality-year': {
-   const archived:MaterialityArchive={year:f.materialityYear,planRevision:plan.revision,profileRevision:setup.revision,screenings:structuredClone(f.screenings)};
-   return update({...f,materialityYear:f.materialityYear+1,materialityHistory:[...f.materialityHistory,archived],screenings:blankScreenings()});
-  }
+  case 'next-materiality-year':
+  case 'next-reporting-year':return advanceYear();
   case 'evidence-note': {
    const k=key(action.topic,action.lens),old=f.screenings[k];
    if(old.evidenceNote===action.value)return plan;
@@ -159,7 +163,7 @@ export function gaps(plan:Plan,setup:Setup,record:RecordState):Gap[]{
   {id:'scope3',title:'Scope 3 category screening',detail:scope3Addressed(plan,setup)+' of 15 categories have preliminary responses, evidence notes and priorities; independent review remains required. No calculation or exclusion.',owner:'Coordinator',next:'plan',status:'Unresolved'},
   {id:'framework',title:'Disclosure mapping and methods',detail:'Framework edition, definitions, factor approval, market method and disclosure rights require review. No full compliance claim.',owner:'Coordinator / practitioner',next:'plan',status:'Review required'},
  ];
- if(summary(record).partial)result.unshift({id:'electricity',title:'December electricity coverage',detail:record.status==='SUBMITTED'?'Submitted; awaiting reviewer.':'December approved record missing.',owner:record.status==='SUBMITTED'?'Reviewer':record.assignee==='Unassigned'?'Coordinator':record.assignee,next:'tasks',status:'Partial'});
- if(planStale(plan,setup))result.unshift({id:'revision',title:'Plan review reopened',detail:'Plan or profile facts changed; previous sample request is historical.',owner:'Coordinator',next:'plan',status:'Review required'});
+ if(plan.facts.boundary.year===2026&&summary(record).partial)result.unshift({id:'electricity',title:'December electricity coverage',detail:record.status==='SUBMITTED'?'Submitted; awaiting reviewer.':'December approved record missing.',owner:record.status==='SUBMITTED'?'Reviewer':record.assignee==='Unassigned'?'Coordinator':record.assignee,next:'tasks',status:'Partial'});
+ if(planStale(plan,setup))result.unshift({id:'revision',title:'Plan review reopened',detail:'Plan, profile or reporting year changed; previous sample request is historical.',owner:'Coordinator',next:'plan',status:'Review required'});
  return result;
 }

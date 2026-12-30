@@ -40,3 +40,7 @@ Extends U-12 with fictional electricity (kWh), stationary fuel (sample diesel/pe
 
 ### U-13c handoff
 From generated data collection, Coordinator can open the separate collected-data calculation workspace after sample review. Only eligible compatible reviewed activity records enter a synthetic illustration; unsupported investigations, incomplete review and absent quantities remain findings. See UX-08 U-13c. Does not alter the fixed December example, actual request approval, approved coverage or reporting release. No external factor use.
+
+
+### Shared annual period
+U-14 makes current generated requests depend on the same year as the profile and boundary. A new reporting year starts with no current batch; earlier batches remain historical, and the fixed December FY2026 task and review controls are unavailable after rollover. Generate new requests only after recording a new boundary proposal. No prior evidence or approval is carried forward.
