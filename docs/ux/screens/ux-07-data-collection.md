@@ -24,3 +24,23 @@ Demo clock fixed 20 Jan 2027; sample deadlines Jan 15 and Jan 31. Overdue separa
 | DC-20–23 | Overdue derived and P1 reminder suppression; cancellation noted above; unsupported disclosure gap maintained in UX-06. |
 
 Tests: collection-model.test.ts validates role, overdue, draft, quantity/method, pending and restricted evidence, revision and batch guards; collection.spec.ts exercises assignment/reassignment, draft resume, pending evidence, returned input, atomic import and narrow layout. Existing UX-04–06 regressions apply. Local unit/build/audit and exact-head GitHub CI required. UX-13 actual user testing, #91 practitioner, licensing and all production security/quality gates remain untouched.
+
+### U-10: Potential source collection handoff
+
+The shared proposed-task view shows refrigerant equipment and preliminary record status from the current boundary snapshot. Suggested evidence: equipment type/count, refrigerant type and charge, control/servicing responsibility, service/repair and refrigerant additions, installation/disposal/recovery records. No recorded leakage still requires assessment. This preview neither assigns a request nor enters a quantity or computes emissions; existing sample request/calculation/review fixtures remain independent. Actual quantities, method choice, boundary/evidence review and practitioner approval remain gated.
+
+### U-12: Generated sample evidence requests
+
+Coordinator configures candidate task frequency (monthly/quarterly/annual), sample contributor and 15/30-day deadline after each period. Current proposal required. Generate one request per source/period once per current plan/profile revision; subsequent revisions render older batches historical and non-actionable. Independent contributor submits fictional evidence notes, assigned reviewer returns or confirms sample evidence review; event history retained. No actual quantities, files, approval, reminders, emissions or production requests; fixed December sample remains independent to preserve existing calculation/review lineage. Repeated periods in historical revisions are not counted as current requests. Draft configuration persists in memory only. No real allocation or approval implied.
+
+
+### U-13b: Source-specific generated activity drafts
+Extends U-12 with fictional electricity (kWh), stationary fuel (sample diesel/petrol L or natural gas m³), vehicle fuel (sample diesel/petrol L) and refrigerant additions (kg added, identified refrigerant or Unknown). Fuel type determines displayed unit; no conversion or factor selection. Non-negative finite decimal entries, explicit zero distinct from missing, estimate method and evidence note required, and contributor confirms period/overlap check (not automated reconciliation). Refrigerant additions are not measured leakage; separately record no additions recorded or records unavailable with no quantity and no zero inference. Unsupported methods and Scope 3 candidates remain nonnumeric investigations. Assigned sample Reviewer sees submitted values/evidence and returns or confirms the sample evidence review with rationale. History retains submitted, returned and reviewed activity snapshots; corrected submission does not overwrite prior values. Status counts/filter show current sample requests; historical batches cannot be acted on. No real upload, saved incomplete draft across navigation, real multi-user controls, factor calculation, approved coverage, mixed fuel/refrigerant records within one request, provider data, full GHG method or production approval. Existing fixed December fixture remains independent. DC-01/04–05/07–08/13–17 and F07–09/PB-06 candidate UX only; #121 and practitioner/licensing gates unchanged.
+
+
+### U-13c handoff
+From generated data collection, Coordinator can open the separate collected-data calculation workspace after sample review. Only eligible compatible reviewed activity records enter a synthetic illustration; unsupported investigations, incomplete review and absent quantities remain findings. See UX-08 U-13c. Does not alter the fixed December example, actual request approval, approved coverage or reporting release. No external factor use.
+
+
+### Shared annual period
+U-14 makes current generated requests depend on the same year as the profile and boundary. A new reporting year starts with no current batch; earlier batches remain historical, and the fixed December FY2026 task and review controls are unavailable after rollover. Generate new requests only after recording a new boundary proposal. No prior evidence or approval is carried forward.

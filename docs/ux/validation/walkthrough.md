@@ -1,6 +1,6 @@
 # UX-13: owner walkthrough and requirements reconciliation
 
-Status: open for observation. This is a test protocol, not product-owner acceptance. No new production features are authorized by this draft.
+Status: technical walkthrough and feedback reconciliation completed 2027-01-01 SGT; pending explicit owner baseline and production-resumption decisions. This remains a draft acceptance record, not owner or practitioner approval. The assessed prototype main commit is `f59e85eb88641bd7e048d5d82db2202f9d596af4`. No new production features are authorized by this draft.
 
 ## Setup
 
@@ -19,6 +19,6 @@ Use at least one keyboard path and, where practical, a phone-sized screen. After
 ## Evidence and decision
 
 - Automated prerequisite: UX-11 [PR #144](https://github.com/thecodinganalyst/OpenSusty/pull/144) and UX-12 [PR #145](https://github.com/thecodinganalyst/OpenSusty/pull/145) passed exact-head checks and merged. Technical browser smoke on public v0.9 confirmed tenant-admin landing, last-admin denial and reset. This was not a participant session.
-- Owner tasks, outcomes and follow-up: pending.
+- Owner feedback and remediation: see [findings](findings.md) and [baseline acceptance record](baseline-acceptance-2027-01-01.md). The owner's interaction and feedback occurred across separate iterations; not an observed, timed, unassisted pass of all three original prompts.
 - Target-user walkthroughs: not yet observed; track actual availability and outcomes separately in #90. Practitioner validation #91, research #3 and source/licensing review remain independent.
-- Baseline decision: pending. After reviewing findings, the product owner explicitly accepts the prototype baseline or requests changes. Record separately whether production feature work may resume. Keep #121 open until the decision and reconciliation are recorded.
+- Baseline decision: pending. The reviewed evidence and explicit scope decisions are consolidated in the [baseline acceptance record](baseline-acceptance-2027-01-01.md). After reviewing findings, the product owner explicitly accepts the prototype baseline (including known limitations) or requests changes. Record separately whether production feature work may resume. Keep #121 and draft PR #146 open until the decision and reconciliation are recorded.
