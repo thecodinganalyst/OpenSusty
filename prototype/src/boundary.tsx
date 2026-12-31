@@ -62,8 +62,8 @@ export function BoundaryPlanner({state,change,context,site,setSite}:{state:Bound
  <button disabled={!state.facts.included.length||context.control==='unknown'||!state.facts.rationale.trim()||current} onClick={()=>change({type:'snapshot'})}>Record boundary and source proposal</button>
  <p><Status tone="warning">{current?'Current sample proposal — review required':state.review?'Proposal reopened — record again':'Draft — no proposal recorded'}</Status></p>
  <ProposedTasks state={state} context={context}/>
- <p>Annual rollover retains entity and facility configuration and source settings, but requires fresh inclusion, control and activity decisions. The rest of the application still uses its separate FY2026 fixture.</p>
- <button className="secondary" onClick={()=>change({type:'next-year'})}>Start FY{state.year+1} boundary review</button>
+ <p>Use the reporting-cycle action above to begin a new year. Entity and facility configuration and source settings are retained, while inclusion, control and activity decisions require fresh review.</p>
+
  {state.reviewHistory.length>0&&<details><summary>Recorded boundary proposals ({state.reviewHistory.length})</summary>{state.reviewHistory.map((h,i)=><details key={i}><summary>FY{h.year} · proposal r{h.revision}</summary><SnapshotSummary snapshot={h}/></details>)}</details>}
  {state.history.length>0&&<details><summary>Past boundary years ({state.history.length})</summary>{state.history.map(h=><details key={h.year}><summary>FY{h.year} · archived working draft</summary><SnapshotSummary snapshot={h}/></details>)}</details>}
  </div>;

@@ -7,10 +7,10 @@ import type {RecordState,Role} from './model';
 
 export function Emissions({state,record,role,onChange,collected}:{state:EmissionsState;record:RecordState;role:Role;onChange:(state:EmissionsState)=>void;collected:CollectedProps}){
  const [selected,setSelected]=useState<number|null>(null);
- const [tab,setTab]=useState(()=>currentBatch(collected.collection,collected.plan,collected.setup)||collected.state.runs.length?'collected':'results');
+ const [tab,setTab]=useState(()=>collected.plan.facts.boundary.year!==2026||currentBatch(collected.collection,collected.plan,collected.setup)||collected.state.runs.length?'collected':'results');
  const latest=state.runs.at(-1)!;
  const run=state.runs.find(r=>r.id===selected)??latest;
- const edit=role==='Coordinator';
+ const edit=role==='Coordinator'&&collected.plan.facts.boundary.year===2026;
  const stale=run.inputKey!==inputKey(record);
  const update=(patch:Partial<EmissionsState['selection']>)=>onChange(changeSelection(state,role,{...state.selection,...patch}));
  const value=(n:number|null)=>n===null?'Unavailable':n.toFixed(2);
@@ -20,7 +20,7 @@ export function Emissions({state,record,role,onChange,collected}:{state:Emission
   <div className="plan-nav" aria-label="Emissions sections">{[['collected','Collected data calculations'],['results','Results & calculation'],['factors','Factor catalogue'],['screening','Scope 3 screening']].map(([id,label])=><button key={id} className={tab===id?'':'secondary'} aria-pressed={tab===id} onClick={()=>setTab(id)}>{label}</button>)}</div>
   {tab==='collected'&&<CollectedEmissions {...collected}/>}
   {tab==='results'&&<>
-   <section className="panel"><h2>Calculation workspace</h2><p>Seeded illustrative boundary v1, separate from the draft reporting plan. {edit?'Select factors, then create a new run.':'Read-only persona: calculation configuration and history are visible.'}</p>
+   <section className="panel"><h2>Calculation workspace</h2><p>FY2026 seeded illustrative boundary v1, separate from the current reporting plan. {edit?'Select factors, then create a new run.':'Read-only persona: calculation configuration and history are visible.'}</p>
     <label htmlFor="location-factor">Location-based factor version</label><select id="location-factor" value={state.selection.location} disabled={!edit} onChange={e=>update({location:e.target.value})}><option value="">Missing factor</option>{factors.filter(f=>f.method==='location'||f.method==='fuel').map(f=><option key={f.id} value={f.id}>{f.label} · v{f.version}</option>)}</select>
     <label className="check"><input type="checkbox" disabled={!edit} checked={state.selection.market} onChange={e=>update({market:e.target.checked})}/>Use sample market contract and residual evidence (Jan–Nov only)</label>
     <label className="check"><input type="checkbox" disabled={!edit} checked={state.selection.failure} onChange={e=>update({failure:e.target.checked})}/>Simulate calculation failure</label>

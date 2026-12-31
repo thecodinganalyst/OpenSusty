@@ -26,8 +26,11 @@ export const objectives = [
 ] as const;
 export type Objective = typeof objectives[number][0];
 export type Facts = {revenue: SampleAmount; assets: SampleAmount; objectives: Objective[]; otherObjective: string};
-export type ReviewRequest = {revision: number; facts: Facts; status: 'UNRESOLVED'};
+export type ReviewRequest = {year:number;revision: number; facts: Facts; status: 'UNRESOLVED'};
+export type ProfileArchive={year:number;revision:number;facts:Facts;savedRevision:number|null};
 export type Setup = {
+  year:number;
+  annualHistory:ProfileArchive[];
   step: SetupStep;
   facts: Facts;
   revision: number;
@@ -43,10 +46,10 @@ export const steps: {id: SetupStep; label: string}[] = [
   {id:'summary',label:'Review & next steps'},
 ];
 export const initialSetup = (): Setup => ({
-  step:'sign-in', facts:{revenue:null,assets:null,objectives:[],otherObjective:''},
+  year:2026,annualHistory:[],step:'sign-in', facts:{revenue:null,assets:null,objectives:[],otherObjective:''},
   revision:1,savedRevision:null,requests:[],
 });
-export const currentRequest = (state: Setup) => state.requests.find(r=>r.revision===state.revision);
+export const currentRequest = (state: Setup) => state.requests.find(r=>r.year===state.year&&r.revision===state.revision);
 export const staleRequest = (state: Setup) => state.requests.length>0&&!currentRequest(state);
 export const applicability = (_state: Setup): 'UNRESOLVED' => 'UNRESOLVED';
 
@@ -102,6 +105,14 @@ export function setupTransition(state:Setup,role:Role,action:SetupAction):Setup 
    at('applicability');
    if(!state.facts.objectives.length)throw Error('Choose at least one reporting objective, or save your draft.');
    return {...state,step:'summary',savedRevision:state.revision,
-    requests:currentRequest(state)?state.requests:[...state.requests,{revision:state.revision,facts:{...state.facts},status:'UNRESOLVED'}]};
+    requests:currentRequest(state)?state.requests:[...state.requests,{year:state.year,revision:state.revision,facts:structuredClone(state.facts),status:'UNRESOLVED'}]};
  }
+}
+
+// Called only by the shared annual-cycle transition. Financial amounts and reporting reasons require new-year review.
+export function advanceSetupYear(state:Setup,role:Role,year:number):Setup{
+ if(role!=='Coordinator'||year!==state.year+1)throw Error('Only the next reporting year can be started by the coordinator.');
+ return {...state,year,revision:state.revision+1,savedRevision:null,step:['profile','applicability','summary'].includes(state.step)?'profile':state.step,
+  facts:{revenue:null,assets:null,objectives:[],otherObjective:''},
+  annualHistory:[...state.annualHistory,{year:state.year,revision:state.revision,facts:structuredClone(state.facts),savedRevision:state.savedRevision}]};
 }

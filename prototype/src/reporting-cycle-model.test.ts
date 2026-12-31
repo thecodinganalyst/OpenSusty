@@ -1,0 +1,47 @@
+import {describe,it,expect} from 'vitest';
+import {startNextReportingYear} from './reporting-cycle-model';
+import {initialPlan,planTransition,key,currentScope3,gaps} from './plan-model';
+import {initialSetup,setupTransition,currentRequest} from './onboarding-model';
+import {initialRecord} from './model';
+import {initialCollectionPlan,generateRequests,currentBatch,requestTransition,blankActivity} from './collection-plan-model';
+import {initialCollectedEmissions,runCollectedCalculation,collectedInputKey} from './collected-emissions-model';
+
+describe('shared annual reporting cycle',()=>{
+ it('archives profile, planning, requests and calculation inputs without carrying approvals or values forward',()=>{
+  let setup=initialSetup(),plan=initialPlan();
+  const profile=(a:Parameters<typeof setupTransition>[2])=>setup=setupTransition(setup,'Coordinator',a);
+  profile({type:'sign-in',valid:true});profile({type:'invite',valid:true});profile({type:'workspace',permitted:true});
+  profile({type:'fact',field:'revenue',value:'1000000'});profile({type:'objective',value:'voluntary',selected:true});profile({type:'profile-next'});profile({type:'request'});
+  const step=(a:Parameters<typeof planTransition>[3])=>plan=planTransition(plan,setup,'Coordinator',a);
+  step({type:'control',value:'sample operational control'});step({type:'answer',topic:'Climate',lens:'Impact',index:0,value:'yes'});
+  step({type:'boundary',action:{type:'include',id:'F1',included:true}});step({type:'boundary',action:{type:'rationale',value:'Sample control'}});
+  step({type:'boundary',action:{type:'source',facility:'F1',source:'electricity',patch:{answer:'yes',owner:'Facilities'}}});
+  step({type:'boundary',action:{type:'snapshot'}});step({type:'scope3',id:1,patch:{answer:'potentially applicable',priority:'collect evidence',note:'Prior evidence'}});
+  const config={'F1:electricity':{frequency:'Annual' as const,assignee:'Facilities contributor' as const,days:15 as const}};
+  let collection=generateRequests(initialCollectionPlan(),plan,setup,'Coordinator',config);
+  const id=currentBatch(collection,plan,setup)!.requests[0].id;
+  collection=requestTransition(collection,plan,setup,'Contributor',id,'submit','Sample bill','Assigned',{...blankActivity('electricity'),quantity:'10000',periodChecked:true});
+  collection=requestTransition(collection,plan,setup,'Reviewer',id,'review','Sample reviewed');
+  const emissions=runCollectedCalculation(initialCollectedEmissions(),'Coordinator',collection,plan,setup);
+  expect(emissions.runs[0].location).toBe(4);
+  expect(()=>startNextReportingYear(plan,setup,'Reviewer',2026)).toThrow();
+  const next=startNextReportingYear(plan,setup,'Coordinator',2026);
+  expect(next.plan.facts.boundary.year).toBe(2027);expect(next.plan.facts.materialityYear).toBe(2027);expect(next.setup.year).toBe(2027);
+  expect(next.plan.facts.framework).toBe('undecided');expect(next.plan.facts.control).toBe('unknown');
+  expect(next.setup.facts).toEqual({revenue:null,assets:null,objectives:[],otherObjective:''});
+  expect(next.setup.annualHistory[0].facts.revenue).toBe('1000000');expect(currentRequest(next.setup)).toBeUndefined();expect(next.setup.requests[0].year).toBe(2026);
+  expect(next.plan.facts.materialityHistory[0].screenings[key('Climate','Impact')].answers[0]).toBe('yes');
+  expect(next.plan.facts.screenings[key('Climate','Impact')].answers[0]).toBe('unanswered');
+  expect(next.plan.facts.boundary.facts.facilities).toEqual(plan.facts.boundary.facts.facilities);
+  expect(next.plan.facts.boundary.facts.included).toEqual([]);
+  expect(next.plan.facts.boundary.facts.sources['F1:electricity']).toMatchObject({answer:'unknown',owner:'Facilities'});
+  expect(currentScope3(next.plan,next.setup)).toBeUndefined();expect(next.plan.facts.scope3History?.[0].entries[1]?.note).toBe('Prior evidence');
+  expect(currentBatch(collection,next.plan,next.setup)).toBeUndefined();expect(collectedInputKey(collection,next.plan,next.setup)).toBeUndefined();
+  expect(collection.batches[0].requests[0].status).toBe('reviewed');expect(emissions.runs[0].location).toBe(4);
+  expect(gaps(next.plan,next.setup,initialRecord()).some(g=>g.id==='electricity')).toBe(false);
+  expect(()=>startNextReportingYear(next.plan,next.setup,'Coordinator',2026)).toThrow();
+  expect(()=>startNextReportingYear(next.plan,setup,'Coordinator',2027)).toThrow();
+  const later=startNextReportingYear(next.plan,next.setup,'Coordinator',2027);
+  expect(later.setup.annualHistory.map(h=>h.year)).toEqual([2026,2027]);expect(later.plan.facts.boundary.history.map(h=>h.year)).toEqual([2026,2027]);
+ });
+});
