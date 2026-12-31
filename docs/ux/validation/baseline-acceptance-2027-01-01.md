@@ -46,7 +46,7 @@ Technical regression evidence on evaluated main is suite-wide; the table names t
 
 | Gap | Impact and disposition | Existing tracking |
 |---|---|---|
-| U-18: two calculation/release paths | Important UX clarity and integration. Generated calculation cannot become approved/released; generic “Latest calculation: Run 1” on approval landing may be confused with collected-data Run 1. Recommend explicit labels and eventual continuous path. Owner must explicitly accept bounded two-path prototype or request targeted refinement before resumption. No unsafe cross-linking or production claim. | #121, #63, #65, #66, #67, #69, #70 |
+| U-18: two calculation/release paths | Targeted clarification authorized and implemented in PR #146: explicit collected-data vs fixed sample labels, fixed-sample-only approval/disclosure notices, direct fixed calculation ↔ approval handoff and independent run provenance. Exact-head CI evidence belongs on the PR; public live walkthrough above is the previous main revision, not this unmerged refinement. Generated calculations still cannot become approved/released: integrated production path deferred. Owner must explicitly accept this bounded prototype. No unsafe cross-linking or production claim. | #121, #63, #65, #66, #67, #69, #70 |
 | U-19: long request register | 36 rows with expanded contributor forms; status filter only. Not a failed task; production usability/scalability. Recommend compact list/detail, facility/source/period filter and pagination. | #63 |
 | Annual and factor applicability | Later reporting years retain history but no eligible FY2027+ factor/calculation or release. Prototype supports only sample operational control; no actual boundary allocation, GWP, gas, refrigerant or full Scope 3 calculation, market eligibility, current legal applicability. | #56–62, #65/#66, #61, #94/#95/#96/#98/#101, #91 |
 | Evidence/data and disclosures | No durable multi-tenant data, authenticated scope enforcement, real evidence uploads, source adapters, full native XLSX, approved framework mappings, PDF/CSV files or external filings. Synthetic appendix only. | #54/#55, #63/#64/#72, #69–71, #99/#100, #91 |
@@ -56,7 +56,7 @@ No new duplicate issues; no inferred product owner decision. No new spending, pr
 
 ## Owner decision checklist (explicit answers required)
 
-- [ ] Accept prototype baseline on assessed commit, explicitly including separated generated-data versus fixed-inventory approval/disclosure workflows and the above limitations; or request a targeted U-18/other UX revision first.
+- [ ] Accept prototype baseline on the verified PR #146 head, explicitly including the clarified, separated generated-data versus fixed-inventory approval/disclosure workflows and the above limitations; or request another targeted UX revision first.
 - [ ] Authorize resumption of production feature implementation after acceptance, starting with dependency/readiness review of #54 and #55, followed by #56–60 and the existing roadmap. This is not permission to merge any explicitly held PR, provision cloud resources, deploy production, or bypass review and licensing gates.
 - [ ] Acknowledge independent target-user #90, practitioner #91, legal/licensing and source research remain open; these are not waived by UX baseline acceptance.
 - [ ] Record actual decision/date/evidence in this PR and reconcile #121 under existing safeguards. If accepted with follow-ups, track using existing issues. No additional costs; USD20/month combined and USD10 GCP evaluation threshold remain.

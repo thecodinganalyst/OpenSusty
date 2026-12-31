@@ -97,7 +97,7 @@ test('local CSV mapping, sample review, edition comparison and exact recommendat
  await page.getByLabel('Geography',{exact:true}).selectOption('GB');
  await expect(page.getByText('No sample-reviewed exact match.')).toBeVisible();
  await page.getByRole('button',{name:'Emissions',exact:true}).click();
- await page.getByRole('button',{name:'Results & calculation'}).click();
+ await page.getByRole('button',{name:'Fixed sample calculation'}).click();
  await expect(page.getByLabel('Location-based factor version').locator('option').filter({hasText:'2026.3'})).toHaveCount(0);
  await page.getByRole('button',{name:'Reset demo'}).click();
  await page.getByRole('button',{name:'Emission factors',exact:true}).click();

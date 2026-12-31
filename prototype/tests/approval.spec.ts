@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 test('calculation review, finding, exact approval, invalidation and read-only scoped lineage',async({page})=>{
  await page.goto('/#approval');
- await page.getByRole('button',{name:'Submit calculation for review'}).click();
+ await page.getByRole('button',{name:'Submit fixed sample for review'}).click();
  await expect(page.getByText('Awaiting review',{exact:true}).first()).toBeVisible();
  await page.getByLabel('Preview as').selectOption('Reviewer');
  await page.getByRole('button',{name:'Calculation approvals'}).click();
@@ -11,17 +11,17 @@ test('calculation review, finding, exact approval, invalidation and read-only sc
  await expect(page.getByRole('button',{name:'Return packet with finding'})).toBeDisabled();
  await page.getByLabel('Simulated assignment').selectOption('Revoked');
  await expect(page.getByText('Assignment unavailable',{exact:true})).toBeVisible();
- await expect(page.getByText('Packet 1 · Run 1',{exact:false})).toHaveCount(0);
+ await expect(page.getByText('Packet 1 · Fixed sample Run 1',{exact:false})).toHaveCount(0);
  await page.getByLabel('Simulated assignment').selectOption('Assigned');
  await page.getByLabel('Finding / reason').selectOption('Method or boundary needs review');
  await page.getByRole('button',{name:'Return packet with finding'}).click();
  await expect(page.getByText('Finding: Method or boundary needs review')).toBeVisible();
  await page.getByLabel('Preview as').selectOption('Coordinator');
  await page.getByRole('button',{name:'Emissions',exact:true}).click();
- await page.getByRole('button',{name:'Run sample calculation'}).click();
+ await page.getByRole('button',{name:'Run fixed sample calculation'}).click();
  await page.getByRole('button',{name:'Calculation approvals'}).click();
- await page.getByRole('button',{name:'Submit calculation for review'}).click();
- await expect(page.getByText('Packet 2 · Run 2',{exact:false})).toBeVisible();
+ await page.getByRole('button',{name:'Submit fixed sample for review'}).click();
+ await expect(page.getByText('Packet 2 · Fixed sample Run 2',{exact:false})).toBeVisible();
  await page.getByLabel('Preview as').selectOption('Reviewer');
  await page.getByRole('button',{name:'Calculation approvals'}).click();
  await page.getByLabel('I acknowledge the recorded gaps').check();
@@ -44,7 +44,7 @@ test('calculation review, finding, exact approval, invalidation and read-only sc
  await page.getByLabel('Preview as').selectOption('Assurance practitioner');
  await page.getByRole('button',{name:'Evidence & audit'}).click();
  await expect(page.getByRole('heading',{name:'Evidence lineage'})).toBeVisible();
- await expect(page.getByText('Packet 2 · Run 2',{exact:false})).toBeVisible();
+ await expect(page.getByText('Packet 2 · Fixed sample Run 2',{exact:false})).toBeVisible();
  await expect(page.getByText('Approved sample',{exact:true}).first()).toBeVisible();
  await page.getByLabel('Simulated assignment').selectOption('Expired');
  await expect(page.getByText('Evidence unavailable',{exact:true})).toBeVisible();
