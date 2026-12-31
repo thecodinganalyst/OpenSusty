@@ -12,6 +12,8 @@ import {initialCollectionPlan,currentBatch} from './collection-plan-model';
 import type {BoundaryAction} from './boundary-model';
 import {Tasks,Submission,ReviewCollection} from './collection';
 import {Emissions} from './emissions';
+import {FactorCatalogue} from './factor-catalogue';
+import {initialFactorCatalogue} from './factor-catalogue-model';
 import {initialEmissions} from './emissions-model';
 import {initialCollectedEmissions} from './collected-emissions-model';
 import {startNextReportingYear} from './reporting-cycle-model';
@@ -34,6 +36,7 @@ function App(){
  const [boundaryError,setBoundaryError]=useState('');
  const [cycleConfirm,setCycleConfirm]=useState<number|null>(null);
  const [cycleError,setCycleError]=useState('');
+ const [factorCatalogue,setFactorCatalogue]=useState(initialFactorCatalogue);
  const [emissions,setEmissions]=useState(()=>initialEmissions(initialRecord()));
  const [collectedEmissions,setCollectedEmissions]=useState(initialCollectedEmissions);
  const [approval,setApproval]=useState(initialApproval);
@@ -78,7 +81,7 @@ function App(){
  const changeRole=(next:Role)=>{
   setCycleConfirm(null);setCycleError('');setRole(next);navigate(landing(next),false);
  };
- const reset=()=>{setAdmin(initialAdmin());setSetup(initialSetup());setPlan(initialPlan());setCycleConfirm(null);setCycleError('');setCollectionPlan(initialCollectionPlan());setBoundaryError('');setRecord(initialRecord());setEmissions(initialEmissions(initialRecord()));setCollectedEmissions(initialCollectedEmissions());setApproval(initialApproval());setReports(initialReports());setPublisherAccess('Assigned');setViewerAccess('Assigned');setReviewAccess('Assigned');setManagementAccess('Assigned');setAuditAccess('Assigned');setRole('Coordinator');navigate('overview');};
+ const reset=()=>{setAdmin(initialAdmin());setSetup(initialSetup());setPlan(initialPlan());setCycleConfirm(null);setCycleError('');setCollectionPlan(initialCollectionPlan());setBoundaryError('');setRecord(initialRecord());setFactorCatalogue(initialFactorCatalogue());setEmissions(initialEmissions(initialRecord()));setCollectedEmissions(initialCollectedEmissions());setApproval(initialApproval());setReports(initialReports());setPublisherAccess('Assigned');setViewerAccess('Assigned');setReviewAccess('Assigned');setManagementAccess('Assigned');setAuditAccess('Assigned');setRole('Coordinator');navigate('overview');};
  const screen=screens.find(s=>s.id===page);
  const label=stats.partial?'Partial period':'12 months approved • illustrative';
 
@@ -127,8 +130,9 @@ function App(){
      {page==='submit'&&legacy&&<Submission record={record} role={role} onChange={changeRecord} navigate={navigate} recordFinding={recordFinding}/>}
      {page==='submit'&&!legacy&&<section className="panel"><h2>Historical electricity request</h2><p>The December FY2026 fixture is read-only. Use generated requests for FY{year}.</p><button onClick={()=>navigate('tasks')}>Open current data collection</button></section>}
      {page==='review'&&<>{!legacy&&<AccessSelector value={reviewAccess} onChange={setReviewAccess}/>}<GeneratedRequests state={collectionPlan} plan={plan} setup={setup} role={role} onChange={setCollectionPlan} access={reviewAccess}/>{legacy&&<ReviewCollection record={record} role={role} onChange={changeRecord} navigate={navigate} access={reviewAccess} onAccess={setReviewAccess}/>}<MaterialityReview plan={plan} setup={setup} role={role} access={reviewAccess} onChange={changePlan}/></>}
-     {page==='emissions'&&emissionsDenied&&<section className="panel"><h2>Evidence unavailable</h2><p>Assignment unavailable.</p><button onClick={()=>navigate(role==='Assurance practitioner'?'audit':'approval')}>Review assignment scenario</button></section>}
-     {page==='emissions'&&!emissionsDenied&&<Emissions state={emissions} record={record} role={role} onChange={changeEmissions} collected={{state:collectedEmissions,collection:collectionPlan,plan,setup,role,onChange:setCollectedEmissions,onTasks:()=>navigate('tasks')}}/>}
+     {['emissions','factors'].includes(page)&&emissionsDenied&&<section className="panel"><h2>Evidence unavailable</h2><p>Assignment unavailable.</p><button onClick={()=>navigate(role==='Assurance practitioner'?'audit':'approval')}>Review assignment scenario</button></section>}
+     {page==='factors'&&!emissionsDenied&&<FactorCatalogue state={factorCatalogue} role={role} onChange={setFactorCatalogue}/>}
+     {page==='emissions'&&!emissionsDenied&&<Emissions state={emissions} record={record} role={role} onChange={changeEmissions} onFactors={()=>navigate('factors')} collected={{state:collectedEmissions,collection:collectionPlan,plan,setup,role,onChange:setCollectedEmissions,onTasks:()=>navigate('tasks')}}/>}
      {page==='approval'&&legacy&&<Approval state={approval} context={context} role={role} onChange={setApproval} access={role==='Reviewer'?reviewAccess:role==='Management approver'?managementAccess:'Assigned'} onAccess={role==='Reviewer'?setReviewAccess:setManagementAccess} navigate={navigate}/>}
      {!legacy&&['approval','disclosures'].includes(page)&&<section className="panel"><h2>Current-year approval and disclosure unavailable</h2><p>FY{year} generated collection records do not yet feed an approved inventory or disclosure. The FY2026 sample approval and release records remain historical; no new approval or publication is allowed here.</p></section>}
      {page==='audit'&&<><Audit state={approval} role={role} access={auditAccess} onAccess={setAuditAccess}/><ReleaseAudit state={reportState} role={role} access={auditAccess}/></>}

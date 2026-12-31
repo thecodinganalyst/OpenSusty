@@ -9,6 +9,7 @@ export const screens=[
 { id:'submit', title:'December electricity', roles:['Contributor'], live:true },
 { id:'review', title:'Review queue', roles:['Reviewer'], live:true },
 { id:'emissions', title:'Emissions', roles:['Coordinator','Reviewer','Management approver','Assurance practitioner'], live:true },
+{ id:'factors', title:'Emission factors', roles:['Coordinator','Reviewer','Management approver','Assurance practitioner'], live:true },
 { id:'approval', title:'Calculation approvals', roles:['Coordinator','Reviewer','Management approver'], live:true },
 { id:'disclosures', title:'Disclosures', roles:['Coordinator','Management approver','Publisher'], live:true },
 { id:'audit', title:'Evidence & audit', roles:['Assurance practitioner'], live:true },
