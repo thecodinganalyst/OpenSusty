@@ -1,18 +1,28 @@
-import {test,expect} from '@playwright/test';
+import {test,expect,type Page} from '@playwright/test';
+const openSection=async(page:Page,label:string)=>{
+ const menu=page.getByLabel('Emission factor section',{exact:true});
+ if(await menu.isVisible())await menu.selectOption({label});
+ else await page.getByRole('navigation',{name:'Emission factor sections'}).getByRole('button',{name:label,exact:true}).click();
+};
 test('separate factor menu, preview, append versions, duplicate and role gates',async({page})=>{
  await page.goto('/');
  await page.getByRole('button',{name:'Emission factors',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Emission factors',level:1})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Existing calculation factors'})).toBeVisible();
+ await openSection(page,'Import source edition');
  const source=page.getByLabel('Source edition');
  await page.getByRole('button',{name:'Preview edition'}).click();
  await expect(page.getByRole('heading',{name:'Import preview'})).toBeVisible();
  await page.getByRole('button',{name:'Import candidate edition'}).click();
+ await openSection(page,'Edition history');
  await expect(page.getByText('1 imported candidate editions.',{exact:false})).toBeVisible();
+ await openSection(page,'Import source edition');
  await page.getByRole('button',{name:'Preview edition'}).click();
  await expect(page.getByRole('button',{name:'Import candidate edition'})).toBeDisabled();
  await source.selectOption({index:1});
  await page.getByRole('button',{name:'Preview edition'}).click();
  await page.getByRole('button',{name:'Import candidate edition'}).click();
+ await openSection(page,'Edition history');
  await expect(page.getByRole('heading',{name:'Demo grid publisher · 2026.1'})).toBeVisible();
  await expect(page.getByRole('heading',{name:'Demo grid publisher · 2026.2'})).toBeVisible();
  for(const width of [320,375,1440]){
@@ -24,20 +34,27 @@ test('separate factor menu, preview, append versions, duplicate and role gates',
  await expect(page.getByLabel('Location-based factor version').locator('option').filter({hasText:'Demo grid publisher'})).toHaveCount(0);
  await page.getByLabel('Preview as').selectOption('Reviewer');
  await page.getByRole('button',{name:'Emission factors',exact:true}).click();
- await expect(page.getByRole('heading',{name:'Demo grid publisher · 2026.2'})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Existing calculation factors'})).toBeVisible();
  await expect(source).toHaveCount(0);
+ await expect(page.getByRole('navigation',{name:'Emission factor sections'}).getByRole('button',{name:'Import source edition',exact:true})).toHaveCount(0);
+ await openSection(page,'Edition history');
+ await expect(page.getByRole('heading',{name:'Demo grid publisher · 2026.2'})).toBeVisible();
  await page.getByLabel('Preview as').selectOption('Contributor');
  await page.evaluate(()=>{location.hash='factors'});
  await expect(page.getByRole('heading',{name:'Screen unavailable'})).toBeVisible();
  await page.getByRole('button',{name:'Reset demo'}).click();
  await page.getByRole('button',{name:'Emission factors',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Existing calculation factors'})).toBeVisible();
+ await openSection(page,'Edition history');
  await expect(page.getByText('0 imported candidate editions.',{exact:false})).toBeVisible();
 });
 
 test('local CSV mapping, sample review, edition comparison and exact recommendations',async({page})=>{
  await page.goto('/#factors');
+ await openSection(page,'Import source edition');
  await page.getByRole('button',{name:'Preview edition'}).click();
  await page.getByRole('button',{name:'Import candidate edition'}).click();
+ await openSection(page,'Import spreadsheet');
  await page.getByLabel('I confirm the file contains fictional sample data only').check();
  const input=page.getByLabel('Choose local CSV or TSV');
  await input.setInputFiles({name:'fictional.csv',mimeType:'text/csv',buffer:Buffer.from('Code,Activity,Method,Unit,Amount\nGrid,Electricity,location,kgCO₂e/kWh,0.44\nNew,Electricity,location,kgCO₂e/kWh,0.55\n')});
@@ -53,21 +70,26 @@ test('local CSV mapping, sample review, edition comparison and exact recommendat
  await page.getByLabel('Effective year',{exact:true}).fill('2026');
  await page.getByRole('button',{name:'Validate and preview spreadsheet'}).click();
  await page.getByRole('button',{name:'Import validated spreadsheet'}).click();
+ await openSection(page,'Edition history');
  await expect(page.getByText('2 imported candidate editions.',{exact:false})).toBeVisible();
  await expect(page.getByRole('button',{name:'Approve sample review'})).toHaveCount(0);
+ await openSection(page,'Compare editions');
  await page.getByLabel('Earlier edition').selectOption({label:'Demo grid publisher · 2026.1 / 2026 / SG'});
  await page.getByLabel('Comparison edition').selectOption({label:'Demo grid publisher · 2026.3 / 2026 / SG'});
  const diff=page.getByRole('table',{name:'Edition comparison'});
  await expect(diff.getByRole('row').filter({hasText:'Changed'})).toContainText('0.44');
  await expect(diff.getByRole('row').filter({hasText:'Added'})).toContainText('0.55');
+ await openSection(page,'Find matching factors');
  await expect(page.getByText('No sample-reviewed exact match.')).toBeVisible();
  await page.getByLabel('Preview as').selectOption('Reviewer');
  await page.getByRole('button',{name:'Emission factors',exact:true}).click();
  await expect(page.getByLabel('Choose local CSV or TSV')).toHaveCount(0);
+ await openSection(page,'Edition history');
  const edition=page.locator('.setup-option').filter({has:page.getByRole('heading',{name:'Demo grid publisher · 2026.3',exact:true})});
  await edition.getByRole('button',{name:'Approve sample review'}).click();
  await expect(edition.getByText('Sample reviewed',{exact:true})).toBeVisible();
  await expect(edition.getByRole('button',{name:'Approve sample review'})).toHaveCount(0);
+ await openSection(page,'Find matching factors');
  await expect(page.getByRole('table',{name:'Matching sample factors'})).toContainText('0.44');
  await page.getByLabel('Effective reporting year').fill('2027');
  await expect(page.getByText('No sample-reviewed exact match.')).toBeVisible();
@@ -79,5 +101,36 @@ test('local CSV mapping, sample review, edition comparison and exact recommendat
  await expect(page.getByLabel('Location-based factor version').locator('option').filter({hasText:'2026.3'})).toHaveCount(0);
  await page.getByRole('button',{name:'Reset demo'}).click();
  await page.getByRole('button',{name:'Emission factors',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Existing calculation factors'})).toBeVisible();
+ await openSection(page,'Edition history');
  await expect(page.getByText('0 imported candidate editions.',{exact:false})).toBeVisible();
+});
+
+test('factor section navigation is compact, defaults to calculation factors, and preserves draft within the screen',async({page})=>{
+ const sections=[['calculation','Existing calculation factors'],['sources','Singapore source register'],['source-import','Import source edition'],['file-import','Import local spreadsheet'],['history','Imported edition history'],['compare','Compare editions'],['match','Find matching factors']] as const;
+ await page.setViewportSize({width:1440,height:850});
+ await page.goto('/#factors');
+ await expect(page.getByRole('navigation',{name:'Emission factor sections'}).getByRole('button',{name:'Calculation factors',exact:true})).toHaveAttribute('aria-pressed','true');
+ await expect(page.getByRole('heading',{name:'Existing calculation factors',exact:true})).toBeVisible();
+ await openSection(page,'Import source edition');
+ await page.getByRole('button',{name:'Preview edition'}).click();
+ await openSection(page,'Source register');
+ await expect(page.getByRole('heading',{name:'Import preview',exact:true})).toHaveCount(0);
+ await openSection(page,'Import source edition');
+ await expect(page.getByRole('heading',{name:'Import preview',exact:true})).toBeVisible();
+ for(const width of [320,375]){
+  await page.setViewportSize({width,height:850});
+  const menu=page.getByLabel('Emission factor section',{exact:true});
+  await expect(menu).toBeVisible();
+  for(const [id,heading] of sections){
+   await menu.selectOption(id);
+   await expect(page.getByRole('heading',{name:heading,exact:true})).toBeVisible();
+   for(const [otherId,otherHeading] of sections)if(otherId!==id)await expect(page.getByRole('heading',{name:otherHeading,exact:true})).toHaveCount(0);
+   await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  }
+ }
+ await page.getByRole('button',{name:'Emissions',exact:true}).click();
+ await page.getByRole('button',{name:'Emission factors',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Existing calculation factors',exact:true})).toBeVisible();
+ await expect(page.getByLabel('Emission factor section',{exact:true})).toHaveValue('calculation');
 });
