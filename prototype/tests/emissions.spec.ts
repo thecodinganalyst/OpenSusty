@@ -15,8 +15,9 @@ test('versioned calculations, separate methods, failed run, historical manifest 
  await expect(page.locator('.metrics article').filter({hasText:'Scope 2 location-based'})).toContainText('Unavailable');
  await page.getByLabel('Calculation run').selectOption('1');
  await expect(page.locator('.metrics article').filter({hasText:'Scope 2 location-based'})).toContainText('4.00');
- await page.getByRole('button',{name:'Factor catalogue'}).click();
+ await page.getByRole('button',{name:'Emission factors',exact:true}).click();
  await expect(page.getByText('Unverified — blocked',{exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Emissions',exact:true}).click();
  await page.getByRole('button',{name:'Scope 3 screening'}).click();
  await page.getByLabel('1. Purchased goods and services',{exact:true}).selectOption('Evidence needed');
  await expect(page.getByText('1/15 categories',{exact:false})).toBeVisible();

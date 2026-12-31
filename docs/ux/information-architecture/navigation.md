@@ -11,6 +11,7 @@ Design baseline for incremental prototype. See [role journeys](../journeys/role-
 | S05 / submit | Electricity record, unit, evidence and revision | Contributor | Draft / missing / zero / invalid / submitted; F07/08/09 |
 | S06 / review | Review exact submitted revision | Reviewer | Queue empty / changes requested / stale / denied; F14/15 |
 | S07 / emissions | Partial recorded totals and method lineage | Coordinator, reviewer, management approver, assurance | Failed / partial / approved / stale; F10–13 |
+| S07b / factors | Standalone source registry and candidate edition import | Coordinator, reviewer, management approver, assurance | Preview / imported / duplicate / blocked / read-only; F10 |
 | S07a / approval | Pinned calculation review and management approval | Coordinator, reviewer, management approver | Submitted / returned / approved sample / revoked / invalidated; F14/15 |\n| S08 / disclosures | Coverage gaps and appendix release | Coordinator, management approver, publisher | Draft / approved / published / correction; F16–18 |
 | S09 / audit | Evidence index and immutable report lineage | Assurance practitioner | Read only / expired / denied; F15/17 |
 | S10 / report | Scoped release summary | Viewer | Unpublished / published / corrected; F16–18 |
