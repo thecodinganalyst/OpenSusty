@@ -21,4 +21,4 @@ Workflow: understand -> design -> test -> implement -> verify -> review -> learn
 
 [Autonomous development operating model](autonomous-development.md) — direct GitHub implementation, ownership and authority.
 
-Current product priority: [design-first checkpoint](../../docs/product-backlog.md). Continue independent ESG research and maintain existing foundations; defer new production features until the UX gate is accepted.
+Current product priority: [roadmap](../../docs/product-backlog.md), following recorded UX-13 owner acceptance and explicit resumption. Continue independent ESG research and existing gates; start with #54/#55 readiness and dependency-ready F01 work.

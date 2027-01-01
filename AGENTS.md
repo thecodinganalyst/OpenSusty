@@ -10,4 +10,4 @@ If interrupted, record the latest SHA, completed work, remaining acceptance crit
 
 No production deployment, destructive operations, secret exposure, paid upgrades or provisioning without explicit authorization. Combined cloud budget USD20/month; GCP evaluation threshold USD10.
 
-Current delivery priority: [UX design-first checkpoint](docs/ux/README.md) and [roadmap](docs/product-backlog.md). Start dependency-ready UX design/prototype issues before new production features; keep research independent and preserve existing safeguards. User-facing implementation requires accepted UX evidence and explicit resumption after UX-13. Essential maintenance remains permitted. No new automation or provisioning implied.
+Current delivery priority: [roadmap](docs/product-backlog.md), following [UX-13 baseline acceptance and resumption](docs/ux/validation/baseline-acceptance-2027-01-01.md), 2027-01-01 SGT. Start with dependency/readiness review #54/#55 and implement approved, dependency-ready slices; continue independent research, preserve security, legal/licensing and practitioner gates and existing CI. No new automation or provisioning implied.
