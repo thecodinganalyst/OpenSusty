@@ -21,7 +21,7 @@ Build minimal vertical slices early: manual electricity submission -> calculatio
 
 ## Active delivery priority (2026-12-17)
 
-UX/UI design is the next milestone; see [UX workstream](ux/README.md). Temporarily deprioritise starting new production feature implementation (including remaining F01 work #54/#55 and F02 onward). Retain merged foundations, CI, security controls and essential maintenance. Resume production features after UX-13 product-owner acceptance of the navigable MVP baseline and explicit resumption decision; sequence the existing M1–M10 dependencies and map each slice to accepted UX screens and scenarios. Do not recast existing implementation issues as completed or change feature priorities.
+UX-13 product-owner acceptance of the navigable MVP prototype and explicit application resumption were recorded 2027-01-01 SGT in [PR #146 acceptance record](ux/validation/baseline-acceptance-2027-01-01.md). Upon guarded merge, resume M1 F01 with #54/#55 readiness (resource authorization before authenticated shell), then existing M1–M10 dependencies, mapping each slice to accepted UX screens and scenarios. Retain merged foundations, CI and security controls; do not recast existing implementation issues as completed, change priorities or waive #90/#91, research/licensing or release gates.
 
 ESG research (#3, #93–102) proceeds in parallel. Research validation, licensing, practitioner review #91 and existing release gates remain mandatory; mock data does not approve a rule. Website #79–84 stays independent; no deployment or scheduling change implied. No new cloud resources; USD20/month combined cloud budget and USD10 GCP evaluation threshold remain.
 

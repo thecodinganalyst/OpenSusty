@@ -3,7 +3,7 @@ test('draft coverage, redaction, separate release, correction and scoped viewer'
  const role=async(r:string)=>page.getByLabel('Preview as').selectOption(r);
  const nav=async(name:string)=>page.getByRole('button',{name,exact:true}).click();
  const approveCalculation=async()=>{
-  await nav('Calculation approvals');await page.getByRole('button',{name:'Submit calculation for review'}).click();
+  await nav('Calculation approvals');await page.getByRole('button',{name:'Submit fixed sample for review'}).click();
   await role('Reviewer');await nav('Calculation approvals');await page.getByLabel('I acknowledge the recorded gaps').check();await nav('Accept review');
   await role('Management approver');await nav('Calculation approvals');await page.getByLabel('I acknowledge the recorded gaps').check();await nav('Approve sample packet');
  };
@@ -28,7 +28,7 @@ test('draft coverage, redaction, separate release, correction and scoped viewer'
  await page.getByLabel('Simulated assignment').selectOption('Assigned');
  await role('Contributor');await nav('Open task');await page.getByLabel('Actual electricity consumption (kWh)').fill('1000');await page.getByRole('checkbox').check();await nav('Submit for review');
  await role('Reviewer');await nav('Approve sample');
- await role('Coordinator');await nav('Emissions');await nav('Run sample calculation');
+ await role('Coordinator');await nav('Emissions');await nav('Run fixed sample calculation');
  await approveCalculation();
  await role('Coordinator');await nav('Disclosures');await nav('Create correction draft');
  await role('Management approver');await nav('Disclosures');await page.getByLabel('Acknowledge partial coverage').check();await nav('Approve appendix for sample release');

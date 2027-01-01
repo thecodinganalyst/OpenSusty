@@ -29,6 +29,7 @@ function App(){
  const [admin,setAdmin]=useState(initialAdmin);
  const [role,setRole]=useState<Role>('Coordinator');
  const [page,setPage]=useState<string>(location.hash.slice(1)||'overview');
+ const [emissionsSection,setEmissionsSection]=useState<'results'|undefined>();
  const [record,setRecord]=useState(initialRecord);
  const [setup,setSetup]=useState(initialSetup);
  const [plan,setPlan]=useState(initialPlan);
@@ -68,7 +69,8 @@ function App(){
  const emissionsDenied=(role==='Assurance practitioner'&&auditAccess!=='Assigned')||(role==='Reviewer'&&!mayRead(reviewAccess))||(role==='Management approver'&&!mayRead(managementAccess));
  const recordFinding=record.status==='CHANGES_REQUESTED'?[...approval.events].reverse().find(e=>e.object==='December electricity r'+record.revision)?.detail:undefined;
  const stats=summary(record);
- const navigate=(id:string,focus=true)=>{
+ const navigate=(id:string,focus=true,section?:'results')=>{
+  setEmissionsSection(section);
   location.hash=id;
   setPage(id);
   if(focus) document.getElementById('content')?.focus();
@@ -111,7 +113,7 @@ function App(){
       <li><strong>1. Organisation setup</strong><p>{currentRequest(setup)?'Sample applicability review requested':'Complete profile and reporting objectives first.'}</p><button className="secondary" onClick={()=>navigate('onboarding')}>Open setup</button></li>
       <li><strong>2. Reporting plan</strong><p>Follow the six guided planning steps and propose a collection plan.</p><button className="secondary" onClick={()=>navigate('plan')}>Open guided plan</button></li>
       <li><strong>3. Data collection</strong><p>Generated evidence requests are separate from the existing sample electricity workflow.</p><button className="secondary" onClick={()=>navigate('tasks')}>Open collection</button></li>
-      <li><strong>4. Emissions, review and disclosure</strong><p>Continue with the illustrative calculation and review workflows; no complete inventory or compliance claim.</p><button className="secondary" onClick={()=>navigate('emissions')}>Open emissions</button></li></ol></section>
+      <li><strong>4. Emissions, review and disclosure</strong><p>Calculate from generated requests, or try approval and reporting using the separate fixed FY2026 sample. The two workflows are not connected yet.</p><button className="secondary" onClick={()=>navigate('emissions')}>Open emissions</button></li></ol></section>
       {!legacy&&<section className="panel"><h2>Current-year collection · FY{year}</h2><p>{generatedBatch?generatedBatch.requests.filter(r=>r.status==='reviewed').length+' / '+generatedBatch.requests.length+' scheduled requests sample reviewed.':'No current generated requests; review the new boundary and collection plan.'} No annual inventory or approved coverage.</p><button onClick={()=>navigate('plan')}>Continue current reporting plan</button></section>}
       {legacy&&<><section className="notice"><div><strong>{record.status==='SUBMITTED'?'December electricity awaiting review':record.status==='CHANGES_REQUESTED'?'December electricity needs correction':stats.partial?'Complete December electricity collection':'December electricity approved'}</strong><p>{stats.partial?'Annual electricity coverage is incomplete. Missing data is not zero.':'All sample electricity periods have approved records; regulatory and boundary questions remain.'}</p></div><button onClick={()=>navigate('tasks')}>View data requests</button></section>
       <div className="metrics">
@@ -132,8 +134,8 @@ function App(){
      {page==='review'&&<>{!legacy&&<AccessSelector value={reviewAccess} onChange={setReviewAccess}/>}<GeneratedRequests state={collectionPlan} plan={plan} setup={setup} role={role} onChange={setCollectionPlan} access={reviewAccess}/>{legacy&&<ReviewCollection record={record} role={role} onChange={changeRecord} navigate={navigate} access={reviewAccess} onAccess={setReviewAccess}/>}<MaterialityReview plan={plan} setup={setup} role={role} access={reviewAccess} onChange={changePlan}/></>}
      {['emissions','factors'].includes(page)&&emissionsDenied&&<section className="panel"><h2>Evidence unavailable</h2><p>Assignment unavailable.</p><button onClick={()=>navigate(role==='Assurance practitioner'?'audit':'approval')}>Review assignment scenario</button></section>}
      {page==='factors'&&!emissionsDenied&&<FactorCatalogue state={factorCatalogue} role={role} onChange={setFactorCatalogue}/>}
-     {page==='emissions'&&!emissionsDenied&&<Emissions state={emissions} record={record} role={role} onChange={changeEmissions} onFactors={()=>navigate('factors')} collected={{state:collectedEmissions,collection:collectionPlan,plan,setup,role,onChange:setCollectedEmissions,onTasks:()=>navigate('tasks')}}/>}
-     {page==='approval'&&legacy&&<Approval state={approval} context={context} role={role} onChange={setApproval} access={role==='Reviewer'?reviewAccess:role==='Management approver'?managementAccess:'Assigned'} onAccess={role==='Reviewer'?setReviewAccess:setManagementAccess} navigate={navigate}/>}
+     {page==='emissions'&&!emissionsDenied&&<Emissions state={emissions} record={record} role={role} onChange={changeEmissions} onFactors={()=>navigate('factors')} initialSection={emissionsSection} onApproval={legacy&&canOpen(role,'approval')?()=>navigate('approval'):undefined} collected={{state:collectedEmissions,collection:collectionPlan,plan,setup,role,onChange:setCollectedEmissions,onTasks:()=>navigate('tasks')}}/>}
+     {page==='approval'&&legacy&&<Approval state={approval} context={context} role={role} onChange={setApproval} access={role==='Reviewer'?reviewAccess:role==='Management approver'?managementAccess:'Assigned'} onAccess={role==='Reviewer'?setReviewAccess:setManagementAccess} onFixedEmissions={()=>navigate('emissions',true,'results')}/>}
      {!legacy&&['approval','disclosures'].includes(page)&&<section className="panel"><h2>Current-year approval and disclosure unavailable</h2><p>FY{year} generated collection records do not yet feed an approved inventory or disclosure. The FY2026 sample approval and release records remain historical; no new approval or publication is allowed here.</p></section>}
      {page==='audit'&&<><Audit state={approval} role={role} access={auditAccess} onAccess={setAuditAccess}/><ReleaseAudit state={reportState} role={role} access={auditAccess}/></>}
      {page==='disclosures'&&legacy&&<Disclosures state={reportState} approval={approval} role={role} access={role==='Management approver'?managementAccess:role==='Publisher'?publisherAccess:'Assigned'} onAccess={role==='Management approver'?setManagementAccess:setPublisherAccess} onChange={setReports} navigate={navigate}/>}

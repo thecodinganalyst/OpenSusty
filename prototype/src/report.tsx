@@ -24,21 +24,21 @@ export function Disclosures({state,approval,role,access,onAccess,onChange,naviga
  const publishAttempt=(revision:number,assignment:Access,confirmed:boolean)=>{const result=attemptPublication(state,approval,role,revision,assignment,confirmed);onChange(result.state);setConfirm(false);setFeedback({text:result.error??'Demo action recorded.',error:!!result.error});};
  const coordinator=role==='Coordinator',manager=role==='Management approver',publisher=role==='Publisher';
  const act=(fn:()=>ReportState)=>{try{onChange(fn());setAck(false);setConfirm(false);setFeedback({text:'Demo action recorded.',error:false})}catch(e){setFeedback({text:(e as Error).message,error:true})}};
- return <><p className="sub">Prepare a limited synthetic appendix, review it and simulate a release. No external filing or real publication occurs.</p>
+ return <><p className="sub">Prepare a limited synthetic appendix from the approved fixed FY2026 sample inventory. Collected-data runs cannot feed this workflow yet. No external filing or real publication occurs.</p>
  {!coordinator&&<AccessSelector id="disclosure-access" value={access} onChange={a=>{onAccess(a);setAck(false);setConfirm(false)}}/>}
  {!coordinator&&!mayRead(access)?<section className="panel"><EmptyState title="Assignment unavailable">No report draft or evidence is exposed.</EmptyState></section>:<>
  <section className="panel"><h2>Disclosure coverage</h2><p>Illustrative coverage checklist, not verified GRI or ISSB clause mapping.</p><ul className="plan-list">
  <li><strong>Reporting obligations</strong> <Status tone="warning">Unresolved</Status><p>Applicability and framework edition require independent review.</p></li>
- <li><strong>Emissions</strong> <Status tone="warning">{p?p.run.months+'/12 electricity months':'Calculation approval required'}</Status><p>Boundary, methods, factor rights and completeness remain unresolved.</p></li>
+ <li><strong>Fixed sample emissions</strong> <Status tone="warning">{p?p.run.months+'/12 electricity months':'Fixed sample calculation approval required'}</Status><p>Boundary, methods, factor rights and completeness remain unresolved.</p></li>
  <li><strong>Scope 3 and other disclosures</strong> <Status tone="warning">Unsupported / screening</Status><p>No exclusion, materiality or full compliance conclusion; boundary mismatch not fulfilled.</p></li>
  <li><strong>Governance narrative</strong> <Status tone="warning">Evidence needed</Status><p>Unverified policy claims cannot be released.</p></li></ul>
- {coordinator&&<button className="secondary" onClick={()=>navigate('approval')}>Open calculation approvals</button>}
+ {coordinator&&<button className="secondary" onClick={()=>navigate('approval')}>Open fixed sample approvals</button>}
  </section>
  <section className="panel"><h2>Appendix workspace</h2>{coordinator&&(!d||['Stale','Released','Changes requested'].includes(d.stage))&&<>
  {last&&<><p>New draft must link to release {last.version} and use a newly approved calculation packet.</p><label htmlFor="correction-reason">Correction reason</label><select id="correction-reason" value={reason} onChange={e=>setReason(e.target.value as Correction)}>{correctionReasons.map(x=><option key={x}>{x}</option>)}</select></>}
  <button disabled={!p} onClick={()=>act(()=>createDraft(state,approval,role,last?.version??null,last?reason:null))}>{last?'Create correction draft':'Create appendix draft'}</button></>}
- {!d?<EmptyState title="No appendix draft">The coordinator needs a current management-approved calculation packet.</EmptyState>:<>
- <p>Draft {d.revision} · calculation packet {d.packet} · Run {d.run}{d.corrects?' · corrects release '+d.corrects:''}</p><Status tone={d.stage==='Approved for sample release'||d.stage==='Released'?'success':'warning'}>{d.stage}</Status>
+ {!d?<EmptyState title="No appendix draft">The coordinator needs a current management-approved fixed sample calculation packet.</EmptyState>:<>
+ <p>Draft {d.revision} · calculation packet {d.packet} · Fixed sample Run {d.run}{d.corrects?' · corrects release '+d.corrects:''}</p><Status tone={d.stage==='Approved for sample release'||d.stage==='Released'?'success':'warning'}>{d.stage}</Status>
  {coordinator&&['Draft','Changes requested'].includes(d.stage)&&<>
  <label htmlFor="narrative">Narrative scenario</label><select id="narrative" value={d.narrative} onChange={e=>act(()=>editDraft(state,approval,role,d.revision,e.target.value as typeof d.narrative,d.privateLink))}><option>Recorded limitations only</option><option>Unsupported policy claim</option></select>
  <label className="check"><input type="checkbox" checked={d.privateLink} onChange={e=>act(()=>editDraft(state,approval,role,d.revision,d.narrative,e.target.checked))}/>Simulate private evidence link in draft</label>
@@ -60,11 +60,11 @@ export function ReleasedReports({state,role,access,onAccess}:{state:ReportState;
  const [version,setVersion]=useState<number|null>(null);let releases:ReturnType<typeof readReleased>=[];
  try{releases=readReleased(state,role,access)}catch{/* deny */}
  const r=releases.find(x=>x.version===version)??releases.at(-1);
- return <><AccessSelector id="viewer-access" value={access} onChange={onAccess}/><section className="panel"><h2>Released appendices</h2>{access!=='Assigned'?<EmptyState title="Released reports unavailable">No permitted release in this scenario.</EmptyState>:!r?<EmptyState title="No published appendix">Drafts and approval history are not available to viewers.</EmptyState>:<>
+ return <><AccessSelector id="viewer-access" value={access} onChange={onAccess}/><section className="panel"><h2>Released appendices</h2><p>Fixed FY2026 sample inventory releases only; not reports from generated collection requests.</p>{access!=='Assigned'?<EmptyState title="Released reports unavailable">No permitted release in this scenario.</EmptyState>:!r?<EmptyState title="No published appendix">Drafts and approval history are not available to viewers.</EmptyState>:<>
  <label htmlFor="release-version">Release version</label><select id="release-version" value={r.version} onChange={e=>setVersion(Number(e.target.value))}>{[...releases].reverse().map(x=><option key={x.version} value={x.version}>Release {x.version}{x.corrects?' · correction of '+x.corrects:''}</option>)}</select>
  <p><Status tone="success">Sample released</Status> · external filing {r.filing.toLowerCase()}</p>{r.corrects&&<p>Corrects release {r.corrects}: {r.reason}. Original remains available.</p>}<Appendix title={'Release '+r.version+' — read-only sample'} data={r.appendix}/></>}</section></>;
 }
 export function ReleaseAudit({state,role,access}:{state:ReportState;role:Role;access:Access}){
  let releases:readonly ReturnType<typeof auditReleases>[number][]=[];try{releases=auditReleases(state,role,access)}catch{return null}
- return <section className="panel"><h2>Release lineage</h2>{releases.length===0?<p>No sample release.</p>:<ul>{releases.map(r=><li key={r.version}>Release {r.version} · draft {r.draft} · packet {r.packet} · run {r.run}{r.corrects?' · corrects release '+r.corrects:''} · external filing unconfirmed.</li>)}</ul>}<h3>Release decisions</h3><ol>{state.events.map(e=><li key={e.sequence}>{e.actor} · {e.action} · {e.detail}</li>)}</ol></section>;
+ return <section className="panel"><h2>Release lineage</h2>{releases.length===0?<p>No sample release.</p>:<ul>{releases.map(r=><li key={r.version}>Release {r.version} · draft {r.draft} · packet {r.packet} · fixed sample run {r.run}{r.corrects?' · corrects release '+r.corrects:''} · external filing unconfirmed.</li>)}</ul>}<h3>Release decisions</h3><ol>{state.events.map(e=><li key={e.sequence}>{e.actor} · {e.action} · {e.detail}</li>)}</ol></section>;
 }

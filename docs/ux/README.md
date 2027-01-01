@@ -33,4 +33,4 @@ Issues track completion independently of usability acceptance. UX-04: [visual de
 
 Each screen specification records ID, F/PB/scenario mappings, persona/task, route/context, allowed actions, data and evidence, states/edge cases, wireframe, keyboard/responsive requirements, mock fixture and test plan. Proposed directories: journeys/, information-architecture/, design-system/, screens/; create when needed. No empty placeholder directories.
 
-[UX-11 administration](screens/ux-11-administration.md) and [UX-12 integration traceability](prototype-integration.md) describe the synthetic access, lifecycle and entry-point checks. UX-13 owner and user validation is separate.
+[UX-11 administration](screens/ux-11-administration.md) and [UX-12 integration traceability](prototype-integration.md) describe the synthetic access, lifecycle and entry-point checks. UX-13 [owner baseline acceptance and resumption](validation/baseline-acceptance-2027-01-01.md) recorded 2027-01-01 SGT; independent target-user #90 and practitioner #91 remain open.

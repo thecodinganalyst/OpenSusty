@@ -28,7 +28,7 @@ export function CollectedEmissions({state,collection,plan,setup,role,onChange,on
  const stale=!!run&&run.inputKey!==currentKey;
  const factorChanged=!!run&&run.locationFactorId!==state.locationFactorId;
  return <div className="boundary-register">
- <section className="panel"><h2>Collected activity calculations</h2><p>Calculate from current generated requests only after sample evidence review. Separate from the fixed FY2026 demonstration inventory and its approval/disclosure workflow. These results are fictional, never an approved inventory or report.</p>
+ <section className="panel"><h2>Collected activity calculations</h2><p>Calculate from current generated requests only after sample evidence review. Collected-data runs cannot be submitted for calculation approval or used in disclosures yet. To try approval and reporting, choose the separate Fixed sample calculation tab. Both workflows use fictional data.</p>
  {!preview?<div className="notice"><div><strong>No current generated collection batch.</strong><p>Record a boundary proposal, configure collection and generate requests. Historical batches are not eligible.</p></div>{edit&&<button onClick={onTasks}>Open data collection</button>}</div>:<>
  <p>FY{preview.year} · collection revision {preview.batchKey} · {preview.control}</p>
  <dl className="setup-facts"><div><dt>Scheduled requests</dt><dd>{preview.scheduled}</dd></div><div><dt>Sample reviewed</dt><dd>{preview.reviewed}</dd></div><div><dt>Eligible for illustration</dt><dd>{preview.calculated}</dd></div><div><dt>Not calculated</dt><dd>{preview.scheduled-preview.calculated}</dd></div></dl>
