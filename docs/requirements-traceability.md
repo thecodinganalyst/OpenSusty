@@ -38,3 +38,17 @@ F01: [IAM-01–38](iam/acceptance.md), CHK-13; core IAM P0, enterprise SCIM/fede
 | IAM-32, IAM-35 | InvitationLifecycleIntegrationTest, VerifiedLoginServiceTest: suspended membership, disabled connection and revoked grant checks; full multi-source lifecycle remains future work. |
 
 Issue #53-specific criteria: bounded lifetime (1–168 hours), single use, duplicate prevention, expired replacement with retained audit, independently authorized revocation, atomic acceptance with manual assignment/login binding and no role grants. PostgreSQL integration tests exercise concurrent issuance, acceptance and revoke/accept, actual rollback on a late database constraint failure and after all acceptance writes, two-tenant identity isolation, and concurrent grant/directory revocation blocked until commit. Authorization-path locks and a fresh permission evaluation protect invitation writes from concurrent changes to the actor's membership, connection, identity, source or role. Existing active sources on an INVITED membership are rejected rather than implicitly enabled; SCIM/manual reconciliation is not delivered here. Existing inactive assignments/grants are not reactivated. No HTTP endpoints, production provider interoperability, initial tenant-admin bootstrap or full IAM scenario completion claimed. CHK-03/05/06/13 evidence requires exact-head CI.
+
+### F01/F15 resource authorization and audit foundation (#54, first bounded increment)
+
+See [implementation boundary](iam/resource-authorization-implementation.md). The internal `ResourceAuthorizationIntegrationTest` exercises real signed-token verification, PostgreSQL exact-scope resolution with test-only owning adapters, source locks/recheck and JPA audit persistence. Mapped partial coverage (not end-to-end business workflows):
+
+| Scenario | Targeted test evidence |
+|---|---|
+| IAM-01/02/04/05 | actual tenant IAM policy, positive login, bad signature/expiry/audience, cross-tenant/unsupported resource and permission denial |
+| IAM-06/07/36/37 | synthetic data-request assignment/self-review, entity/facility exact scope, sibling/foreign resource, explicit consolidated report scope |
+| IAM-13/23/29/30/31/33/35 | expired/inactive source, connection-specific grants, independent second connection, inactive membership; no real SCIM or auditor lifecycle |
+| IAM-22/38 | actual PostgreSQL lock timeout for role, directory, source and connection; commit recheck rejects replacement grant despite valid token; not a live report approval/group mapping |
+| IAM-25 | general JPA decision audit, outcome/actor/tenant/target/scope/correlation; mutation/allow audit atomic, deny/failure after rollback, no raw token/payload |
+
+CHK-03/06/13, INV-01/07/10/13 partial. Exact-head CI evidence required on PR; no HTTP activation, real entity/facility/report owning adapters, IAM-32 tenant-wide suspension, complete SCIM or production readiness claimed. #54 remains open for remaining integration; #55 remains gated on relevant authorization and API/login readiness.
