@@ -11,7 +11,7 @@ import java.util.UUID;
  * Missing, duplicate, unsupported or denied resources return empty.
  */
 interface ResourceAuthorizationPolicy {
-    enum Kind { TENANT, LEGAL_ENTITY, FACILITY, DATA_REQUEST, REPORT, EVIDENCE }
+    enum Kind { TENANT, LEGAL_ENTITY, FACILITY, DATA_REQUEST, REPORT, EVIDENCE, AUTHORIZATION_AUDIT }
     enum Scope { TENANT, LEGAL_ENTITY, FACILITY, RESOURCE }
     enum Action {
         MANAGE_MEMBERSHIP("iam.membership.manage"),
@@ -22,6 +22,7 @@ interface ResourceAuthorizationPolicy {
         SUBMIT_REQUEST("request.submit"),
         REVIEW_SUBMISSION("submission.review"),
         READ_EVIDENCE("evidence.read"),
+        READ_AUDIT("audit.read"),
         READ_REPORT("report.read"),
         APPROVE_REPORT("report.approve"),
         PUBLISH_REPORT("report.publish");

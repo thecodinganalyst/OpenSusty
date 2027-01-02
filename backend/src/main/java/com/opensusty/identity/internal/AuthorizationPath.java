@@ -78,7 +78,9 @@ class AuthorizationPath {
     boolean permits(AuthorizationEvaluator.Login actor, Resolved target, Action action, List<UUID> locked) {
         // A grant inserted after the lock query must not become the authorization basis.
         for (UUID id : locked) {
-            List<?> roles = pathQuery("SELECT g.role_code " + PATH + SOURCE_LOCKED + VALID + " AND g.id=?7",
+            // Assurance audit access is time-limited; a nonexpiring grant cannot authorize it.
+            String finite = action == Action.READ_AUDIT ? " AND g.valid_until IS NOT NULL" : "";
+            List<?> roles = pathQuery("SELECT g.role_code " + PATH + SOURCE_LOCKED + VALID + finite + " AND g.id=?7",
                     actor, target).setParameter(7, id).getResultList();
             if (roles.size() == 1 && PermissionCatalogue.permissions((String)roles.getFirst()).contains(action.permission))
                 return true;

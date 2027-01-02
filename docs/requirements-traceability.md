@@ -55,3 +55,6 @@ CHK-03/06/13, INV-01/07/10/13 partial. Exact-head CI evidence required on PR; no
 
 ### F01 tenant suspension enforcement (#54 / IAM-32)
 [Implementation boundary](iam/tenant-suspension-implementation.md): V6 and current internal login/eligibility/resource/invitation gates; tests `ResourceAuthorizationIntegrationTest`, `InvitationLifecycleIntegrationTest`, `VerifiedLoginServiceTest`, `InvitationServiceTest`, `ProvisioningServiceTest` cover multi-source denial, unaffected tenant, stale eligibility, transaction locking and rollback. IAM-32 partial; no state-changing administrative API, future SCIM/HTTP coverage or full #54 acceptance. Exact-head CHK-03/06/13 evidence recorded in PR.
+
+### F01/F15 scoped authorization audit read (#54)
+[Implementation boundary](iam/scoped-authorization-audit-read.md): IAM-04/05/23/25/33 partial; `ResourceAuthorizationIntegrationTest` covers current report owning-context resolution, exact finite assurance grant, source/tenant isolation, excluded events, suspension and audit-of-read. No live report adapter, disclosure lineage (DC-25/#68), retention policy or HTTP activation. Exact-head CHK-03/06/13 evidence on PR.
