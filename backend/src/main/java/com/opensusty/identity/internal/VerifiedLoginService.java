@@ -51,8 +51,9 @@ class VerifiedLoginService {
         if (configured.size() != 1) return Optional.empty();
 
         var connections = jdbc.query("""
-            SELECT issuer,client_id FROM opensusty.authentication_connection
-            WHERE tenant_id=? AND id=? AND enabled
+            SELECT c.issuer,c.client_id FROM opensusty.authentication_connection c
+            JOIN opensusty.tenant t ON t.id=c.tenant_id
+            WHERE c.tenant_id=? AND c.id=? AND c.enabled AND NOT t.suspended
             """, (rs, row) -> new Connection(rs.getString(1), rs.getString(2)), tenant, connection);
         if (connections.size() != 1) return Optional.empty();
         var selected = connections.getFirst();
@@ -79,7 +80,8 @@ class VerifiedLoginService {
                 SELECT i.principal_id,i.id FROM opensusty.external_identity i
                 JOIN opensusty.membership m ON m.principal_id=i.principal_id AND m.tenant_id=?
                 JOIN opensusty.authentication_connection c ON c.tenant_id=m.tenant_id AND c.issuer=i.issuer
-                WHERE c.id=? AND c.enabled AND c.issuer=? AND c.client_id=?
+                JOIN opensusty.tenant t ON t.id=m.tenant_id
+                WHERE NOT t.suspended AND c.id=? AND c.enabled AND c.issuer=? AND c.client_id=?
                   AND i.subject=? AND m.state='INVITED'
                 """, (rs, row) -> new AuthorizationEvaluator.Login(tenant,
                     rs.getObject(1, UUID.class), connection, rs.getObject(2, UUID.class)),
@@ -96,7 +98,8 @@ class VerifiedLoginService {
                 =(a.tenant_id,a.id,a.principal_id,i.id)
             JOIN opensusty.authentication_connection c ON (c.tenant_id,c.id,c.issuer)=(l.tenant_id,l.connection_id,i.issuer)
             LEFT JOIN opensusty.directory_connection d ON (d.tenant_id,d.id)=(a.tenant_id,a.directory_id)
-            WHERE c.id=? AND c.enabled AND c.issuer=? AND c.client_id=?
+            JOIN opensusty.tenant t ON t.id=m.tenant_id
+            WHERE NOT t.suspended AND c.id=? AND c.enabled AND c.issuer=? AND c.client_id=?
               AND i.issuer=? AND i.subject=? AND m.state='ACTIVE' AND a.active
               AND ((a.source_type='MANUAL' AND a.directory_id IS NULL)
                    OR (a.source_type='DIRECTORY' AND d.enabled))

@@ -179,6 +179,58 @@ class ResourceAuthorizationIntegrationTest {
         }
     }
 
+    @Test void tenantSuspensionOverridesDirectoryAndManualGrants() {
+        grant(connection,"CONTRIBUTOR",Scope.FACILITY,facility);
+        grant(secondConnection,"CONTRIBUTOR",Scope.FACILITY,facility);
+        for (UUID c : List.of(connection,secondConnection))
+            assertTrue(run(c,Kind.DATA_REQUEST,request,Action.SUBMIT_REQUEST,r -> true).value().orElseThrow());
+        jdbc.update("UPDATE opensusty.tenant SET suspended=true WHERE id=?",tenant);
+        for (UUID c : List.of(connection,secondConnection))
+            assertDenied(run(c,Kind.DATA_REQUEST,request,Action.SUBMIT_REQUEST,never()));
+        assertFalse(changed());
+        assertEquals(2,count("SELECT count(*) FROM opensusty.role_grant WHERE tenant_id=? AND active",tenant));
+        assertEquals(2,count("SELECT count(*) FROM opensusty.provisioning_assignment WHERE tenant_id=? AND active",tenant));
+    }
+
+    @Test void suspensionWithinOperationRollsBackAndConcurrentSuspensionWaits() throws Exception {
+        grant(connection,"CONTRIBUTOR",Scope.FACILITY,facility);
+        var denied = run(connection,Kind.DATA_REQUEST,request,Action.SUBMIT_REQUEST,r -> {
+            change(r);
+            jdbc.update("UPDATE opensusty.tenant SET suspended=true WHERE id=?",tenant);
+            return true;
+        });
+        assertDenied(denied);
+        assertFalse(changed());
+        assertFalse(jdbc.queryForObject("SELECT suspended FROM opensusty.tenant WHERE id=?",Boolean.class,tenant));
+        var worker = Executors.newSingleThreadExecutor();
+        try {
+            assertTrue(run(connection,Kind.DATA_REQUEST,request,Action.SUBMIT_REQUEST,r -> {
+                var blocked = worker.submit(() -> {
+                    try {
+                        tx.executeWithoutResult(status -> {
+                            jdbc.execute("SET LOCAL lock_timeout='500ms'");
+                            jdbc.update("UPDATE opensusty.tenant SET suspended=true WHERE id=?",tenant);
+                        });
+                        return false;
+                    } catch (DataAccessException ex) {
+                        for (Throwable cause=ex; cause!=null; cause=cause.getCause())
+                            if (cause instanceof java.sql.SQLException sql && "55P03".equals(sql.getSQLState())) return true;
+                        throw ex;
+                    }
+                });
+                try { assertTrue(blocked.get(5,TimeUnit.SECONDS)); }
+                catch (Exception ex) { throw new IllegalStateException(ex); }
+                change(r);
+                return true;
+            }).value().orElseThrow());
+            jdbc.update("UPDATE opensusty.tenant SET suspended=true WHERE id=?",tenant);
+            assertDenied(run(connection,Kind.DATA_REQUEST,request,Action.SUBMIT_REQUEST,never()));
+        } finally {
+            worker.shutdownNow();
+            assertTrue(worker.awaitTermination(10,TimeUnit.SECONDS));
+        }
+    }
+
     @Test void mutationRollbackAndDurableDecisionAudit() {
         UUID grant = grant(connection,"CONTRIBUTOR",Scope.FACILITY,facility);
         assertThrows(IllegalStateException.class, () -> run(connection,Kind.DATA_REQUEST,request,Action.SUBMIT_REQUEST,r -> {

@@ -173,6 +173,38 @@ class VerifiedLoginServiceTest {
         });
     }
 
+    @Test void suspensionIsTenantSpecificForSameExternalIdentity() {
+        tx.executeWithoutResult(status -> {
+            try {
+                var f = fixture();
+                UUID otherTenant=UUID.randomUUID(), otherConnection=UUID.randomUUID(), otherAssignment=UUID.randomUUID();
+                provisioning.provision(otherTenant,"Other tenant",f.principal);
+                jdbc.update("UPDATE opensusty.membership SET state='ACTIVE' WHERE tenant_id=?",otherTenant);
+                jdbc.update("INSERT INTO opensusty.authentication_connection VALUES (?,?,?,?,true)",otherTenant,otherConnection,ISSUER_A,CLIENT);
+                jdbc.update("INSERT INTO opensusty.provisioning_assignment VALUES (?,?,?,null,'MANUAL',true)",otherTenant,otherAssignment,f.principal);
+                jdbc.update("INSERT INTO opensusty.assignment_login VALUES (?,?,?,?,?,?)",otherTenant,otherAssignment,f.principal,otherConnection,f.identityA,ISSUER_A);
+                jdbc.update("INSERT INTO opensusty.role_grant VALUES (?,?,?,?,?,'VIEWER','TENANT',?,now()-interval '1 day',null,true)",
+                        f.tenant,UUID.randomUUID(),f.assignment,f.connectionA,f.identityA,f.tenant);
+                jdbc.update("INSERT INTO opensusty.role_grant VALUES (?,?,?,?,?,'VIEWER','TENANT',?,now()-interval '1 day',null,true)",
+                        otherTenant,UUID.randomUUID(),otherAssignment,otherConnection,f.identityA,otherTenant);
+                keys.setConnections(List.of(configured(f.tenant,f.connectionA,keyA),configured(otherTenant,otherConnection,keyA)));
+                String jwt=sign(claims(ISSUER_A,SUBJECT,CLIENT),keyA);
+                var login=service.verify(f.tenant,f.connectionA,jwt).orElseThrow();
+                var target=new AuthorizationEvaluator.Target(f.tenant,"TENANT",f.tenant);
+                assertTrue(evaluator.allows(login,target,"report.read",true,true));
+                jdbc.update("UPDATE opensusty.tenant SET suspended=true WHERE id=?",f.tenant);
+                assertTrue(service.verify(f.tenant,f.connectionA,jwt).isEmpty());
+                assertFalse(evaluator.allows(login,target,"report.read",true,true));
+                var other=service.verify(otherTenant,otherConnection,jwt).orElseThrow();
+                assertEquals(f.identityA,other.identity());
+                assertTrue(evaluator.allows(other,new AuthorizationEvaluator.Target(otherTenant,"TENANT",otherTenant),"report.read",true,true));
+            } finally {
+                keys.setConnections(List.of());
+                status.setRollbackOnly();
+            }
+        });
+    }
+
     private Fixture fixture() {
         UUID t = UUID.randomUUID(), p = UUID.randomUUID(), a = UUID.randomUUID();
         UUID pb = UUID.randomUUID(), ab = UUID.randomUUID();

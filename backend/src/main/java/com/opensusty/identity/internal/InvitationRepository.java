@@ -7,6 +7,11 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
 interface InvitationRepository extends JpaRepository<InvitationEntity, InvitationEntity.Key> {
+    @Query(value = """
+        SELECT id FROM opensusty.tenant WHERE id=?1 AND NOT suspended FOR SHARE
+        """, nativeQuery = true)
+    List<UUID> lockActiveTenant(UUID tenant);
+
     // PostgreSQL share locks protect the verified connection and identity until commit.
     @Query(value = """
         SELECT id FROM opensusty.authentication_connection

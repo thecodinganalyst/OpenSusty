@@ -21,6 +21,8 @@ class MembershipService {
     public boolean invite(UUID tenantId, UUID principalId) {
         Objects.requireNonNull(tenantId);
         Objects.requireNonNull(principalId);
+        if (jdbc.queryForList("SELECT id FROM opensusty.tenant WHERE id=? AND NOT suspended FOR SHARE",
+                UUID.class, tenantId).isEmpty()) return false;
         return jdbc.update("""
             INSERT INTO opensusty.membership(tenant_id,principal_id)
             VALUES (?,?) ON CONFLICT (tenant_id,principal_id) DO NOTHING

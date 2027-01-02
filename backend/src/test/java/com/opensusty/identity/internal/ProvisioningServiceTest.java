@@ -31,6 +31,9 @@ class ProvisioningServiceTest {
                 assertFalse(memberships.invite(a,p));
                 assertEquals(MembershipService.State.SUSPENDED,memberships.state(a,p).orElseThrow());
                 assertEquals(MembershipService.State.INVITED,memberships.state(b,p).orElseThrow());
+                jdbc.update("UPDATE opensusty.tenant SET suspended=true WHERE id=?", a);
+                assertFalse(memberships.invite(a,q));
+                assertTrue(memberships.state(a,q).isEmpty());
             } finally {
                 tx.setRollbackOnly();
             }
