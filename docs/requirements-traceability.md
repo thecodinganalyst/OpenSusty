@@ -58,3 +58,6 @@ CHK-03/06/13, INV-01/07/10/13 partial. Exact-head CI evidence required on PR; no
 
 ### F01/F15 scoped authorization audit read (#54)
 [Implementation boundary](iam/scoped-authorization-audit-read.md): IAM-04/05/23/25/33 partial; `ResourceAuthorizationIntegrationTest` covers current report owning-context resolution, exact finite assurance grant, source/tenant isolation, excluded events, suspension and audit-of-read. No live report adapter, disclosure lineage (DC-25/#68), retention policy or HTTP activation. Exact-head CHK-03/06/13 evidence on PR.
+
+### F02 organisation/cycle draft persistence (#56)
+[Implementation boundary](domain/organisation-cycle-implementation.md): Q01/Q02/Q09, ON-10 dates and ON-12 prior history partial; INV-01/11 persistence isolation/duplicate exact periods. `OrganisationProfileIntegrationTest`, `ReportingCycleIntegrationTest` exercise draft resume, unknown facts, tenant composite references, stale/competing writes, pinned profile and explicit date range/objectives. No verified-user access, applicability, confirmed fact review, financial bases or guided UI. Exact-head CHK-02/03/04/05 evidence on PR.
