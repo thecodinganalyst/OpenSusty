@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.BeforeEach;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 import static org.mockito.ArgumentMatchers.*;
@@ -15,6 +16,18 @@ class InvitationServiceTest {
     private final InvitationService service = new InvitationService(repository, logins, authorization);
     private final UUID tenant = UUID.randomUUID(), principal = UUID.randomUUID(),
         connection = UUID.randomUUID(), identity = UUID.randomUUID(), invitation = UUID.randomUUID();
+
+    @BeforeEach void activeTenant() {
+        when(repository.lockActiveTenant(tenant)).thenReturn(List.of(tenant));
+    }
+
+    @Test void rejectsSuspendedTenantBeforeVerifyingIdentity() {
+        when(repository.lockActiveTenant(tenant)).thenReturn(List.of());
+        assertFalse(service.accept(tenant, connection, "token", invitation));
+        assertFalse(service.revoke(tenant, connection, "token", invitation));
+        assertTrue(service.issue(tenant, connection, "token", principal, connection, identity, 24).isEmpty());
+        verifyNoInteractions(logins, authorization);
+    }
 
     private void verified() {
         when(repository.lockConnection(tenant, connection)).thenReturn(List.of(connection));

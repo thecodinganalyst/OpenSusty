@@ -51,7 +51,7 @@ class ResourceAuthorization {
             result = Objects.requireNonNull(tx.execute(status -> {
                 if (tenant == null || connection == null || token == null || kind == null ||
                         resource == null || action == null || operation == null ||
-                        !path.lockConnection(tenant, connection))
+                        !path.lockActiveTenant(tenant) || !path.lockConnection(tenant, connection))
                     return attempt.deny(status);
                 var verified = logins.verify(tenant, connection, token);
                 if (verified.isEmpty()) return attempt.deny(status);

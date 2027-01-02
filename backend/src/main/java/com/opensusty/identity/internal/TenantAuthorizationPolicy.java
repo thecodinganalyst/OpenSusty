@@ -17,7 +17,7 @@ class TenantAuthorizationPolicy implements ResourceAuthorizationPolicy {
         if (!actor.tenant().equals(resource) || action == null ||
                 !(action == Action.MANAGE_MEMBERSHIP || action == Action.MANAGE_CONNECTION ||
                   action == Action.MANAGE_MAPPING)) return Optional.empty();
-        if (em.createNativeQuery("SELECT id FROM opensusty.tenant WHERE id=?1 FOR SHARE")
+        if (em.createNativeQuery("SELECT id FROM opensusty.tenant WHERE id=?1 AND NOT suspended FOR SHARE")
                 .setParameter(1, actor.tenant()).getResultList().size() != 1) return Optional.empty();
         return Optional.of(new Resolved(actor.tenant(), resource, Scope.TENANT, resource));
     }

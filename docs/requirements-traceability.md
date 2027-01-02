@@ -52,3 +52,6 @@ See [implementation boundary](iam/resource-authorization-implementation.md). The
 | IAM-25 | general JPA decision audit, outcome/actor/tenant/target/scope/correlation; mutation/allow audit atomic, deny/failure after rollback, no raw token/payload |
 
 CHK-03/06/13, INV-01/07/10/13 partial. Exact-head CI evidence required on PR; no HTTP activation, real entity/facility/report owning adapters, IAM-32 tenant-wide suspension, complete SCIM or production readiness claimed. #54 remains open for remaining integration; #55 remains gated on relevant authorization and API/login readiness.
+
+### F01 tenant suspension enforcement (#54 / IAM-32)
+[Implementation boundary](iam/tenant-suspension-implementation.md): V6 and current internal login/eligibility/resource/invitation gates; tests `ResourceAuthorizationIntegrationTest`, `InvitationLifecycleIntegrationTest`, `VerifiedLoginServiceTest`, `InvitationServiceTest`, `ProvisioningServiceTest` cover multi-source denial, unaffected tenant, stale eligibility, transaction locking and rollback. IAM-32 partial; no state-changing administrative API, future SCIM/HTTP coverage or full #54 acceptance. Exact-head CHK-03/06/13 evidence recorded in PR.

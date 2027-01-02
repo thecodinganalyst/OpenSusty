@@ -13,6 +13,12 @@ import static com.opensusty.identity.internal.ResourceAuthorizationPolicy.*;
 class AuthorizationPath {
     @PersistenceContext private EntityManager em;
 
+    // Lock tenant before connection, identity, grants and owning context.
+    boolean lockActiveTenant(UUID tenant) {
+        return em.createNativeQuery("SELECT id FROM opensusty.tenant WHERE id=?1 AND NOT suspended FOR SHARE")
+                .setParameter(1, tenant).getResultList().size() == 1;
+    }
+
     boolean lockConnection(UUID tenant, UUID connection) {
         return em.createNativeQuery("""
                 SELECT id FROM opensusty.authentication_connection
@@ -38,7 +44,8 @@ class AuthorizationPath {
             JOIN opensusty.provisioning_assignment a ON (a.tenant_id,a.id)=(l.tenant_id,l.assignment_id)
             JOIN opensusty.membership m ON (m.tenant_id,m.principal_id)=(a.tenant_id,a.principal_id)
             JOIN opensusty.authentication_connection c ON (c.tenant_id,c.id)=(l.tenant_id,l.connection_id)
-            WHERE g.tenant_id=?1 AND a.principal_id=?2 AND l.connection_id=?3 AND l.identity_id=?4
+            JOIN opensusty.tenant t ON t.id=g.tenant_id
+            WHERE NOT t.suspended AND g.tenant_id=?1 AND a.principal_id=?2 AND l.connection_id=?3 AND l.identity_id=?4
               AND g.scope_type=?5 AND g.scope_id=?6
               AND m.state='ACTIVE' AND c.enabled AND a.active AND g.active
             """;

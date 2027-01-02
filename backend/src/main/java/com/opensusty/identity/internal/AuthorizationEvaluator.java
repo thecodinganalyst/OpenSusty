@@ -30,7 +30,8 @@ class AuthorizationEvaluator {
             JOIN opensusty.membership m ON (m.tenant_id,m.principal_id)=(a.tenant_id,a.principal_id)
             JOIN opensusty.authentication_connection c ON (c.tenant_id,c.id)=(l.tenant_id,l.connection_id)
             LEFT JOIN opensusty.directory_connection d ON (d.tenant_id,d.id)=(a.tenant_id,a.directory_id)
-            WHERE g.tenant_id=? AND a.principal_id=? AND l.connection_id=? AND l.identity_id=?
+            JOIN opensusty.tenant t ON t.id=g.tenant_id
+            WHERE NOT t.suspended AND g.tenant_id=? AND a.principal_id=? AND l.connection_id=? AND l.identity_id=?
               AND m.state='ACTIVE' AND c.enabled AND a.active AND g.active
               AND ((a.source_type='MANUAL' AND a.directory_id IS NULL)
                    OR (a.source_type='DIRECTORY' AND d.enabled))

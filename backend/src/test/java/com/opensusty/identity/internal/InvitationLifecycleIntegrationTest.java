@@ -167,6 +167,56 @@ class InvitationLifecycleIntegrationTest {
         assertEquals("PENDING", state(id));
     }
 
+    @Test void tenantSuspensionBlocksInvitationCommandsWithoutMutation() {
+        UUID id = issue();
+        String adminJwt = adminToken(), memberJwt = memberToken();
+        var login = logins.verify(tenant, connection, adminJwt).orElseThrow();
+        assertTrue(logins.verifyInvitation(tenant, connection, memberJwt).isPresent());
+        jdbc.update("UPDATE opensusty.tenant SET suspended=true WHERE id=?", tenant);
+        assertTrue(logins.verify(tenant, connection, adminJwt).isEmpty());
+        assertTrue(logins.verifyInvitation(tenant, connection, memberJwt).isEmpty());
+        assertFalse(authorization.allows(login, new AuthorizationEvaluator.Target(tenant, "TENANT", tenant),
+                "iam.membership.manage", true, true));
+        assertFalse(invitations.accept(tenant, connection, memberJwt, id));
+        assertFalse(invitations.revoke(tenant, connection, adminJwt, id));
+        assertTrue(invitations.issue(tenant, connection, adminJwt, other, connection, otherIdentity, 24).isEmpty());
+        assertEquals("PENDING", state(id));
+        assertEquals("INVITED", memberState());
+        assertEquals(0, auditCount(id, member, "ACCEPTED"));
+        assertEquals(0, auditCount(id, admin, "REVOKED"));
+        assertEquals(1, count("SELECT count(*) FROM opensusty.membership_invitation WHERE tenant_id=?", tenant));
+    }
+
+    @Test void tenantSuspensionWaitsForInvitationAcceptanceTransaction() throws Exception {
+        UUID id = issue();
+        var executor = Executors.newSingleThreadExecutor();
+        try {
+            tx.executeWithoutResult(status -> {
+                assertTrue(invitations.accept(tenant, connection, memberToken(), id));
+                var attempted = executor.submit(() -> {
+                    DataAccessException failure = assertThrows(DataAccessException.class, () ->
+                            tx.executeWithoutResult(inner -> {
+                                jdbc.execute("SET LOCAL lock_timeout='500ms'");
+                                jdbc.update("UPDATE opensusty.tenant SET suspended=true WHERE id=?", tenant);
+                            }));
+                    Throwable cause = failure;
+                    while (cause.getCause() != null) cause = cause.getCause();
+                    assertInstanceOf(SQLException.class, cause);
+                    assertEquals("55P03", ((SQLException) cause).getSQLState());
+                    return true;
+                });
+                try { assertTrue(attempted.get(10, TimeUnit.SECONDS)); }
+                catch (Exception ex) { throw new AssertionError(ex); }
+            });
+            jdbc.update("UPDATE opensusty.tenant SET suspended=true WHERE id=?", tenant);
+            assertEquals("ACCEPTED", state(id));
+            assertTrue(logins.verify(tenant, connection, memberToken()).isEmpty());
+        } finally {
+            executor.shutdownNow();
+            assertTrue(executor.awaitTermination(10, TimeUnit.SECONDS));
+        }
+    }
+
     @Test void cannotActivateExistingActiveSourceImplicitly() {
         UUID id = issue();
         jdbc.update("INSERT INTO opensusty.provisioning_assignment VALUES (?,?,?,null,'MANUAL',true)", tenant, UUID.randomUUID(), member);

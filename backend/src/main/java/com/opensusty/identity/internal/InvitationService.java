@@ -62,7 +62,7 @@ class InvitationService {
     @Transactional
     public boolean accept(UUID tenant, UUID connection, String token, UUID invitation) {
         if (tenant == null || connection == null || invitation == null) return false;
-        if (repository.lockConnection(tenant, connection).isEmpty()) return false;
+        if (repository.lockActiveTenant(tenant).isEmpty() || repository.lockConnection(tenant, connection).isEmpty()) return false;
         var verified = logins.verifyInvitation(tenant, connection, token);
         if (verified.isEmpty()) return false;
         var login = verified.get();
@@ -85,7 +85,8 @@ class InvitationService {
     }
 
     private Optional<AuthorizationEvaluator.Login> administrator(UUID tenant, UUID connection, String token) {
-        if (connection == null || repository.lockConnection(tenant, connection).isEmpty()) return Optional.empty();
+        if (connection == null || repository.lockActiveTenant(tenant).isEmpty()
+                || repository.lockConnection(tenant, connection).isEmpty()) return Optional.empty();
         var verified = logins.verify(tenant, connection, token);
         if (verified.isEmpty()) return Optional.empty();
         var login = verified.get();
