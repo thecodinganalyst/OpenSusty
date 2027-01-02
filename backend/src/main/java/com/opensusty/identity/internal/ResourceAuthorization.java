@@ -104,6 +104,7 @@ class ResourceAuthorization {
             case DATA_REQUEST -> action == Action.ASSIGN_REQUEST || action == Action.SUBMIT_REQUEST || action == Action.REVIEW_SUBMISSION;
             case REPORT -> action == Action.READ_REPORT || action == Action.APPROVE_REPORT || action == Action.PUBLISH_REPORT;
             case EVIDENCE -> action == Action.READ_EVIDENCE;
+            case AUTHORIZATION_AUDIT -> action == Action.READ_AUDIT;
         };
     }
 
@@ -116,6 +117,8 @@ class ResourceAuthorization {
             case LEGAL_ENTITY -> target.scope() == Scope.LEGAL_ENTITY && requested.equals(target.scopeId());
             case FACILITY -> target.scope() == Scope.FACILITY && requested.equals(target.scopeId());
             case REPORT -> target.scope() == Scope.RESOURCE && requested.equals(target.scopeId());
+            // Audit adapter resolves the originating report scope, not a client-supplied scope.
+            case AUTHORIZATION_AUDIT -> target.scope() == Scope.RESOURCE;
             case DATA_REQUEST, EVIDENCE -> target.scope() == Scope.LEGAL_ENTITY || target.scope() == Scope.FACILITY
                     || (target.scope() == Scope.RESOURCE && requested.equals(target.scopeId()));
         };

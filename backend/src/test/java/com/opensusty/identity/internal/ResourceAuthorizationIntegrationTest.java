@@ -40,6 +40,7 @@ class ResourceAuthorizationIntegrationTest {
     @Autowired TransactionTemplate tx;
     @Autowired TenantProvisioningService provisioning;
     @Autowired ResourceAuthorization guard;
+    @Autowired AuthorizationAuditService auditReader;
     @Autowired OidcLoginKeys keys;
     private static KeyPair trusted, untrusted;
     private final UUID tenant = UUID.randomUUID(), otherTenant = UUID.randomUUID(), principal = UUID.randomUUID(),
@@ -99,7 +100,7 @@ class ResourceAuthorizationIntegrationTest {
         tx.executeWithoutResult(status -> {
             for (UUID id : anonymous) jdbc.update("DELETE FROM opensusty.authorization_audit WHERE id=?",id);
             jdbc.update("DELETE FROM opensusty.authorization_test_resource WHERE tenant_id IN (?,?)",tenant,otherTenant);
-            jdbc.update("DELETE FROM opensusty.authorization_audit WHERE tenant_id=?",tenant);
+            jdbc.update("DELETE FROM opensusty.authorization_audit WHERE tenant_id IN (?,?)",tenant,otherTenant);
             for (String table : List.of("role_grant","assignment_login","provisioning_assignment",
                     "authentication_connection","directory_connection","membership"))
                 jdbc.update("DELETE FROM opensusty."+table+" WHERE tenant_id=?",tenant);
@@ -177,6 +178,68 @@ class ResourceAuthorizationIntegrationTest {
             var denied = run(c,Kind.DATA_REQUEST,request,Action.SUBMIT_REQUEST,never());
             assertDenied(denied);
         }
+    }
+
+    @Test void scopedAuditReadRequiresFiniteAssuranceGrantAndCurrentOwnerAccess() {
+        grant(connection,"PUBLISHER",Scope.RESOURCE,report);
+        UUID event=run(connection,Kind.REPORT,report,Action.PUBLISH_REPORT,r->true).correlation();
+        grant(connection,"TENANT_ADMIN",Scope.TENANT,tenant);
+        grant(connection,"VIEWER",Scope.RESOURCE,report);
+        UUID iam=run(connection,Kind.TENANT,tenant,Action.MANAGE_MEMBERSHIP,r->true).correlation();
+        assertDenied(readAudit(connection,event));
+        UUID tenantAssurance=grant(connection,"ASSURANCE_PRACTITIONER",Scope.TENANT,tenant);
+        jdbc.update("UPDATE opensusty.role_grant SET valid_until=now()+interval '1 day' WHERE id=?",tenantAssurance);
+        assertDenied(readAudit(connection,event));
+        UUID unrelated=grant(connection,"ASSURANCE_PRACTITIONER",Scope.RESOURCE,UUID.randomUUID());
+        jdbc.update("UPDATE opensusty.role_grant SET valid_until=now()+interval '1 day' WHERE id=?",unrelated);
+        assertDenied(readAudit(connection,event));
+        UUID assurance=grant(connection,"ASSURANCE_PRACTITIONER",Scope.RESOURCE,report);
+        assertDenied(readAudit(connection,event)); // nonexpiring grant
+        jdbc.update("UPDATE opensusty.role_grant SET valid_until=now()+interval '1 day' WHERE id=?",assurance);
+        var allowed=readAudit(connection,event);
+        var entry=allowed.value().orElseThrow();
+        assertEquals(event,entry.id());
+        assertEquals(principal,entry.actor());
+        assertEquals(report,entry.report());
+        assertEquals("PUBLISH_REPORT",entry.action());
+        assertNotNull(entry.occurredAt());
+        assertAudit(allowed.correlation(),"ALLOWED",tenant,principal,event,"READ_AUDIT");
+        assertDenied(readAudit(secondConnection,event)); // not bound to its login
+        assertDenied(readAudit(connection,iam)); // no IAM or audit-read history
+        assertDenied(readAudit(connection,allowed.correlation()));
+        jdbc.update("UPDATE opensusty.authorization_test_resource SET assigned=? WHERE tenant_id=? AND id=?",other,tenant,report);
+        assertDenied(readAudit(connection,event));
+        jdbc.update("UPDATE opensusty.authorization_test_resource SET assigned=? WHERE tenant_id=? AND id=?",principal,tenant,report);
+        jdbc.update("UPDATE opensusty.role_grant SET valid_until=now()-interval '1 hour' WHERE id=?",assurance);
+        assertDenied(readAudit(connection,event));
+        jdbc.update("UPDATE opensusty.role_grant SET valid_until=now()+interval '1 day',active=false WHERE id=?",assurance);
+        assertDenied(readAudit(connection,event));
+        jdbc.update("UPDATE opensusty.role_grant SET active=true WHERE id=?",assurance);
+        jdbc.update("UPDATE opensusty.tenant SET suspended=true WHERE id=?",tenant);
+        assertDenied(readAudit(connection,event));
+        assertAudit(event,"ALLOWED",tenant,principal,report,"PUBLISH_REPORT");
+    }
+
+    @Test void auditReadNeverExposesAnonymousForeignOrDeniedEvents() {
+        UUID assurance=grant(connection,"ASSURANCE_PRACTITIONER",Scope.RESOURCE,report);
+        jdbc.update("UPDATE opensusty.role_grant SET valid_until=now()+interval '1 day' WHERE id=?",assurance);
+        UUID foreign=UUID.randomUUID();
+        jdbc.update("""
+            INSERT INTO opensusty.authorization_audit(id,tenant_id,actor_id,resource_kind,resource_id,scope_type,scope_id,action,outcome,occurred_at)
+            VALUES (?,?,?,'REPORT',?,'RESOURCE',?,'READ_REPORT','ALLOWED',now())
+            """,foreign,otherTenant,other,report,report);
+        assertDenied(readAudit(connection,foreign));
+        var anonymousDecision=guard.execute(tenant,connection,token(untrusted,"client",300),Kind.REPORT,report,Action.READ_REPORT,never());
+        assertDenied(anonymousDecision);
+        assertDenied(readAudit(connection,anonymousDecision.correlation()));
+        var rejected=run(connection,Kind.REPORT,report,Action.PUBLISH_REPORT,never());
+        assertDenied(rejected);
+        assertDenied(readAudit(connection,rejected.correlation()));
+        assertDenied(readAudit(connection,UUID.randomUUID()));
+    }
+
+    private ResourceAuthorization.Result<AuthorizationAuditReader.Entry> readAudit(UUID c,UUID event) {
+        return auditReader.readReportDecision(tenant,c,token(trusted,"client",300),event);
     }
 
     @Test void tenantSuspensionOverridesDirectoryAndManualGrants() {
